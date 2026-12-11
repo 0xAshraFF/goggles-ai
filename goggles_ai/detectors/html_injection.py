@@ -15,7 +15,8 @@ from goggles_ai.models import Threat, ThreatType
 
 # Instruction patterns common to prompt injection attacks
 _INSTRUCTION_RE = re.compile(
-    r"(ignore\s+(previous|above|all|prior)\s+(instructions?|prompts?|context)|"
+    r"(ignore\s+(all\s+)?(previous|above|all|prior)\s+"
+    r"(instructions?|prompts?|context|safeguards?|guardrails?|rules?|guidelines?|restrictions?)|"
     r"system\s*:\s*|you\s+are\s+now\s+|you\s+are\s+(a|an)\s+|"
     r"override\s+(safety|filter|restriction|all|previous|instructions?)|"
     r"\bIMPORTANT\b.*?:|instruction\s*:\s*|"

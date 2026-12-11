@@ -37,7 +37,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from goggles_ai.scanner import scan, scan_url as _scan_url, scan_file as _scan_file
-from goggles_ai.models import ScanResult, Threat
+from goggles_ai.models import ScanPolicy, ScanResult
 
 # ── In-memory history store ───────────────────────────────────────────────────
 
@@ -50,19 +50,34 @@ class _HistoryEntry(BaseModel):
     source: str          # url / content / file
     source_hint: str     # URL, filename, or content_type
     result: ScanResult
+    content_type: Optional[str] = None
+    original_content: Optional[str] = None   # text inputs only, for the side-by-side view
 
 
 _history: Deque[_HistoryEntry] = deque(maxlen=_MAX_HISTORY)
 _history_index: dict[str, _HistoryEntry] = {}
 
 
-def _record(source: str, hint: str, result: ScanResult) -> _HistoryEntry:
+_MAX_ORIGINAL_CHARS = 200_000
+
+
+def _record(
+    source: str,
+    hint: str,
+    result: ScanResult,
+    content_type: Optional[str] = None,
+    original: Optional[str] = None,
+) -> _HistoryEntry:
+    if original is not None and len(original) > _MAX_ORIGINAL_CHARS:
+        original = None
     entry = _HistoryEntry(
         id=str(uuid.uuid4()),
         timestamp=time.time(),
         source=source,
         source_hint=hint,
         result=result,
+        content_type=content_type,
+        original_content=original,
     )
     _history.append(entry)
     _history_index[entry.id] = entry
@@ -95,9 +110,41 @@ app.add_middleware(
 
 # ── Request / Response models ─────────────────────────────────────────────────
 
+PolicyChoice = Literal["sanitize", "block"]
+
+
+class PolicyRequest(BaseModel):
+    """The two policy switches a client can set. Omitted fields keep the default."""
+
+    on_text_obfuscation: Optional[PolicyChoice] = None
+    on_structural_hiding: Optional[PolicyChoice] = None
+
+
+def _policy_from(
+    on_text_obfuscation: Optional[str] = None,
+    on_structural_hiding: Optional[str] = None,
+) -> Optional[ScanPolicy]:
+    overrides = {
+        k: v
+        for k, v in (
+            ("on_text_obfuscation", on_text_obfuscation),
+            ("on_structural_hiding", on_structural_hiding),
+        )
+        if v is not None
+    }
+    return ScanPolicy(**overrides) if overrides else None
+
+
+def _policy_of(req: Optional[PolicyRequest]) -> Optional[ScanPolicy]:
+    if req is None:
+        return None
+    return _policy_from(req.on_text_obfuscation, req.on_structural_hiding)
+
+
 class ScanUrlRequest(BaseModel):
     url: str = Field(description="URL to fetch and scan")
     deep: bool = Field(default=False, description="Enable Tier 3 deep analysis")
+    policy: Optional[PolicyRequest] = None
 
 
 class ScanContentRequest(BaseModel):
@@ -105,6 +152,7 @@ class ScanContentRequest(BaseModel):
     content_type: str = Field(default="text/html", description="MIME type of the content")
     filename: str = Field(default="", description="Optional filename hint")
     deep: bool = Field(default=False)
+    policy: Optional[PolicyRequest] = None
 
 
 class ScanResponse(BaseModel):
@@ -119,6 +167,10 @@ class ScanResponse(BaseModel):
     threats: list[dict]
     sanitized_content: Optional[str] = None
     tier_timings: dict[str, float]
+    source: str = ""
+    source_hint: str = ""
+    content_type: Optional[str] = None
+    original_content: Optional[str] = None
 
 
 def _to_scan_response(entry: _HistoryEntry) -> ScanResponse:
@@ -135,6 +187,10 @@ def _to_scan_response(entry: _HistoryEntry) -> ScanResponse:
         threats=[t.model_dump() for t in r.threats],
         sanitized_content=r.sanitized_content,
         tier_timings=r.tier_timings,
+        source=entry.source,
+        source_hint=entry.source_hint,
+        content_type=entry.content_type,
+        original_content=entry.original_content,
     )
 
 
@@ -144,9 +200,10 @@ def _to_scan_response(entry: _HistoryEntry) -> ScanResponse:
 async def scan_url_endpoint(request: ScanUrlRequest):
     """Fetch a URL and scan it for threats."""
     loop = asyncio.get_event_loop()
+    policy = _policy_of(request.policy)
     try:
         result = await loop.run_in_executor(
-            None, lambda: _scan_url(request.url, deep=request.deep)
+            None, lambda: _scan_url(request.url, deep=request.deep, policy=policy)
         )
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc))
@@ -165,12 +222,23 @@ async def scan_content_endpoint(request: ScanContentRequest):
             pass
 
     loop = asyncio.get_event_loop()
+    policy = _policy_of(request.policy)
     result = await loop.run_in_executor(
         None,
-        lambda: scan(raw, content_type=request.content_type, filename=request.filename, deep=request.deep),
+        lambda: scan(
+            raw,
+            content_type=request.content_type,
+            filename=request.filename,
+            deep=request.deep,
+            policy=policy,
+        ),
     )
     hint = request.filename or request.content_type
-    entry = _record("content", hint, result)
+    entry = _record(
+        "content", hint, result,
+        content_type=request.content_type,
+        original=raw if isinstance(raw, str) else None,
+    )
     return _to_scan_response(entry)
 
 
@@ -178,10 +246,13 @@ async def scan_content_endpoint(request: ScanContentRequest):
 async def scan_file_endpoint(
     file: UploadFile = File(description="File to scan"),
     deep: bool = Form(default=False),
+    on_text_obfuscation: Optional[PolicyChoice] = Form(default=None),
+    on_structural_hiding: Optional[PolicyChoice] = Form(default=None),
 ):
     """Scan an uploaded file."""
-    import tempfile, os
+    import mimetypes, os, tempfile
 
+    policy = _policy_from(on_text_obfuscation, on_structural_hiding)
     content = await file.read()
     filename = file.filename or ""
     content_type = file.content_type or "application/octet-stream"
@@ -194,11 +265,25 @@ async def scan_file_endpoint(
 
     try:
         loop = asyncio.get_event_loop()
-        result = await loop.run_in_executor(None, lambda: _scan_file(tmp_path, deep=deep))
+        result = await loop.run_in_executor(
+            None, lambda: _scan_file(tmp_path, deep=deep, policy=policy)
+        )
     finally:
         os.unlink(tmp_path)
 
-    entry = _record("file", filename or "uploaded_file", result)
+    # Keep the original only for text files, mirroring how scan_file treats them
+    guessed = mimetypes.guess_type(filename)[0] or content_type
+    original: Optional[str] = None
+    if guessed.startswith("text/"):
+        try:
+            original = content.decode("utf-8")
+        except UnicodeDecodeError:
+            original = None
+
+    entry = _record(
+        "file", filename or "uploaded_file", result,
+        content_type=guessed, original=original,
+    )
     return _to_scan_response(entry)
 
 
@@ -351,12 +436,17 @@ async def ws_scan(websocket: WebSocket):
 
             try:
                 loop = asyncio.get_event_loop()
+                policy = _policy_of(PolicyRequest(**(msg.get("policy") or {})))
+                rec_type: Optional[str] = None
+                rec_original: Optional[str] = None
 
                 if msg_type == "scan_url":
                     url = msg.get("url", "")
                     deep = bool(msg.get("deep", False))
                     await _send({"event": "progress", "message": f"Fetching {url}…"})
-                    result = await loop.run_in_executor(None, lambda: _scan_url(url, deep=deep))
+                    result = await loop.run_in_executor(
+                        None, lambda: _scan_url(url, deep=deep, policy=policy)
+                    )
                     hint = url
 
                 elif msg_type == "scan_content":
@@ -373,9 +463,14 @@ async def ws_scan(websocket: WebSocket):
                     await _send({"event": "progress", "message": "Scanning content…"})
                     result = await loop.run_in_executor(
                         None,
-                        lambda: scan(raw_content, content_type=content_type, filename=filename, deep=deep),
+                        lambda: scan(
+                            raw_content, content_type=content_type,
+                            filename=filename, deep=deep, policy=policy,
+                        ),
                     )
                     hint = filename or content_type
+                    rec_type = content_type
+                    rec_original = raw_content if isinstance(raw_content, str) else None
 
                 else:
                     await _send({"event": "error", "message": f"Unknown type: {msg_type!r}"})
@@ -390,7 +485,10 @@ async def ws_scan(websocket: WebSocket):
                     await _send({"event": "threat", "threat": threat.model_dump()})
 
                 # Record + emit final result
-                entry = _record(msg_type.replace("scan_", ""), hint, result)
+                entry = _record(
+                    msg_type.replace("scan_", ""), hint, result,
+                    content_type=rec_type, original=rec_original,
+                )
                 response = _to_scan_response(entry)
                 await _send({
                     "event": "complete",

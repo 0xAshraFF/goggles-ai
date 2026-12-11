@@ -1,243 +1,168 @@
-import { useEffect, useState, useCallback } from 'react'
-import { RefreshCw, ShieldCheck, ShieldAlert, Clock, Activity } from 'lucide-react'
-import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend,
-} from 'recharts'
+import { RefreshCw } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { getStats } from '../api'
-import type { Stats } from '../types'
+import { formatMs, humanizeType } from '../lib/format'
+import { useFetch } from '../lib/useFetch'
+import { SEVERITY_ORDER, SEVERITY_TONE, TONE } from '../lib/verdict'
+import type { Action, Severity } from '../types'
 
-const SEVERITY_COLOURS: Record<string, string> = {
-  critical: '#ef4444',
-  high:     '#f97316',
-  medium:   '#eab308',
-  low:      '#3b82f6',
-}
-
-const PALETTE = [
-  '#6366f1', '#8b5cf6', '#ec4899', '#f97316',
-  '#14b8a6', '#22c55e', '#eab308', '#ef4444',
-]
+const ACTIONS: Action[] = ['allow', 'sanitize', 'block']
 
 export function StatsView() {
-  const [stats, setStats] = useState<Stats | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      setStats(await getStats())
-    } catch (e: any) {
-      setError(e.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => { load() }, [load])
-
-  if (loading) return <div className="text-sm text-gray-500 py-12 text-center">Loading stats…</div>
-  if (error)   return <div className="text-sm text-red-400 py-12 text-center">{error}</div>
-  if (!stats)  return null
-
-  const threatTypeData = Object.entries(stats.threat_type_counts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 10)
-    .map(([name, count]) => ({ name: name.replace(/_/g, ' '), count }))
-
-  const severityData = Object.entries(stats.severity_counts).map(([name, value]) => ({
-    name, value, fill: SEVERITY_COLOURS[name] ?? '#6b7280',
-  }))
-
-  const sourceData = Object.entries(stats.scan_sources).map(([name, value], i) => ({
-    name, value, fill: PALETTE[i % PALETTE.length],
-  }))
+  const { data: stats, error, loading, reload } = useFetch(getStats)
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-100">Statistics</h1>
-          <p className="text-sm text-gray-400 mt-1">Aggregate metrics across all scans.</p>
+          <h1 className="text-[28px] leading-tight font-semibold tracking-tight text-zinc-50">Metrics</h1>
+          <p className="mt-2 text-[15px] text-zinc-400">Totals across the scans the API currently holds in memory.</p>
         </div>
         <button
-          onClick={load}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm text-gray-300 transition-colors"
+          type="button"
+          onClick={reload}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:border-line-strong hover:text-zinc-100"
         >
-          <RefreshCw size={14} /> Refresh
+          <RefreshCw size={13} /> Refresh
         </button>
-      </div>
+      </header>
 
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <KpiCard
-          icon={<Activity size={18} className="text-indigo-400" />}
-          label="Total Scans"
-          value={stats.total_scans.toLocaleString()}
-        />
-        <KpiCard
-          icon={<ShieldCheck size={18} className="text-green-400" />}
-          label="Allowed"
-          value={stats.action_counts.allow.toLocaleString()}
-          sub={stats.total_scans > 0 ? `${((stats.action_counts.allow / stats.total_scans) * 100).toFixed(0)}%` : '—'}
-          accent="green"
-        />
-        <KpiCard
-          icon={<ShieldAlert size={18} className="text-red-400" />}
-          label="Sanitized / Blocked"
-          value={(stats.action_counts.sanitize + stats.action_counts.block).toLocaleString()}
-          sub={stats.total_scans > 0 ? `${(((stats.action_counts.sanitize + stats.action_counts.block) / stats.total_scans) * 100).toFixed(0)}%` : '—'}
-          accent="red"
-        />
-        <KpiCard
-          icon={<Clock size={18} className="text-blue-400" />}
-          label="Avg Scan Time"
-          value={`${stats.mean_scan_time_ms.toFixed(1)}ms`}
-        />
-      </div>
+      {error && (
+        <div role="alert" className="rounded-xl border border-red-400/30 bg-red-400/[0.06] px-5 py-4 text-sm text-red-200">
+          {error}
+        </div>
+      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Threat types bar chart */}
-        <ChartCard title="Top Threat Types">
-          {threatTypeData.length === 0
-            ? <EmptyState />
-            : (
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={threatTypeData} layout="vertical" margin={{ left: 8, right: 16 }}>
-                  <XAxis type="number" tick={{ fill: '#9ca3af', fontSize: 11 }} />
-                  <YAxis type="category" dataKey="name" width={130} tick={{ fill: '#9ca3af', fontSize: 11 }} />
-                  <Tooltip
-                    contentStyle={{ background: '#1f2937', border: '1px solid #374151', borderRadius: 8 }}
-                    labelStyle={{ color: '#f3f4f6', fontSize: 12 }}
-                    itemStyle={{ color: '#d1d5db', fontSize: 12 }}
-                  />
-                  <Bar dataKey="count" fill="#6366f1" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )
-          }
-        </ChartCard>
+      {loading && !stats && <p className="py-16 text-center text-sm text-zinc-500">Loading metrics…</p>}
 
-        {/* Severity pie */}
-        <ChartCard title="Severity Distribution">
-          {severityData.length === 0
-            ? <EmptyState />
-            : (
-              <ResponsiveContainer width="100%" height={260}>
-                <PieChart>
-                  <Pie
-                    data={severityData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={90}
-                    label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
-                    labelLine={{ stroke: '#6b7280' }}
-                  >
-                    {severityData.map((entry, i) => (
-                      <Cell key={i} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{ background: '#1f2937', border: '1px solid #374151', borderRadius: 8 }}
-                    labelStyle={{ color: '#f3f4f6', fontSize: 12 }}
-                    itemStyle={{ color: '#d1d5db', fontSize: 12 }}
-                  />
-                  <Legend wrapperStyle={{ color: '#9ca3af', fontSize: 12 }} />
-                </PieChart>
-              </ResponsiveContainer>
-            )
-          }
-        </ChartCard>
+      {stats && stats.total_scans === 0 && (
+        <div className="rounded-xl border border-dashed border-line-strong px-6 py-16 text-center">
+          <p className="text-sm text-zinc-300">No scans yet.</p>
+          <p className="mt-1 text-sm text-zinc-500">Run one from the Inspect tab and the numbers will fill in.</p>
+        </div>
+      )}
 
-        {/* Scan sources */}
-        <ChartCard title="Scan Sources">
-          {sourceData.length === 0
-            ? <EmptyState />
-            : (
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={sourceData} margin={{ left: 0, right: 16 }}>
-                  <XAxis dataKey="name" tick={{ fill: '#9ca3af', fontSize: 12 }} />
-                  <YAxis tick={{ fill: '#9ca3af', fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{ background: '#1f2937', border: '1px solid #374151', borderRadius: 8 }}
-                    labelStyle={{ color: '#f3f4f6', fontSize: 12 }}
-                    itemStyle={{ color: '#d1d5db', fontSize: 12 }}
-                  />
-                  <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-                    {sourceData.map((entry, i) => (
-                      <Cell key={i} fill={entry.fill} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            )
-          }
-        </ChartCard>
+      {stats && stats.total_scans > 0 && (
+        <>
+          {/* Headline numbers + decision split */}
+          <section className="overflow-hidden rounded-xl border border-line bg-panel">
+            <dl className="grid grid-cols-2 divide-line sm:grid-cols-5 sm:divide-x">
+              <Kpi label="Scans" value={stats.total_scans.toLocaleString()} />
+              {ACTIONS.map(a => (
+                <Kpi
+                  key={a}
+                  label={TONE[a].label}
+                  value={stats.action_counts[a].toLocaleString()}
+                  sub={`${Math.round((stats.action_counts[a] / stats.total_scans) * 100)}%`}
+                  dot={TONE[a].dot}
+                />
+              ))}
+              <Kpi label="Mean scan time" value={formatMs(stats.mean_scan_time_ms)} />
+            </dl>
+            <div
+              className="flex h-1.5 w-full"
+              role="img"
+              aria-label={ACTIONS.map(a => `${TONE[a].label} ${stats.action_counts[a]}`).join(', ')}
+            >
+              {ACTIONS.map(a =>
+                stats.action_counts[a] > 0 ? (
+                  <span key={a} className={TONE[a].bar} style={{ flexGrow: stats.action_counts[a] }} />
+                ) : null,
+              )}
+            </div>
+          </section>
 
-        {/* Raw counts */}
-        <ChartCard title="Severity Counts">
-          {severityData.length === 0
-            ? <EmptyState />
-            : (
-              <div className="space-y-3 pt-2">
-                {severityData.map(s => (
-                  <div key={s.name} className="flex items-center gap-3">
-                    <span className="w-16 text-sm capitalize text-gray-400">{s.name}</span>
-                    <div className="flex-1 bg-gray-700 rounded-full h-2 overflow-hidden">
-                      <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${(s.value / Math.max(...severityData.map(x => x.value))) * 100}%`,
-                          background: s.fill,
-                        }}
-                      />
-                    </div>
-                    <span className="text-sm font-semibold text-gray-200 w-8 text-right">{s.value}</span>
-                  </div>
-                ))}
-              </div>
-            )
-          }
-        </ChartCard>
-      </div>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <Card title="Findings by type">
+              <Bars
+                rows={Object.entries(stats.threat_type_counts)
+                  .sort((a, b) => b[1] - a[1])
+                  .slice(0, 10)
+                  .map(([type, count]) => ({ key: type, label: humanizeType(type), count, bar: 'bg-zinc-300' }))}
+                empty="No findings recorded."
+              />
+            </Card>
+
+            <div className="space-y-6">
+              <Card title="Findings by severity">
+                <Bars
+                  rows={SEVERITY_ORDER.filter(s => stats.severity_counts[s]).map((s: Severity) => ({
+                    key: s,
+                    label: s.charAt(0).toUpperCase() + s.slice(1),
+                    count: stats.severity_counts[s],
+                    bar: SEVERITY_TONE[s].bar,
+                  }))}
+                  empty="No findings recorded."
+                />
+              </Card>
+              <Card title="Scans by source">
+                <Bars
+                  rows={Object.entries(stats.scan_sources)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([source, count]) => ({
+                      key: source,
+                      label: source === 'url' ? 'URL' : source === 'content' ? 'Pasted content' : 'File',
+                      count,
+                      bar: 'bg-zinc-500',
+                    }))}
+                  empty="No scans recorded."
+                />
+              </Card>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }
 
-function KpiCard({
-  icon, label, value, sub, accent,
-}: {
-  icon: React.ReactNode
+function Kpi({ label, value, sub, dot }: { label: string; value: string; sub?: string; dot?: string }) {
+  return (
+    <div className="px-5 py-5">
+      <dt className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+        {dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />}
+        {label}
+      </dt>
+      <dd className="mt-2 flex items-baseline gap-2">
+        <span className="text-3xl font-semibold tracking-tight tabular-nums text-zinc-50">{value}</span>
+        {sub && <span className="font-mono text-xs text-zinc-500">{sub}</span>}
+      </dd>
+    </div>
+  )
+}
+
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-line bg-panel">
+      <h2 className="border-b border-line px-5 py-3 text-[13px] font-medium text-zinc-200">{title}</h2>
+      <div className="px-5 py-4">{children}</div>
+    </section>
+  )
+}
+
+interface BarRow {
+  key: string
   label: string
-  value: string
-  sub?: string
-  accent?: 'green' | 'red'
-}) {
-  const border = accent === 'green' ? 'border-green-800' : accent === 'red' ? 'border-red-800' : 'border-gray-700'
-  return (
-    <div className={`rounded-xl border ${border} bg-gray-800/60 p-4 space-y-1`}>
-      <div className="flex items-center gap-2 text-xs text-gray-500 font-medium uppercase tracking-wide">
-        {icon} {label}
-      </div>
-      <div className="text-2xl font-bold text-gray-100">{value}</div>
-      {sub && <div className="text-xs text-gray-500">{sub}</div>}
-    </div>
-  )
+  count: number
+  bar: string
 }
 
-function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
+function Bars({ rows, empty }: { rows: BarRow[]; empty: string }) {
+  if (rows.length === 0) return <p className="py-4 text-sm text-zinc-500">{empty}</p>
+  const max = Math.max(...rows.map(r => r.count))
   return (
-    <div className="rounded-xl border border-gray-700 bg-gray-800/40 p-5">
-      <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">{title}</h3>
-      {children}
-    </div>
+    <ul className="space-y-3">
+      {rows.map(r => (
+        <li key={r.key}>
+          <div className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="truncate text-zinc-300">{r.label}</span>
+            <span className="font-mono text-xs tabular-nums text-zinc-400">{r.count}</span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className={`h-full rounded-full ${r.bar}`} style={{ width: `${(r.count / max) * 100}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
   )
-}
-
-function EmptyState() {
-  return <p className="text-sm text-gray-600 text-center py-8">No data yet — run some scans first.</p>
 }

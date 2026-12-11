@@ -1,51 +1,62 @@
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import type { Threat } from '../types'
 import { SeverityBadge } from './SeverityBadge'
 
-export function ThreatCard({ threat }: { threat: Threat }) {
+const TIER_NAME: Record<number, string> = { 1: 'Rule', 2: 'Statistical', 3: 'Model' }
+
+export function ThreatCard({ threat, index }: { threat: Threat; index: number }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <div className="rounded-lg border border-gray-700 bg-gray-800/50 overflow-hidden">
+    <li className="border-b border-line last:border-b-0">
       <button
+        type="button"
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-start gap-3 p-4 text-left hover:bg-gray-700/40 transition-colors"
+        aria-expanded={open}
+        className="group flex w-full items-start gap-4 px-5 py-4 text-left transition-colors hover:bg-white/[0.025]"
       >
-        <span className="mt-0.5">
-          {open ? <ChevronDown size={16} className="text-gray-400" /> : <ChevronRight size={16} className="text-gray-400" />}
+        <span className="mt-0.5 w-5 shrink-0 font-mono text-xs tabular-nums text-zinc-600">
+          {String(index + 1).padStart(2, '0')}
         </span>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-sm font-medium text-zinc-100">{threat.label}</span>
             <SeverityBadge severity={threat.severity} />
-            <span className="text-xs text-gray-400 font-mono">T{threat.tier}</span>
-            <span className="text-sm font-medium text-gray-100">{threat.label}</span>
-          </div>
-          <p className="mt-1 text-sm text-gray-300">{threat.plain_summary}</p>
-        </div>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+              {TIER_NAME[threat.tier] ?? `Tier ${threat.tier}`}
+            </span>
+          </span>
+          <span className="mt-1.5 block max-w-3xl text-sm leading-relaxed text-zinc-400">
+            {threat.plain_summary}
+          </span>
+        </span>
+        <ChevronRight
+          size={16}
+          className={`mt-0.5 shrink-0 text-zinc-600 transition-transform group-hover:text-zinc-300 ${open ? 'rotate-90' : ''}`}
+        />
       </button>
 
       {open && (
-        <div className="px-4 pb-4 pt-0 border-t border-gray-700 space-y-2">
-          <Row label="Location"  value={threat.location} />
+        <dl className="grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-2 px-5 pb-5 pl-14 text-xs">
           <Row label="Technique" value={threat.technique} />
-          <Row label="Outcome"   value={threat.outcome} />
-          <Row label="Type"      value={threat.type} mono />
-          <div className="pt-1">
-            <span className="text-xs text-gray-500 font-semibold uppercase tracking-wide">Technical detail</span>
-            <p className="mt-1 text-xs text-gray-400 font-mono whitespace-pre-wrap break-all">{threat.detail}</p>
-          </div>
-        </div>
+          <Row label="Outcome" value={threat.outcome} />
+          {threat.location && <Row label="Location" value={threat.location} mono />}
+          <Row label="Type" value={threat.type} mono />
+          <Row label="Detail" value={threat.detail} mono />
+        </dl>
       )}
-    </div>
+    </li>
   )
 }
 
 function Row({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="flex gap-2 text-xs">
-      <span className="text-gray-500 font-semibold uppercase tracking-wide w-20 shrink-0">{label}</span>
-      <span className={`text-gray-300 ${mono ? 'font-mono' : ''}`}>{value}</span>
-    </div>
+    <>
+      <dt className="pt-px font-mono uppercase tracking-wider text-zinc-600">{label}</dt>
+      <dd className={`whitespace-pre-wrap break-words text-zinc-300 ${mono ? 'font-mono text-[11.5px] leading-relaxed' : ''}`}>
+        {value}
+      </dd>
+    </>
   )
 }

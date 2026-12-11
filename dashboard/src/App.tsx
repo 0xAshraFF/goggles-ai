@@ -1,60 +1,99 @@
-import { useState } from 'react'
-import { Shield, History, BarChart2, BookOpen } from 'lucide-react'
-import { ScanView } from './views/ScanView'
-import { HistoryView } from './views/HistoryView'
-import { StatsView } from './views/StatsView'
+import { useEffect, useState } from 'react'
+import { isApiUp } from './api'
+import { Logo } from './components/Logo'
 import { AboutView } from './views/AboutView'
+import { HistoryView } from './views/HistoryView'
+import { ScanView } from './views/ScanView'
+import { StatsView } from './views/StatsView'
 
-type Tab = 'scan' | 'history' | 'stats' | 'about'
+type Tab = 'inspect' | 'history' | 'metrics' | 'about'
 
-const TABS: { id: Tab; label: string; Icon: typeof Shield }[] = [
-  { id: 'scan',    label: 'Inspect', Icon: Shield },
-  { id: 'history', label: 'History', Icon: History },
-  { id: 'stats',   label: 'Metrics', Icon: BarChart2 },
-  { id: 'about',   label: 'About',   Icon: BookOpen },
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'inspect', label: 'Inspect' },
+  { id: 'history', label: 'History' },
+  { id: 'metrics', label: 'Metrics' },
+  { id: 'about', label: 'About' },
 ]
 
+function tabFromHash(): Tab {
+  const id = window.location.hash.slice(1)
+  return TABS.some(t => t.id === id) ? (id as Tab) : 'inspect'
+}
+
 export default function App() {
-  const [tab, setTab] = useState<Tab>('scan')
+  const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [apiUp, setApiUp] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    const onHash = () => setTab(tabFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    let live = true
+    const check = () => {
+      void isApiUp().then(up => {
+        if (live) setApiUp(up)
+      })
+    }
+    check()
+    const timer = window.setInterval(check, 10_000)
+    return () => {
+      live = false
+      window.clearInterval(timer)
+    }
+  }, [])
 
   return (
-    <div className="min-h-screen bg-gray-950 flex flex-col">
-      {/* Top nav */}
-      <header className="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-6 h-14">
-          <div className="flex items-center gap-2 shrink-0">
-            <Shield size={20} className="text-indigo-400" />
-            <span className="font-bold text-gray-100 text-sm tracking-tight">goggles-ai</span>
-          </div>
-          <div className="hidden text-xs uppercase tracking-[0.2em] text-gray-500 md:block">
-            Secure the content your agent reads
-          </div>
-          <nav className="flex gap-1 overflow-x-auto">
-            {TABS.map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors ${
-                  tab === id
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700'
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-10 border-b border-line bg-canvas/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-8 px-5 sm:px-8">
+          <a href="#inspect" className="flex shrink-0 items-center gap-2.5 text-zinc-50">
+            <Logo />
+            <span className="font-mono text-sm font-medium tracking-tight">goggles-ai</span>
+          </a>
+
+          <nav aria-label="Sections" className="flex h-full gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+            {TABS.map(t => (
+              <a
+                key={t.id}
+                href={`#${t.id}`}
+                aria-current={tab === t.id ? 'page' : undefined}
+                className={`relative flex items-center px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                  tab === t.id ? 'text-zinc-50' : 'text-zinc-500 hover:text-zinc-200'
                 }`}
               >
-                <Icon size={14} />
-                {label}
-              </button>
+                {t.label}
+                {tab === t.id && <span className="absolute inset-x-3 bottom-0 h-px bg-zinc-100" />}
+              </a>
             ))}
           </nav>
+
+          <div className="ml-auto hidden shrink-0 items-center gap-2 font-mono text-[11px] text-zinc-500 sm:flex" aria-live="polite">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                apiUp === null ? 'bg-zinc-600' : apiUp ? 'bg-emerald-400' : 'bg-red-400'
+              }`}
+            />
+            {apiUp === null ? 'Checking API' : apiUp ? 'API connected' : 'API offline'}
+          </div>
         </div>
       </header>
 
-      {/* Content */}
-      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
-        {tab === 'scan'    && <ScanView />}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8">
+        {tab === 'inspect' && <ScanView />}
         {tab === 'history' && <HistoryView />}
-        {tab === 'stats'   && <StatsView />}
-        {tab === 'about'   && <AboutView />}
+        {tab === 'metrics' && <StatsView />}
+        {tab === 'about' && <AboutView />}
       </main>
+
+      <footer className="border-t border-line">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-4 font-mono text-[11px] text-zinc-600 sm:px-8">
+          <span>Local demo. History is kept in memory only.</span>
+          <span>Does not detect visible prompt injection.</span>
+        </div>
+      </footer>
     </div>
   )
 }

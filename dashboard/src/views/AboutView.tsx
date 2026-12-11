@@ -1,120 +1,137 @@
-import { Shield, BookOpen } from 'lucide-react'
+import { ArrowUpRight, Check, X } from 'lucide-react'
+import { CopyButton } from '../components/CopyButton'
 
 const DETECTORS = [
-  { name: 'CSS Hidden Text', tier: 1, desc: 'Detects content invisible to humans but readable by AI agents: display:none, opacity:0, off-screen positioning, clip-rect, and color-matching techniques.' },
-  { name: 'Unicode Steganography', tier: 1, desc: 'Finds zero-width characters, variation selectors, Cyrillic/Greek homoglyphs, and binary-encoded payloads hidden inside normal-looking text.' },
-  { name: 'HTML Injection', tier: 1, desc: 'Scans HTML comments, aria-label/title/alt attributes, data-* attributes, noscript blocks, and meta tags for prompt injection payloads.' },
-  { name: 'Image Triage', tier: 2, desc: 'Verifies magic bytes, scans EXIF/XMP metadata for high-entropy or instruction payloads, and runs chi-square, RS, and SPA statistical LSB tests.' },
-  { name: 'Stego Deep (SRNet)', tier: 3, desc: 'Neural network (SRNet) and Aletheia CLI wrapper for deep steganography detection. Requires optional [deep] install.' },
-  { name: 'Cloaking Detection', tier: 2, desc: 'Dual user-agent fetch comparing browser vs bot HTML responses via Jaccard DOM divergence scoring.' },
+  { name: 'CSS-hidden text', tier: 'Rule', desc: 'display:none, zero opacity, off-screen positioning, clip rectangles and text coloured to match its background.' },
+  { name: 'Unicode obfuscation', tier: 'Rule', desc: 'Zero-width characters, Unicode tag characters, bidi overrides and lookalike letters swapped into words.' },
+  { name: 'Markup injection', tier: 'Rule', desc: 'Instructions in HTML comments, ARIA, title, alt and data-* attributes, <noscript> blocks and meta tags.' },
+  { name: 'Cloaking', tier: 'Rule', desc: 'Fetches a URL as a browser and as a bot, then compares the two responses.' },
+  { name: 'Image triage', tier: 'Statistical', desc: 'Checks magic bytes, scans EXIF and XMP metadata for payloads, and runs statistical LSB steganography tests.' },
+  { name: 'Deep stego analysis', tier: 'Model', desc: 'Optional neural steganalysis for images. Needs the goggles-ai[deep] install.' },
+]
+
+const DOES = [
+  'Finds content a model can read but a person cannot see',
+  'Strips it and returns the visible content',
+  'Returns a decision: allow, sanitize or block',
+  'Runs on rules and statistics, with no model download by default',
+]
+
+const DOES_NOT = [
+  'Detect prompt injection written in plain, visible text',
+  'Render pages in a browser, so script-built content is not seen',
+  'Read text drawn inside images (no OCR)',
+]
+
+const SNIPPETS = [
+  {
+    title: 'Python',
+    code: `from goggles_ai import scan
+
+result = scan(page_html, content_type="text/html")
+if result.action == "block":
+    raise ValueError("goggles-ai blocked this input")
+
+text = result.sanitized_content or page_html`,
+  },
+  {
+    title: 'Policy',
+    code: `from goggles_ai import ScanPolicy, scan_url
+
+policy = ScanPolicy(on_text_obfuscation="sanitize", on_structural_hiding="block")
+result = scan_url("https://example.com", policy=policy)`,
+  },
+  {
+    title: 'MCP server',
+    code: `python -m goggles_ai.middleware.mcp_server             # stdio
+python -m goggles_ai.middleware.mcp_server --port 8765 # HTTP + SSE`,
+  },
+  {
+    title: 'CLI',
+    code: `goggles-ai url https://example.com
+goggles-ai file ./sample.html`,
+  },
 ]
 
 export function AboutView() {
   return (
-    <div className="space-y-10 max-w-3xl">
-      <div>
-        <div className="flex items-center gap-3 mb-3">
-          <Shield size={32} className="text-indigo-400" />
-          <h1 className="text-2xl font-bold text-gray-100">goggles-ai</h1>
-        </div>
-        <p className="text-gray-400 leading-relaxed">
-          Open-source inspection layer for AI agent inputs. goggles-ai scans pages, text, and images before
-          they reach an agent, exposing hidden instructions and suspicious payloads that would otherwise slip
-          into the model context.
+    <div className="space-y-12">
+      <header className="max-w-2xl">
+        <h1 className="text-[28px] leading-tight font-semibold tracking-tight text-zinc-50">
+          A sanitizer for the channels people can&rsquo;t see.
+        </h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">
+          People review what they can see. A model ingests everything. goggles-ai is an open-source,
+          deterministic scanner that closes that gap before content reaches an agent.
         </p>
-        <div className="flex gap-3 mt-4">
-          <a
-            href="https://github.com/goggles-ai/goggles-ai"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm text-gray-300 transition-colors"
-          >
-            GitHub
-          </a>
-          <a
-            href="/docs"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm text-gray-300 transition-colors"
-          >
-            <BookOpen size={14} /> API Docs
-          </a>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <ExternalLink href="https://github.com/0xAshraFF/goggles-ai">GitHub</ExternalLink>
+          <ExternalLink href="/docs">API reference</ExternalLink>
         </div>
-      </div>
+      </header>
 
-      {/* Architecture */}
-      <section>
-        <h2 className="text-lg font-semibold text-gray-200 mb-4">How The Demo Works</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            { tier: '1', label: 'Inspect', latency: 'Source in', colour: 'indigo' },
-            { tier: '2', label: 'Reveal', latency: 'Hidden risks', colour: 'purple' },
-            { tier: '3', label: 'Respond', latency: 'Clean output', colour: 'pink' },
-          ].map(t => (
-            <div key={t.tier} className="rounded-lg border border-gray-700 bg-gray-800/50 p-4">
-              <div className="flex items-baseline gap-2">
-                <span className="text-xl font-bold text-gray-100">{t.tier}</span>
-                <span className="text-sm text-gray-400">{t.label}</span>
-              </div>
-              <div className="mt-1 text-xs text-gray-500 font-mono">{t.latency}</div>
-            </div>
-          ))}
-        </div>
+      <section className="grid gap-6 md:grid-cols-2">
+        <Scope title="What it does" items={DOES} icon={<Check size={14} className="text-emerald-400" />} />
+        <Scope title="What it does not do" items={DOES_NOT} icon={<X size={14} className="text-red-400" />} />
       </section>
 
-      {/* Detectors */}
       <section>
-        <h2 className="text-lg font-semibold text-gray-200 mb-4">Detectors</h2>
-        <div className="space-y-3">
+        <h2 className="text-lg font-semibold tracking-tight text-zinc-100">Detectors</h2>
+        <div className="mt-4 overflow-hidden rounded-xl border border-line bg-panel">
           {DETECTORS.map(d => (
-            <div key={d.name} className="rounded-lg border border-gray-700 bg-gray-800/40 p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-sm font-semibold text-gray-200">{d.name}</span>
-                <span className="text-xs text-gray-500 bg-gray-700 px-1.5 py-0.5 rounded font-mono">T{d.tier}</span>
-              </div>
-              <p className="text-sm text-gray-400">{d.desc}</p>
+            <div key={d.name} className="grid gap-x-6 gap-y-1 border-b border-line px-5 py-4 last:border-b-0 sm:grid-cols-[13rem_6.5rem_1fr]">
+              <p className="text-sm font-medium text-zinc-100">{d.name}</p>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 sm:pt-0.5">{d.tier}</p>
+              <p className="text-sm leading-relaxed text-zinc-400">{d.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Integration */}
       <section>
-        <h2 className="text-lg font-semibold text-gray-200 mb-4">Integrations</h2>
-        <div className="space-y-4">
-          <CodeBlock title="Python SDK" code={`from goggles_ai.scanner import scan, scan_url
-
-result = scan_url("https://untrusted-site.com")
-if result.action != "allow":
-    for threat in result.threats:
-        print(f"[{threat.severity}] {threat.plain_summary}")`} />
-          <CodeBlock title="LangChain" code={`from goggles_ai.middleware.langchain import get_tools
-from langchain.agents import initialize_agent, AgentType
-
-tools = get_tools()
-agent = initialize_agent(tools, llm, agent=AgentType.OPENAI_FUNCTIONS)
-agent.run("Does https://example.com hide anything from me?")`} />
-          <CodeBlock title="Playwright" code={`from playwright.sync_api import sync_playwright
-from goggles_ai.middleware.playwright_hook import install_sync
-
-with sync_playwright() as p:
-    page = p.chromium.launch().new_page()
-    hook = install_sync(page, on_threat=lambda e: print(e.threats))
-    page.goto("https://untrusted-site.com")`} />
-          <CodeBlock title="MCP Server" code={`# Start MCP server (stdio transport)
-python -m goggles_ai.middleware.mcp_server
-
-# HTTP transport
-python -m goggles_ai.middleware.mcp_server --port 8765`} />
+        <h2 className="text-lg font-semibold tracking-tight text-zinc-100">Use it in an agent</h2>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          {SNIPPETS.map(s => (
+            <div key={s.title} className="overflow-hidden rounded-xl border border-line bg-panel">
+              <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+                <span className="text-[13px] font-medium text-zinc-200">{s.title}</span>
+                <CopyButton text={s.code} />
+              </div>
+              <pre className="pane-scroll overflow-x-auto px-4 py-4 font-mono text-[12px] leading-[1.7] text-zinc-300">{s.code}</pre>
+            </div>
+          ))}
         </div>
       </section>
     </div>
   )
 }
 
-function CodeBlock({ title, code }: { title: string; code: string }) {
+function Scope({ title, items, icon }: { title: string; items: string[]; icon: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-gray-700 bg-gray-900 overflow-hidden">
-      <div className="px-4 py-2 bg-gray-800 border-b border-gray-700">
-        <span className="text-xs font-semibold text-gray-400">{title}</span>
-      </div>
-      <pre className="p-4 text-xs text-gray-300 font-mono overflow-x-auto">{code}</pre>
+    <div className="rounded-xl border border-line bg-panel px-5 py-5">
+      <h2 className="text-[13px] font-medium text-zinc-200">{title}</h2>
+      <ul className="mt-3 space-y-2.5">
+        {items.map(item => (
+          <li key={item} className="flex gap-3 text-sm leading-relaxed text-zinc-400">
+            <span className="mt-1 shrink-0">{icon}</span>
+            {item}
+          </li>
+        ))}
+      </ul>
     </div>
+  )
+}
+
+function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-zinc-300 transition-colors hover:border-line-strong hover:text-zinc-50"
+    >
+      {children}
+      <ArrowUpRight size={13} className="text-zinc-500" />
+    </a>
   )
 }

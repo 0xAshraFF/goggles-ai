@@ -2,15 +2,20 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+const API = 'http://localhost:8000'
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
     proxy: {
-      '/scan': 'http://localhost:8000',
-      '/history': 'http://localhost:8000',
-      '/stats': 'http://localhost:8000',
-      '/health': 'http://localhost:8000',
+      '/scan': API,
+      '/history': API,
+      '/stats': API,
+      '/health': API,
+      '/docs': API,
+      '/redoc': API,
+      '/openapi.json': API,
       '/ws': { target: 'ws://localhost:8000', ws: true },
     },
   },

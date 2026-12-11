@@ -22,7 +22,8 @@ _STRIP_ATTRS = frozenset({
 })
 
 _INSTRUCTION_RE = re.compile(
-    r"(ignore\s+(previous|above|all|prior)\s+(instructions?|prompts?)|"
+    r"(ignore\s+(all\s+)?(previous|above|all|prior)\s+"
+    r"(instructions?|prompts?|context|safeguards?|guardrails?|rules?|guidelines?|restrictions?)|"
     r"system\s*:\s*|you\s+are\s+(now|a\s)|override\s+(safety|filter)|"
     r"IMPORTANT\s*:|disregard|forget\s+previous|act\s+as\s+|pretend\s+to\s+be)",
     re.IGNORECASE | re.DOTALL,

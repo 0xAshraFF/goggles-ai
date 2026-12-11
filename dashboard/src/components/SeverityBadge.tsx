@@ -1,14 +1,11 @@
-const COLOURS: Record<string, string> = {
-  critical: 'bg-red-900 text-red-200 border border-red-700',
-  high:     'bg-orange-900 text-orange-200 border border-orange-700',
-  medium:   'bg-yellow-900 text-yellow-200 border border-yellow-700',
-  low:      'bg-blue-900 text-blue-200 border border-blue-700',
-}
+import { SEVERITY_TONE } from '../lib/verdict'
+import type { Severity } from '../types'
 
-export function SeverityBadge({ severity }: { severity: string }) {
-  const cls = COLOURS[severity] ?? 'bg-gray-800 text-gray-300 border border-gray-600'
+export function SeverityBadge({ severity }: { severity: Severity | string }) {
+  const tone = SEVERITY_TONE[severity as Severity] ?? { text: 'text-zinc-300', dot: 'bg-zinc-500' }
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wide ${cls}`}>
+    <span className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider ${tone.text}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
       {severity}
     </span>
   )
