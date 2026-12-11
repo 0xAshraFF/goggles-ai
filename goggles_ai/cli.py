@@ -5,6 +5,7 @@
     goggles-ai scan page.html --text             # print the safe text an agent would get
     goggles-ai scan ./inbox/ --slack URL         # every file in a folder, alerts to Slack
     goggles-ai demo                              # scan the bundled sample attack pack
+    goggles-ai hijack-demo                       # 25-second before/after with a toy agent
     goggles-ai samples ./attack-pack             # copy the sample pack out
     goggles-ai mcp                               # run the MCP server (stdio)
 
@@ -80,7 +81,7 @@ def _policy(args) -> Optional[ScanPolicy]:
 def _scan_target(target: str, args) -> ScanResult:
     hs, policy = _handlers(args), _policy(args)
     if target.startswith(("http://", "https://")):
-        return scan_url(target, policy=policy, on_alert=hs)
+        return scan_url(target, policy=policy, on_alert=hs, render=args.render)
     if target == "-":
         data = sys.stdin.read()
         return scan(data, content_type=args.content_type, policy=policy, on_alert=hs, source="stdin")
@@ -140,6 +141,12 @@ def cmd_demo(args) -> int:
     return 0
 
 
+def cmd_hijack_demo(args) -> int:
+    from goggles_ai.hijack_demo import run
+
+    return run(fast=args.fast, color=not args.no_color)
+
+
 def cmd_samples(args) -> int:
     dest = Path(args.dest)
     dest.mkdir(parents=True, exist_ok=True)
@@ -182,6 +189,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--text", action="store_true", help="print the safe text an agent would receive")
     s.add_argument("-v", "--verbose", action="store_true", help="also list harmless findings")
     s.add_argument("--strict", action="store_true", help="block (not just sanitize) content that alerts")
+    s.add_argument("--render", action="store_true",
+                   help="load URLs in headless Chromium first, to catch JS-added or externally hidden text "
+                        '(needs pip install "goggles-ai[render]")')
     s.add_argument("--content-type", default="text/html", help="content type for stdin (default text/html)")
     s.add_argument("--webhook", help="POST each alert as JSON to this URL")
     s.add_argument("--slack", help="post each alert to this Slack incoming-webhook URL")
@@ -190,6 +200,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     d = sub.add_parser("demo", help="Scan the bundled sample attack pack")
     d.set_defaults(func=cmd_demo)
+
+    h = sub.add_parser("hijack-demo", help="Before/after: a toy agent hijacked by a hidden instruction, then protected")
+    h.add_argument("--fast", action="store_true", help="no pauses (for tests)")
+    h.add_argument("--no-color", action="store_true")
+    h.set_defaults(func=cmd_hijack_demo)
 
     sp = sub.add_parser("samples", help="Copy the sample attack pack to a folder")
     sp.add_argument("dest", nargs="?", default="goggles-samples")

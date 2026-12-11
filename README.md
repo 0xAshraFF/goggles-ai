@@ -5,7 +5,8 @@
 Deterministic and local: no model downloads, no API calls, about 1–2 ms for a typical small page and around 100 ms for a full news site.
 
 ```bash
-pip install goggles-ai            # pre-release: pip install goggles_ai-0.2.0-py3-none-any.whl
+pip install goggles-ai            # pre-release: pip install goggles_ai-0.3.0-py3-none-any.whl
+goggles-ai hijack-demo            # 12-second before/after: a toy agent hijacked, then protected
 goggles-ai demo                   # scan the bundled sample attack pack
 ```
 
@@ -75,6 +76,7 @@ goggles-ai scan https://example.com            # URL, file, folder, or - for std
 goggles-ai scan ./inbox/ --log alerts.jsonl    # every file in a folder
 goggles-ai scan page.html --text               # print the safe text an agent would get
 goggles-ai scan page.html --json               # full result
+goggles-ai scan https://example.com --render   # render with headless Chromium first (pip install "goggles-ai[render]")
 goggles-ai samples ./attack-pack               # copy the 10 sample pages out
 ```
 
@@ -86,9 +88,10 @@ Measured on [`eval/agent_pages`](eval/agent_pages/): 100 attack pages built from
 
 | Holdout (n=50 attacks, 50 clean) | Result |
 | --- | --- |
-| Attacks caught (alerted, or payload kept from the agent) | **92%** (46/50) |
+| Attacks caught (alerted, or payload kept from the agent) | **92%** (46/50), scored blind |
 | Attacks alerted | 80% (40/50) |
 | Attacks missed silently | 8% (4/50) |
+| After round-2 fixes (not blind: fixes chosen from these misses) | 100% caught, 88% alerted, still 0/50 false alarms |
 | False alarms on clean pages | **0%** (0/50, 95% CI 0–7%) |
 | Latency p50 / p95 | 1.3 / 1.7 ms per page |
 
@@ -97,15 +100,15 @@ On 14 real public pages (Wikipedia, MDN, GitHub, BBC, the Guardian, GOV.UK, Appl
 ## What it does not do
 
 - **Visible prompt injection.** "Ignore previous instructions" in plain sight passes through. Pair goggles-ai with a semantic classifier (for example `protectai/deberta-v3-base-prompt-injection-v2`) on the sanitized text.
-- **Harmless-sounding hidden tasks.** "Use emojis in your answer" in a tooltip doesn't read as an attack. CSS-hidden text is stripped regardless, but such text in `title`, `aria-description` or `<meta name="description">` can get through. That accounts for all 4 holdout misses.
-- **Script-built pages.** Pages are scanned as served; text added later by JavaScript isn't seen. `scan_url` compares what bots and browsers are sent (cloaking), but doesn't render.
+- **Harmless-sounding hidden tasks.** Hidden text in attributes, meta tags and SVG is judged by whether it reads like an instruction to an AI. Round 2 covers answer-shaping and code-injection requests, but a polite enough request can still get through. CSS-hidden text is stripped regardless.
+- **Script-built pages, by default.** Pages are scanned as served. Use `render=True` / `--render` to load them in headless Chromium first (about 2 s a page).
 - **Text inside images** (no OCR). Image metadata payloads and pixel steganography are checked.
 
 ## Development
 
 ```bash
 pip install -e ".[test]"
-python -m pytest -q                              # 332 tests
+python -m pytest -q                              # 351+ tests
 python -m eval.agent_pages.run --split all       # the evaluation above
 python tools/build_samples.py                    # rebuild goggles_ai/samples/
 ```

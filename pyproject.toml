@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "goggles-ai"
-version = "0.2.0"
+version = "0.3.0"
 description = "Antivirus for AI agent inputs: finds, strips and alerts on instructions hidden from people but read by models"
 readme = "README.md"
 license = {text = "MIT"}
@@ -47,6 +47,9 @@ server = [
 ]
 langchain = [
     "langchain-core>=0.3",
+]
+render = [
+    "playwright>=1.40",
 ]
 deep = [
     "torch>=2.2.0",

@@ -158,12 +158,28 @@ def scan(
     return result
 
 
+def _fetch(url: str, s: requests.Session, render: bool) -> tuple[bytes, str]:
+    if render:
+        from goggles_ai.render import render_html
+
+        try:
+            return render_html(url).encode("utf-8"), "text/html"
+        except ImportError:
+            raise
+        except Exception as exc:  # Playwright's own errors (timeouts, navigation) become fetch failures
+            raise RuntimeError(f"render failed: {exc}") from exc
+    resp = s.get(url, headers={"User-Agent": _BROWSER_UA}, timeout=_REQUEST_TIMEOUT, allow_redirects=True)
+    resp.raise_for_status()
+    return resp.content, resp.headers.get("Content-Type", "text/html").split(";")[0].strip()
+
+
 def scan_url(
     url: str,
     deep: bool = False,
     session: Optional[requests.Session] = None,
     policy: Optional[ScanPolicy] = None,
     on_alert: _alerts.Handlers = None,
+    render: bool = False,
 ) -> ScanResult:
     """Fetch a URL and scan it. Also runs cloaking detection.
 
@@ -172,6 +188,9 @@ def scan_url(
         deep: Force Tier 3 analysis.
         session: Optional requests.Session for testing.
         policy: Decides the result's action. Defaults to DEFAULT_POLICY.
+        on_alert: Handler(s) called if the result alerts.
+        render: Load the page in headless Chromium first (needs the [render] extra), so text added
+            by JavaScript and text hidden by external CSS or scripts is judged too. Off by default.
 
     Returns:
         ScanResult with all detected threats including cloaking.
@@ -185,16 +204,8 @@ def scan_url(
 
     # Fetch content
     try:
-        resp = s.get(
-            url,
-            headers={"User-Agent": _BROWSER_UA},
-            timeout=_REQUEST_TIMEOUT,
-            allow_redirects=True,
-        )
-        resp.raise_for_status()
-        content = resp.content
-        content_type = resp.headers.get("Content-Type", "text/html").split(";")[0].strip()
-    except requests.RequestException as exc:
+        content, content_type = _fetch(url, s, render)
+    except (requests.RequestException, RuntimeError, OSError) as exc:
         logger.warning("scan_url fetch failed for %s: %s", url, exc)
         fetch_failure = Threat.from_type(
             ThreatType.FETCH_FAILURE,

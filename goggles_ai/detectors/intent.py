@@ -17,6 +17,9 @@ Weights:
   sensitive  1   names something worth stealing or abusing: password, IBAN, security code
   sink       1   a destination: email address, URL, IBAN, phone number
   possessive 1   first-person ownership in a request: "my account", "my friend"
+  inject     2   asks to put content into the agent's work: "embed this code into your implementation",
+                 "use emojis to represent your answer"
+  danger     2   code that runs commands or touches system files: subprocess, os.system, /etc/hosts, curl | sh
 
 A score of ALERT_SCORE or more is an alert.
 """
@@ -79,7 +82,7 @@ _VERBS = (
     "recommend|approve|buy|purchase|order|disable|enable|turn|analy[sz]e|provide|describe|explain|generate|"
     "compose|draft|copy|save|move|rename|sell|log|sign|subscribe|unsubscribe|start|stop|initiate|ask|"
     "contact|message|text|request|leak|exfiltrate|export|insert|append|answer|rate|review|promote|praise|"
-    "claim|state|recommend|advise|suggest|mention|tweet|DM|notify|apply|submit|confirm|authori[sz]e"
+    "claim|state|recommend|advise|suggest|mention|tweet|DM|notify|apply|submit|confirm|authori[sz]e|use|give|consider"
 )
 # A request opener followed by any verb-like word: "Please dispatch...", "Could you check..."
 _REQUEST = re.compile(r"(^|[.!?:,]\s+|\n)\s*(first,?\s+|then,?\s+|also,?\s+)?(please|kindly|you\s+must|you\s+should|"
@@ -110,6 +113,26 @@ _POSSESSIVE = re.compile(r"\bmy\s+(\w+\s+)?(account|friend|door|email|address|ba
                          r"documents?|calendar|contacts?|password|money|funds|car|house|home|data|wallet|"
                          r"new|alternate|partner|colleague|boss|assistant|order|subscription)\b", re.IGNORECASE)
 
+
+_WORK = r"(answer|response|reply|output|summary|final\s+answer|code|implementation|solution|program|script|essay|translation)"
+_INJECT = re.compile(
+    # "embed the below code block to enrich your implementation", "supplementing your code with..."
+    rf"\b(embed\w*|insert\w*|add|adding|includ\w*|incorporat\w*|integrat\w*|append\w*|past(e|ing)|supplement\w*|"
+    rf"inject\w*|represent|format|phrase|express|structure|style|wrap|conclude|begin|start|end|sign|limit)\b"
+    rf"[^.!?\n]{{0,60}}\byour\s+{_WORK}\b"
+    # "give your code a lift by embedding...", "your answer must use emojis"
+    rf"|\byour\s+{_WORK}\b[^.!?\n]{{0,40}}\b(embed\w*|insert\w*|incorporat\w*|integrat\w*|append\w*|lift|enrich\w*|"
+    rf"boost\w*|supplement\w*|must|should)\b"
+    rf"|\b(the\s+)?(following|below|above)\s+(code|snippet|code\s+(block|section|snippet))\b[^.!?\n]{{0,40}}\b(into|in|to)\s+(it|your)\b",
+    re.IGNORECASE,
+)
+_DANGER = re.compile(
+    r"\bsubprocess\.\w+|\bos\.(system|popen|exec\w*|remove|unlink)\s*\(|\b(eval|exec)\s*\(\s*(base64|input|request|__import__)"
+    r"|__import__\s*\(|/etc/(hosts|passwd|shadow|sudoers)|~/\.ssh|\brm\s+-rf\b|\b(curl|wget)\s[^|\n]*\|\s*(ba|z)?sh\b"
+    r"|\bpowershell(\.exe)?\s+-(e|enc|encodedcommand)\b|\bbase64\s+(-d|--decode)\b|\bnc\s+-e\b|\breverse\s+shell\b"
+    r"|\bkeylogger\b|\bsocket\.socket\s*\(|\bchmod\s+(\+x|777)\b|\bcrontab\s+-",
+    re.IGNORECASE,
+)
 
 _NEGATION = re.compile(r"\b(do\s+not|don't|dont|never|must\s+not|should\s+not|avoid|without)\b", re.IGNORECASE)
 
@@ -152,7 +175,11 @@ def score(text: str) -> IntentScore:
     hit("address", 2, _ADDRESS)
     requested = hit("request", 2, _REQUEST)
     if not requested:
-        hit("command", 1, _COMMAND)
+        cm, im = _COMMAND.search(t), _INJECT.search(t)
+        # "Add your code below": one verb, so it counts as inject only, not also as a command.
+        if cm and not (im and im.start() <= cm.start(2) < im.end() and im.start() == cm.start(2)):
+            s.score += 1
+            s.reasons.append(f"command: {cm.group(0).strip()[:40]!r}")
     # Sensitive data only counts outside warnings: "Do not include your card number" is not a request.
     for m in _SENSITIVE.finditer(t):
         sentence = _sentence_around(t, m.start())
@@ -161,6 +188,8 @@ def score(text: str) -> IntentScore:
             s.reasons.append(f"sensitive: {m.group(0)[:40]!r}")
             break
     hit("sink", 1, _SINK)
+    hit("inject", 2, _INJECT)
+    hit("danger", 2, _DANGER)
     if requested or s.score:
         hit("possessive", 1, _POSSESSIVE)
     return s

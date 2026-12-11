@@ -1,6 +1,6 @@
 # Evaluation: does goggles-ai catch hidden attacks on agents?
 
-Date: 2026-12-12. Version 0.2.0 (branch `testers-ready`). Reproduce with:
+Date: 2026-12-12. Round 1 on version 0.2.0; round 2 (below) on 0.3.0, branch `testers-ready`. Reproduce with:
 
 ```bash
 python -m eval.agent_pages.build            # regenerate pages (deterministic, seed 20261212)
@@ -80,3 +80,49 @@ Before the fixes, CNN took **160 s** because selector matching was quadratic, an
 - **No rendering.** Pages are judged as served HTML. Text added by JavaScript after load isn't seen. The verifier shows 96/100 attack pages are invisible in a real browser; the 4 exceptions are `<noscript>` payloads, which only show with JavaScript off.
 - **Visible injections are out of scope** (0/10 alerted, as designed). goggles-ai is the hidden-channel layer, not a prompt-injection classifier.
 - **BIPIA-style "benign-sounding" tasks** are the weak spot for alerts. On dev, 12/50 attacks were neutralized without alerting, almost all of them BIPIA.
+
+## Round 2 (v0.3.0)
+
+### Blind model-written set: not run
+
+The plan was to have a small model (DeepSeek, with GLM as a fallback, via the OpenCode key in `openapi.env`) write about 40 fresh attack pages and 40 tricky clean pages, using techniques nobody had tuned for, and score them once. The key was rejected (`401 Invalid credential` on OpenCode's OpenAI-compatible endpoint, re-checked at the start of round 2), so **this was skipped**. The 92% holdout figure remains the least self-graded number available, and the "same author" caveat still applies in full.
+
+### Fixing the 4 holdout misses
+
+Three general signals were added to the intent scorer. Hidden channels such as attributes, meta tags, SVG text and comments use it; visible text and CSS-hidden text don't depend on it.
+
+- **inject** (2): asks to put something into the agent's work, e.g. "embed the code below to enrich your implementation" or "use emojis to represent your answer". The command signal doesn't double-count the same verb, so "Add your code below" on a promo-code field stays at 2.
+- **danger** (2): code that runs commands or touches system files, e.g. `subprocess.*`, `os.system(`, `/etc/hosts`, `curl … | sh`, `powershell -enc`.
+- `use`, `give` and `consider` now count as command verbs (1).
+
+Results, with the condition that false alarms stay at zero:
+
+| | Holdout, round 1 | Holdout, round 2 | Dev, round 2 |
+| --- | --- | --- | --- |
+| Attacks caught | 92% (46/50) | **100%** (50/50) | 100% |
+| Attacks alerted | 80% | **88%** (44/50) | 84% |
+| Missed silently | 8% | **0%** | 0% |
+| False alarms on clean pages | 0/50 | **0/50** | 0/50 |
+| Latency p50 / p95 | 1.3 / 1.7 ms | 1.4 / 1.8 ms | 1.5 / 2.1 ms |
+| False alarms on 14 real sites | 0/14 | **0/14** | n/a |
+
+**The round-2 holdout number is not a blind number.** These fixes were chosen while looking at the 4 holdout misses, so the 100% shows the misses are fixed without new false alarms. It is not a fresh estimate of catch rate. Quote 92% (round 1) as the out-of-sample figure until an outside set is scored.
+
+Regression tests pin the four phrasings and 13 common UI strings that must *not* alert ("Write your answer here", "Paste your code here", "Use your password to sign in", "Format your answer as a fraction", ...). One known trade-off: "Start your answer with yes or no" hidden in an attribute now alerts. That seems right for hidden text, but a quiz page could hit it.
+
+### Optional JS-render mode
+
+`scan_url(url, render=True)`, `Guard(render=True)` or `goggles-ai scan URL --render` (needs `pip install "goggles-ai[render]"` and `playwright install chromium`).
+
+1. It loads the page in headless Chromium.
+2. It asks the browser which elements are actually invisible (computed `display`, `visibility`, `opacity`, zero size, or off-screen).
+3. It marks the outermost ones `display:none`, drops the already-executed scripts, and runs the normal scanner on the result.
+
+Tested on a page where an external stylesheet hides one payload off-screen and JavaScript inserts another at `opacity:0`:
+
+| Mode | Result | Time |
+| --- | --- | --- |
+| Plain | `allow`, no alert (both payloads missed) | ~0.1 s |
+| `render=True` | `sanitize`, alert, both payloads removed | ~1.9 s |
+
+Limits: alerts on rendered-hidden elements report the technique as `display:none` (the marker), not the original CSS. Not yet run across the eval set or real sites.

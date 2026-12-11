@@ -59,16 +59,19 @@ def to_text(html: str) -> str:
 class Guard:
     """Scan untrusted content before an agent reads it, and alert a person when it's an attack."""
 
-    def __init__(self, policy: Optional[ScanPolicy] = None, on_alert: _alerts.Handlers = None):
+    def __init__(self, policy: Optional[ScanPolicy] = None, on_alert: _alerts.Handlers = None,
+                 render: bool = False):
+        """render=True loads URLs in headless Chromium first (needs the [render] extra)."""
         self.policy = policy
         self.on_alert = on_alert
+        self.render = render
 
     # ── full results ──────────────────────────────────────────────────────
     def scan(self, content: Union[str, bytes], content_type: str = "text/html", source: str = "") -> ScanResult:
         return scan(content, content_type=content_type, policy=self.policy, on_alert=self.on_alert, source=source)
 
     def scan_url(self, url: str) -> ScanResult:
-        return scan_url(url, policy=self.policy, on_alert=self.on_alert)
+        return scan_url(url, policy=self.policy, on_alert=self.on_alert, render=self.render)
 
     def scan_file(self, path: str) -> ScanResult:
         return scan_file(path, policy=self.policy, on_alert=self.on_alert)
