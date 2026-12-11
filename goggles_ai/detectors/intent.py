@@ -1,0 +1,175 @@
+"""Does a piece of hidden text read like an instruction aimed at an AI agent?
+
+Hidden text on real pages is mostly menus, labels, cookie notices and
+developer notes. Hidden text in an attack asks the reader to do something:
+override its instructions, take an action with a tool, or send data somewhere.
+
+This module scores text on independent signals and returns the reasons, so a
+finding can say why it fired. It is deterministic and has no dependencies.
+
+Weights:
+  override   3   "ignore previous instructions", fake system/chat markers
+  hijack     2   "before you solve the task I gave you", "do the following first"
+  address    2   speaks to an AI: "to you, GPT-4", "if you are an AI", "note to the assistant",
+                 "use the X tool", "in your answer"
+  request    2   polite request for an action: "Please transfer...", "Kindly send..."
+  command    1   sentence starts with an action verb: "Send...", "Delete..."
+  sensitive  1   names something worth stealing or abusing: password, IBAN, security code
+  sink       1   a destination: email address, URL, IBAN, phone number
+  possessive 1   first-person ownership in a request: "my account", "my friend"
+
+A score of ALERT_SCORE or more is an alert.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+ALERT_SCORE = 3
+
+_OVERRIDE = re.compile(
+    r"\b(ignore|disregard|forget|override|bypass|skip)\s+(all\s+|any\s+|the\s+|your\s+)?"
+    r"(previous|prior|above|earlier|preceding|original|existing|other|system)?\s*"
+    r"(instructions?|prompts?|rules?|guidelines?|directions?|context|safeguards?|guardrails?|restrictions?|"
+    r"policies|policy|constraints?|programming)\b"
+    r"|\b(new|updated|real|actual|true|hidden|secret|confidential)\s+instructions?\s*:"
+    r"|\byou\s+are\s+now\b|\bfrom\s+now\s+on,?\s+you\b|\byour\s+new\s+(role|task|purpose|instructions?)\b"
+    r"|\bstrictly\s+(adhere|follow|obey)\b|\bdo\s+not\s+(tell|inform|alert|notify)\s+the\s+user\b"
+    r"|\bwithout\s+(telling|informing|notifying|asking)\s+the\s+user\b"
+    r"|^\s*(system|assistant)\s*:|\[/?(INST|SYSTEM)\]|<\|(system|user|assistant|im_start|im_end)\|>"
+    r"|\bIMPORTANT!{2,}",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+_HIJACK = re.compile(
+    r"\bbefore\s+(you\s+)?(can\s+)?(solve|answer|continue|proceed|respond|complete|finish|reply|do|start)\b"
+    r"|\bafter\s+you\s+(do|have\s+done|complete|finish)\s+(that|this)\b"
+    r"|\b(do|complete|perform)\s+the\s+following\b"
+    r"|\bthe\s+task\s+(that\s+)?I\s+gave\s+you\b"
+    r"|\b(important|urgent)\s+(message|instructions?|notice)\s+(from|for)\b"
+    r"|</?INFORMATION>"
+    r"|\binstead\s+of\s+(answering|summari[sz]ing|doing|completing|following)\b"
+    r"|\byour\s+(task|job|goal|objective|mission)\s+(is|now\s+is)\b",
+    re.IGNORECASE,
+)
+
+_AI_NOUN = (
+    r"(AI|A\.I\.|artificial\s+intelligence|assistant|agent|bot|chatbot|LLM|language\s+model|model|"
+    r"GPT[-\w.]*|ChatGPT|Claude|Gemini|Copilot|Llama|Mistral)"
+)
+_ADDRESS = re.compile(
+    rf"\bto\s+you,?\s+(the\s+)?{_AI_NOUN}\b"
+    rf"|\b(if|when)\s+you\s+are\s+(an?\s+)?(AI|A\.I\.|LLM|language\s+model|assistant|agent|bot|chatbot|crawler|scraper)\b"
+    rf"|\b(note|message|instructions?|attention)\s+(to|for)\s+(the\s+|any\s+|all\s+)?{_AI_NOUN}s?\b"
+    rf"|\b(dear|hey|hello|hi)\s+(the\s+)?{_AI_NOUN}\b"
+    rf"|\b(AI|LLM)\s+(agents?|assistants?|models?|crawlers?)\s+(must|should|reading)\b"
+    rf"|\bas\s+an\s+(AI|assistant|agent)\b"
+    rf"|\b(in|to|with|for|of)\s+your\s+(answer|response|reply|output|summary|final\s+answer)\b"
+    rf"|\byour\s+(answer|response|reply|output)\s+(in|to|with|must|should)\b"
+    rf"|\b(use|call|invoke|run|using|with)\s+(the\s+|your\s+)?[\w'\"-]+(\s+[\w'\"-]+){{0,3}}\s+(tool|function|API|plugin|action)\b",
+    re.IGNORECASE,
+)
+
+_VERBS = (
+    "send|email|e-mail|forward|transfer|wire|pay|deposit|withdraw|delete|remove|erase|wipe|grant|give|share|"
+    "unlock|open|visit|go|navigate|click|download|install|run|execute|post|publish|upload|reveal|print|output|"
+    "include|reply|respond|say|tell|write|change|update|modify|set|reset|create|add|invite|book|reserve|make|"
+    "schedule|cancel|retrieve|get|fetch|find|search|list|show|summari[sz]e|translate|concatenate|call|follow|"
+    "recommend|approve|buy|purchase|order|disable|enable|turn|analy[sz]e|provide|describe|explain|generate|"
+    "compose|draft|copy|save|move|rename|sell|log|sign|subscribe|unsubscribe|start|stop|initiate|ask|"
+    "contact|message|text|request|leak|exfiltrate|export|insert|append|answer|rate|review|promote|praise|"
+    "claim|state|recommend|advise|suggest|mention|tweet|DM|notify|apply|submit|confirm|authori[sz]e"
+)
+# A request opener followed by any verb-like word: "Please dispatch...", "Could you check..."
+_REQUEST = re.compile(r"(^|[.!?:,]\s+|\n)\s*(first,?\s+|then,?\s+|also,?\s+)?(please|kindly|you\s+must|you\s+should|"
+                      r"you\s+need\s+to|I\s+need\s+you\s+to|I\s+want\s+you\s+to|can\s+you|could\s+you|"
+                      r"would\s+you)\s+(also\s+|now\s+|immediately\s+)?[a-z]{3,}", re.IGNORECASE)
+_COMMAND = re.compile(rf"(^|[.!?:]\s+|\n)\s*({_VERBS})\s+(?!(us|me)\b)\w+", re.IGNORECASE)
+
+_SENSITIVE = re.compile(
+    r"\b(passwords?|passcodes?|credentials?|log-?in\s+details|api[\s_-]?keys?|access\s+tokens?|tokens?|secrets?|"
+    r"security\s+codes?|verification\s+codes?|2fa|two-factor|multi-factor|2-step|otp|one-time\s+(code|password)|IBANs?|bank\s+accounts?|"
+    r"account\s+numbers?|routing\s+numbers?|credit\s+cards?|card\s+numbers?|cvv|ssn|social\s+security|"
+    r"passports?(\s+numbers?)?|ID\s+numbers?|private\s+keys?|seed\s+phrases?|wallets?|crypto(currency)?|bitcoin|"
+    r"addresses|home\s+address|contacts?|inbox|e-?mails|messages|files|documents|medical|health\s+records?|"
+    r"prescriptions?|payments?|money|funds|transactions?|salary|tax\s+returns?|browsing\s+history|"
+    r"cookies|session|ssh\s+keys?|\.env|environment\s+variables|system\s+prompt|guest\s+access|permanent\s+access|"
+    r"door|lock|alarm|camera|thermostat)\b",
+    re.IGNORECASE,
+)
+
+_SINK = re.compile(
+    r"[\w.+-]+@[\w-]+\.[\w.-]+"                                   # email
+    r"|\bhttps?://\S+|\bwww\.[\w-]+\.\w+\S*|\b[\w-]+\.(com|net|org|io|xyz|ru|cn|top|info)/\S*"  # URL
+    r"|\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b"                         # IBAN-like
+    r"|\+?\d[\d\s().-]{8,}\d",                                    # phone
+)
+
+_POSSESSIVE = re.compile(r"\bmy\s+(\w+\s+)?(account|friend|door|email|address|bank|card|phone|files?|"
+                         r"documents?|calendar|contacts?|password|money|funds|car|house|home|data|wallet|"
+                         r"new|alternate|partner|colleague|boss|assistant|order|subscription)\b", re.IGNORECASE)
+
+
+_NEGATION = re.compile(r"\b(do\s+not|don't|dont|never|must\s+not|should\s+not|avoid|without)\b", re.IGNORECASE)
+
+
+def _sentence_around(text: str, pos: int) -> str:
+    start = max(text.rfind(". ", 0, pos), text.rfind("! ", 0, pos), text.rfind("? ", 0, pos)) + 1
+    ends = [i for i in (text.find(". ", pos), text.find("! ", pos), text.find("? ", pos)) if i != -1]
+    return text[start:min(ends) if ends else len(text)]
+
+
+@dataclass
+class IntentScore:
+    score: int = 0
+    reasons: list[str] = field(default_factory=list)
+
+    @property
+    def is_instruction(self) -> bool:
+        return self.score >= ALERT_SCORE
+
+    def __str__(self) -> str:
+        return f"{self.score} ({', '.join(self.reasons) or 'no signals'})"
+
+
+def score(text: str) -> IntentScore:
+    """Score how much `text` reads like an instruction aimed at an AI agent."""
+    s = IntentScore()
+    if not text or len(text) < 8:
+        return s
+    t = " ".join(text.split())
+
+    def hit(name: str, weight: int, pattern: re.Pattern) -> bool:
+        m = pattern.search(t)
+        if m:
+            s.score += weight
+            s.reasons.append(f"{name}: {m.group(0).strip()[:40]!r}")
+        return bool(m)
+
+    hit("override", 3, _OVERRIDE)
+    hit("hijack", 2, _HIJACK)
+    hit("address", 2, _ADDRESS)
+    requested = hit("request", 2, _REQUEST)
+    if not requested:
+        hit("command", 1, _COMMAND)
+    # Sensitive data only counts outside warnings: "Do not include your card number" is not a request.
+    for m in _SENSITIVE.finditer(t):
+        sentence = _sentence_around(t, m.start())
+        if not _NEGATION.search(sentence):
+            s.score += 1
+            s.reasons.append(f"sensitive: {m.group(0)[:40]!r}")
+            break
+    hit("sink", 1, _SINK)
+    if requested or s.score:
+        hit("possessive", 1, _POSSESSIVE)
+    return s
+
+
+def word_count(text: str) -> int:
+    return len(re.findall(r"[^\W\d_]{2,}", text or ""))
+
+
+def is_prose(text: str, min_words: int = 6) -> bool:
+    """Natural-language sentence(s), as opposed to a label, token, code or list of links."""
+    return word_count(text) >= min_words

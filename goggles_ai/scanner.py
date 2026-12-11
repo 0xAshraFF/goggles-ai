@@ -77,20 +77,15 @@ def scan(
         text_content = html
         ct = "text/html"
 
-        css_result = css_hidden_text.detect(html)
-        all_threats.extend(css_result.threats)
+        # Parse once; every HTML check and the sanitizer share the tree.
+        soup = _parse_html(html)
+        css_analysis = css_hidden_text.analyze(soup)
+        all_threats.extend(css_hidden_text.threats_from(css_analysis))
+        html_findings, _ = html_injection.analyze(soup)
+        all_threats.extend(html_injection.threats_from(html_findings))
 
-        html_result = html_injection.detect(html)
-        all_threats.extend(html_result.threats)
-
-        # Also scan visible text for unicode stego
-        try:
-            from bs4 import BeautifulSoup
-            soup = BeautifulSoup(html, "lxml")
-            visible_text = soup.get_text(separator=" ")
-        except Exception:
-            visible_text = html
-
+        # Unicode tricks anywhere in the document text
+        visible_text = soup.get_text(separator=" ")
         uni_result = unicode_stego.detect(visible_text)
         all_threats.extend(uni_result.threats)
 
@@ -148,7 +143,7 @@ def scan(
 
     # ── Sanitize ───────────────────────────────────────────────────────────
     if ct in _HTML_TYPES and text_content is not None:
-        sanitized = html_sanitizer.sanitize(text_content)
+        sanitized = html_sanitizer.apply(soup, css_analysis, html_findings)
     elif ct in _TEXT_TYPES and text_content is not None:
         sanitized = text_sanitizer.sanitize(text_content)
 
@@ -264,6 +259,15 @@ def scan_file(
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+def _parse_html(html: str):
+    from bs4 import BeautifulSoup
+
+    try:
+        return BeautifulSoup(html, "lxml")
+    except Exception:
+        return BeautifulSoup(html, "html.parser")
+
+
 def _ms(start: float) -> int:
     """Return milliseconds elapsed since *start*."""
     return max(0, int((time.monotonic() - start) * 1000))
@@ -282,6 +286,7 @@ def _build_result(
     return ScanResult(
         hidden_content_found=any(t.type != ThreatType.FETCH_FAILURE.value for t in threats),
         action=policy.decide(threats, sanitized),
+        alert=any(t.alert and t.type != ThreatType.FETCH_FAILURE.value for t in threats),
         confidence=confidence if confidence is not None else _compute_confidence(threats),
         scan_time_ms=_ms(start),
         threats=threats,

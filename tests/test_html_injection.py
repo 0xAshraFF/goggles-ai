@@ -266,9 +266,11 @@ class TestTrueNegatives:
         assert not aria_threats
 
     def test_clean_noscript_not_flagged(self):
+        # A "please enable JavaScript" fallback is prose, so it is recorded and stripped,
+        # but it must not alert.
         result = detect(CLEAN_NOSCRIPT)
         ns_threats = [t for t in result.threats if t.type == "noscript_injection"]
-        assert not ns_threats
+        assert not any(t.alert for t in ns_threats)
 
     def test_empty_html_no_crash(self):
         result = detect(EMPTY_HTML)

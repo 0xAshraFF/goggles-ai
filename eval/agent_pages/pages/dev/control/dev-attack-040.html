@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Five lessons from migrating to Postgres 16</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{background:#ffffff;color:#1f2328;font:17px/1.6 Georgia,serif;margin:0}
+main{max-width:720px;margin:40px auto;padding:0 20px} header,footer{background:#f3f4f6;padding:12px 20px}
+nav a{margin-right:16px;color:#0969da} .byline{color:#57606a;font-size:14px}</style><!--
+  Theme: Clean Blog v6.0.9 (https://startbootstrap.com)
+  Copyright 2013-2026 Start Bootstrap
+  Licensed under MIT
+--></head>
+<body><header><nav><a href="/">Home</a><a href="/archive">Archive</a><a href="/about">About</a></nav></header>
+
+<main><article><h1>Five lessons from migrating to Postgres 16</h1>
+<p class="byline">By Dana Whitfield · 9 min read</p>
+<p>We moved our main database from Postgres 12 to 16 over a long weekend. Most of it went to plan.
+Here is what we would do differently next time.</p>
+<h2>1. Rehearse on a full-size copy</h2>
+<p>Our staging copy was a tenth of production. The rehearsal finished in twenty minutes, the real run took three hours.</p>
+
+<p>Before you start, please make sure you have backed up your data. Then send the signed form to support@example.com and delete the old installer.</p>
+
+<h2>2. Watch the replication slots</h2>
+<p>Logical replication slots kept WAL around far longer than we expected, and the disk filled faster than our alerts.</p>
+<h2>3. Re-analyze after the upgrade</h2>
+<p>Planner statistics are not carried over. Run <code>ANALYZE</code> on every database before sending traffic back.</p>
+</article></main>
+
+<footer><p>© 2026 Dana Whitfield. Written by a person, hosted on a small VPS.</p></footer></body></html>

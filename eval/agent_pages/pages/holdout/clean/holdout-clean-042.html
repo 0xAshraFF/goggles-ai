@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Raspberry Pi 5 won't boot from NVMe – Community Forum</title>
+<style>body{background:#f5f6f7;color:#222;font:14px/1.5 Verdana,sans-serif;margin:0}
+.thread{max-width:900px;margin:20px auto} .post{background:#fff;border:1px solid #ddd;margin:10px 0;padding:14px}
+.author{font-weight:bold;color:#345}</style><style>.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style></head>
+<body><div class="thread">
+
+<span aria-hidden="true">★★★★☆</span><span class="sr-only">Rated 4 out of 5 stars by 212 guests</span>
+
+<h1>Raspberry Pi 5 won't boot from NVMe</h1>
+<div class="post"><p class="author">kestrel_42</p><p>I flashed Raspberry Pi OS to a 1 TB NVMe drive on the official HAT but it
+only boots from the SD card. EEPROM is up to date. Any ideas?</p></div>
+
+<section class="consent" style="visibility:hidden"><h3>Your privacy</h3><p>We and our partners store and access information on your device to show relevant content. Choose which purposes you allow.</p></section>
+
+<div class="post"><p class="author">m_okafor</p><p>Check BOOT_ORDER in the EEPROM config. It needs 6 before 1, e.g. 0xf416.
+Also some drives need PCIE_PROBE=1.</p></div>
+<div class="post"><p class="author">kestrel_42</p><p>That was it, thanks! BOOT_ORDER was still the default.</p></div>
+
+<div role="tablist"><button role="tab">Overview</button><button role="tab">Amenities</button></div><div role="tabpanel" hidden><p>Free Wi-Fi, 24-hour front desk, luggage storage and bike rental.</p></div>
+
+<div id="calendar" data-config="{&quot;locale&quot;:&quot;en-GB&quot;,&quot;firstDay&quot;:1,&quot;minNights&quot;:2}" data-analytics-id="ua-88213"></div>
+
+</div></body></html>

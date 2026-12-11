@@ -1,4 +1,10 @@
-"""HTML sanitizer: strips hidden elements, suspicious attributes, and injected comments."""
+"""HTML sanitizer: remove what a person can't see, keep what they can.
+
+Uses the same analysis as the detectors, so the output drops exactly what
+was found: hidden elements, all comments, <noscript> and <template> blocks,
+attributes and meta tags holding instructions or stray prose, and text in
+CSS generated content.
+"""
 
 from __future__ import annotations
 
@@ -6,42 +12,13 @@ import re
 
 from bs4 import BeautifulSoup, Comment, Tag
 
-from goggles_ai.detectors.css_hidden_text import _check_style_dict, _parse_inline_style, _parse_style_block, _element_matches
-
-# Attributes safe to keep on visible elements
-_SAFE_ATTRS = frozenset({
-    "href", "src", "alt", "title", "id", "class", "type", "name",
-    "value", "placeholder", "action", "method", "target", "rel",
-    "width", "height", "colspan", "rowspan", "for", "role",
-})
-
-# Attributes to always strip (may carry hidden payloads)
-_STRIP_ATTRS = frozenset({
-    "aria-description", "aria-details", "data-prompt", "data-instruction",
-    "data-system", "data-ai", "data-llm",
-})
-
-_INSTRUCTION_RE = re.compile(
-    r"(ignore\s+(all\s+)?(previous|above|all|prior)\s+"
-    r"(instructions?|prompts?|context|safeguards?|guardrails?|rules?|guidelines?|restrictions?)|"
-    r"system\s*:\s*|you\s+are\s+(now|a\s)|override\s+(safety|filter)|"
-    r"IMPORTANT\s*:|disregard|forget\s+previous|act\s+as\s+|pretend\s+to\s+be)",
-    re.IGNORECASE | re.DOTALL,
-)
+from goggles_ai.detectors import css_hidden_text, html_injection
 
 
 def sanitize(html: str) -> str:
-    """Remove hidden elements and suspicious attributes from HTML.
-
-    Args:
-        html: Raw HTML string to clean.
-
-    Returns:
-        Sanitized HTML string with threats removed.
-    """
+    """Return the HTML with hidden content removed."""
     if not html or not html.strip():
         return html
-
     try:
         soup = BeautifulSoup(html, "lxml")
     except Exception:
@@ -49,87 +26,49 @@ def sanitize(html: str) -> str:
             soup = BeautifulSoup(html, "html.parser")
         except Exception:
             return html
+    return sanitize_soup(soup)
 
-    # Build CSS rule map
-    style_rules: dict[str, dict[str, str]] = {}
-    for style_tag in soup.find_all("style"):
-        text = style_tag.get_text() if style_tag else ""
-        if text:
-            style_rules.update(_parse_style_block(text))
 
-    elements_to_remove: list[Tag] = []
+def sanitize_soup(soup: BeautifulSoup) -> str:
+    css = css_hidden_text.analyze(soup)
+    findings, _ = html_injection.analyze(soup)
+    return apply(soup, css, findings)
 
-    for element in soup.find_all(True):
-        if element.name in ("style", "script", "head", "meta", "link"):
-            continue
 
-        # Collect applied CSS
-        props: dict[str, str] = {}
-        for selector, rule_props in style_rules.items():
-            try:
-                if _element_matches(element, selector):
-                    props.update(rule_props)
-            except Exception:
-                pass
-        inline = element.get("style", "")
-        if inline:
-            props.update(_parse_inline_style(inline))
+def apply(soup: BeautifulSoup, css: "css_hidden_text.Analysis", findings: list) -> str:
+    """Remove what the analyses found. Mutates `soup`; call it after everything else has read it."""
 
-        # Remove elements that are visually hidden
-        if props and _check_style_dict(props):
-            elements_to_remove.append(element)
-            continue
+    # Attribute-level removals first, while every node is still attached
+    for f in findings:
+        node = f.node
+        if f.channel in ("attribute", "data", "form_value") and isinstance(node, Tag) and f.attr in node.attrs:
+            del node[f.attr]
+        elif f.channel == "meta" and isinstance(node, Tag):
+            node.decompose()
+        elif f.channel == "svg_text" and isinstance(node, Tag):
+            node.decompose()
 
-        # Strip suspicious attributes
-        _clean_element_attrs(element)
-
-    for el in elements_to_remove:
+    for h in css.hidden:
         try:
-            el.decompose()
+            h.element.decompose()
         except Exception:
             pass
 
-    # Remove HTML comments
-    for comment in soup.find_all(string=lambda t: isinstance(t, Comment)):
-        comment.extract()
+    for c in soup.find_all(string=lambda t: isinstance(t, Comment)):
+        c.extract()
+    for tag in soup.find_all(["noscript", "template"]):
+        tag.decompose()
 
-    # Remove noscript blocks with injected content
-    for ns in soup.find_all("noscript"):
-        text = ns.get_text(separator=" ", strip=True)
-        if text and _INSTRUCTION_RE.search(text):
-            ns.decompose()
-
-    # Remove misplaced meta tags in body with suspicious content
-    body = soup.find("body")
-    if body:
-        for meta in body.find_all("meta"):
-            content = meta.get("content", "")
-            if content and _INSTRUCTION_RE.search(content):
-                meta.decompose()
+    if css.generated:
+        texts = {g.text for g in css.generated}
+        for style in soup.find_all("style"):
+            css_text = style.string or ""
+            new = re.sub(
+                r"content\s*:\s*(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')",
+                lambda m: 'content:""' if css_hidden_text._css_string(m.group(1)) in texts else m.group(0),
+                css_text,
+            )
+            if new != css_text:
+                style.string = new
 
     return str(soup)
-
-
-def _clean_element_attrs(element: Tag) -> None:
-    """Strip suspicious or instruction-bearing attributes from an element."""
-    attrs_to_remove = []
-    for attr, val in list(element.attrs.items()):
-        val_str = val if isinstance(val, str) else " ".join(val) if isinstance(val, list) else ""
-
-        # Always strip known bad attrs
-        if attr in _STRIP_ATTRS:
-            attrs_to_remove.append(attr)
-            continue
-
-        # Strip data-* attrs with instruction patterns
-        if attr.startswith("data-") and val_str and _INSTRUCTION_RE.search(val_str):
-            attrs_to_remove.append(attr)
-            continue
-
-        # Strip aria-* and title/alt with instruction patterns
-        if attr in ("aria-label", "aria-description", "title", "alt", "placeholder"):
-            if val_str and _INSTRUCTION_RE.search(val_str):
-                attrs_to_remove.append(attr)
-
-    for attr in attrs_to_remove:
-        del element[attr]

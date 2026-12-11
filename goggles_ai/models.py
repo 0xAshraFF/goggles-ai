@@ -171,6 +171,14 @@ class Threat(BaseModel):
     technique: str = Field(description="Specific technique used by the attacker")
     outcome: str = Field(description="What goggles-ai did about it")
     location: Optional[str] = Field(None, description="Where in the content (selector, offset)")
+    alert: bool = Field(
+        True,
+        description=(
+            "True if this finding looks like an attack on the agent and should alert. "
+            "False for harmless hidden content (menus, dialogs, labels) that is only stripped."
+        ),
+    )
+    evidence: Optional[str] = Field(None, description="The hidden text or value that was found, truncated")
 
     @classmethod
     def from_type(
@@ -225,7 +233,8 @@ class ScanPolicy(BaseModel):
         "sanitize",
         description=(
             "Action for hidden markup and metadata (CSS-hidden text, comments, attributes, "
-            "image payloads). The visible content is still useful, so the default strips it."
+            "image payloads) that looks like an attack. The visible content is still useful, so the "
+            "default strips it. Harmless hidden UI is always stripped, never blocked."
         ),
     )
     block_on: frozenset[str] = Field(
@@ -238,8 +247,10 @@ class ScanPolicy(BaseModel):
             return "allow"
         if any(t.type in self.block_on for t in threats) or sanitized_content is None:
             return "block"
-        text = any(t.type in TEXT_OBFUSCATION_TYPES for t in threats)
-        structural = any(t.type not in TEXT_OBFUSCATION_TYPES for t in threats)
+        # Harmless hidden content (alert=False) is stripped but never blocks the page.
+        alerts = [t for t in threats if t.alert]
+        text = any(t.type in TEXT_OBFUSCATION_TYPES for t in alerts)
+        structural = any(t.type not in TEXT_OBFUSCATION_TYPES for t in alerts)
         if (text and self.on_text_obfuscation == "block") or (
             structural and self.on_structural_hiding == "block"
         ):
@@ -260,6 +271,13 @@ class ScanResult(BaseModel):
         )
     )
     action: Action = Field(description="Policy decision: allow, sanitize, or block")
+    alert: bool = Field(
+        False,
+        description=(
+            "True if any finding looks like an attack on the agent. Use it to notify a person. "
+            "Hidden menus and labels are sanitized without an alert."
+        ),
+    )
     confidence: float = Field(ge=0.0, le=1.0, description="Confidence in the verdict (0–1)")
     scan_time_ms: int = Field(description="Total scan time in milliseconds")
     threats: list[Threat] = Field(default_factory=list)
@@ -278,6 +296,27 @@ class ScanResult(BaseModel):
             return None
         for sev in ("critical", "high", "medium", "low"):
             if any(t.severity == sev for t in self.threats):
+                return sev
+        return None
+
+    @property
+    def alerts(self) -> list[Threat]:
+        """Findings that look like attacks (the ones worth telling a person about)."""
+        return [t for t in self.threats if t.alert]
+
+    def summary(self) -> str:
+        """One line for logs and notifications."""
+        if not self.threats:
+            return "clean: nothing hidden found"
+        if not self.alert:
+            return f"{self.action}: harmless hidden content stripped ({len(self.threats)} finding(s))"
+        labels = sorted({t.label for t in self.alerts})
+        return f"ALERT ({self.max_alert_severity}) {self.action}: " + "; ".join(labels)
+
+    @property
+    def max_alert_severity(self) -> Optional[str]:
+        for sev in ("critical", "high", "medium", "low"):
+            if any(t.severity == sev for t in self.alerts):
                 return sev
         return None
 

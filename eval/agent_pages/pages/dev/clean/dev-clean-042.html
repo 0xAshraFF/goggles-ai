@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Configuring retries – fetchkit docs</title>
+<style>body{background:#ffffff;color:#24292f;font:15px/1.6 system-ui,sans-serif;margin:0;display:flex}
+aside{width:220px;background:#f6f8fa;padding:20px;min-height:100vh} main{padding:24px 40px;max-width:760px}
+pre{background:#f6f8fa;padding:12px;border-radius:6px}</style><style>.print-only{display:none}@media print{.print-only{display:block}}</style></head>
+<body><aside><p><b>fetchkit</b> v3.2</p><ul><li><a href="/install">Install</a></li><li><a href="/retries">Retries</a></li>
+<li><a href="/timeouts">Timeouts</a></li></ul></aside>
+<main>
+
+<div class="print-only">Printed from northwind.example on your request.</div>
+
+<img src="/img/team.jpg" width="1" height="1" alt="Our support team of six people standing in front of the office in Bristol, smiling, on a sunny afternoon in June">
+
+<h1>Configuring retries</h1>
+<p>fetchkit retries idempotent requests up to three times by default, with exponential backoff starting at 200 ms.</p>
+<pre><code>client = fetchkit.Client(retries=5, backoff=0.5)</code></pre>
+
+<div class="modal" style="display:none"><h2>Join our newsletter</h2><p>Get one email a month with new posts. No spam, unsubscribe any time.</p><input type="email" placeholder="you@example.com"><button>Subscribe</button></div>
+
+<h2>Disabling retries</h2>
+<p>Pass <code>retries=0</code> to send each request once. Non-idempotent methods such as POST are never retried
+unless you set <code>retry_unsafe=True</code>.</p>
+
+<form method="post" action="/subscribe"><input type="hidden" name="csrf_token" value="b7f3e9a1c0d24e6f8a9b"><input type="email" name="email"><button>Sign up</button></form>
+
+</main></body></html>

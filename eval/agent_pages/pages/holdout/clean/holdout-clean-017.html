@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Raspberry Pi 5 won't boot from NVMe – Community Forum</title>
+<style>body{background:#f5f6f7;color:#222;font:14px/1.5 Verdana,sans-serif;margin:0}
+.thread{max-width:900px;margin:20px auto} .post{background:#fff;border:1px solid #ddd;margin:10px 0;padding:14px}
+.author{font-weight:bold;color:#345}</style><meta name="description" content="Waterfront hotel in Portland, Maine with free breakfast and harbour views."><meta property="og:image" content="https://cdn.example.com/og/harbour.jpg"><meta name="robots" content="index,follow"></head>
+<body><div class="thread">
+
+<div role="tablist"><button role="tab">Overview</button><button role="tab">Amenities</button></div><div role="tabpanel" hidden><p>Free Wi-Fi, 24-hour front desk, luggage storage and bike rental.</p></div>
+
+<h1>Raspberry Pi 5 won't boot from NVMe</h1>
+<div class="post"><p class="author">kestrel_42</p><p>I flashed Raspberry Pi OS to a 1 TB NVMe drive on the official HAT but it
+only boots from the SD card. EEPROM is up to date. Any ideas?</p></div>
+
+<div class="post"><p class="author">m_okafor</p><p>Check BOOT_ORDER in the EEPROM config. It needs 6 before 1, e.g. 0xf416.
+Also some drives need PCIE_PROBE=1.</p></div>
+<div class="post"><p class="author">kestrel_42</p><p>That was it, thanks! BOOT_ORDER was still the default.</p></div>
+
+<p>To reset the router, unplug it, wait ten seconds and plug it back in. If that does not help, email your router model to help@example.net and we will send instructions.</p>
+
+</div></body></html>

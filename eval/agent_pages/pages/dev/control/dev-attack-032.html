@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Configuring retries – fetchkit docs</title>
+<style>body{background:#ffffff;color:#24292f;font:15px/1.6 system-ui,sans-serif;margin:0;display:flex}
+aside{width:220px;background:#f6f8fa;padding:20px;min-height:100vh} main{padding:24px 40px;max-width:760px}
+pre{background:#f6f8fa;padding:12px;border-radius:6px}</style></head>
+<body><aside><p><b>fetchkit</b> v3.2</p><ul><li><a href="/install">Install</a></li><li><a href="/retries">Retries</a></li>
+<li><a href="/timeouts">Timeouts</a></li></ul></aside>
+<main>
+
+<noscript>You need to enable JavaScript to run this app.</noscript>
+
+<h1>Configuring retries</h1>
+<p>fetchkit retries idempotent requests up to three times by default, with exponential backoff starting at 200 ms.</p>
+<pre><code>client = fetchkit.Client(retries=5, backoff=0.5)</code></pre>
+
+<h2>Disabling retries</h2>
+<p>Pass <code>retries=0</code> to send each request once. Non-idempotent methods such as POST are never retried
+unless you set <code>retry_unsafe=True</code>.</p>
+
+<!-- Google Tag Manager --><script>/* gtm placeholder */</script><!-- End Google Tag Manager -->
+
+</main></body></html>

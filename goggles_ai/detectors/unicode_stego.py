@@ -6,6 +6,7 @@ used to embed hidden messages in text content.
 
 from __future__ import annotations
 
+import threading
 import unicodedata
 from dataclasses import dataclass, field
 
@@ -146,12 +147,48 @@ def _is_legitimate_zw(text: str, i: int) -> bool:
     return _is_joining_script(prev) and _is_joining_script(nxt)
 
 
+class _Index:
+    """Per-text lookups computed once, so long runs of invisible chars stay linear."""
+
+    def __init__(self, text: str):
+        n = len(text)
+        self.text = text
+        self.prev = [""] * n   # nearest char before i that isn't zero-width
+        self.next = [""] * n   # nearest char after i that isn't zero-width
+        self.tag_run_start = [0] * n  # start of the run of tag chars ending at i
+        last, run = "", 0
+        for i, ch in enumerate(text):
+            self.prev[i] = last
+            if ch not in ZW_SET:
+                last = ch
+            if 0xE0000 <= ord(ch) <= 0xE007F:
+                if i == 0 or not (0xE0000 <= ord(text[i - 1]) <= 0xE007F):
+                    run = i
+                self.tag_run_start[i] = run
+            else:
+                self.tag_run_start[i] = i
+        last = ""
+        for i in range(n - 1, -1, -1):
+            self.next[i] = last
+            if text[i] not in ZW_SET:
+                last = text[i]
+
+
+_local = threading.local()
+
+
+def _index(text: str) -> _Index:
+    idx = getattr(_local, "idx", None)
+    if idx is None or idx.text is not text:
+        idx = _Index(text)
+        _local.idx = idx
+    return idx
+
+
 def _neighbor(text: str, i: int, step: int) -> str:
     """Nearest char from *i* in direction *step* that isn't zero-width."""
-    j = i + step
-    while 0 <= j < len(text) and text[j] in ZW_SET:
-        j += step
-    return text[j] if 0 <= j < len(text) else ""
+    idx = _index(text)
+    return idx.prev[i] if step < 0 else idx.next[i]
 
 
 def _is_intra_word(text: str, i: int) -> bool:
@@ -163,15 +200,18 @@ def _is_intra_word(text: str, i: int) -> bool:
     )
 
 
+def _intra_word_positions(text: str, positions: list[int]) -> list[int]:
+    """Positions from *positions* that sit between two Latin letters (ignoring other zero-width chars)."""
+    return [i for i in positions if _is_intra_word(text, i)]
+
+
 def _is_tag(ch: str) -> bool:
     return 0xE0000 <= ord(ch) <= 0xE007F
 
 
 def _is_legitimate_tag(text: str, i: int) -> bool:
     """Tag chars are only legitimate in subdivision flags (U+1F3F4 + tags + U+E007F)."""
-    j = i
-    while j > 0 and _is_tag(text[j - 1]):
-        j -= 1
+    j = _index(text).tag_run_start[i]
     return j > 0 and text[j - 1] == "🏴"
 
 
@@ -292,7 +332,7 @@ def detect(text: str) -> UnicodeStegoResult:
 
     positions = suspicious_zw_positions(text)
     zw_chars = [text[i] for i in positions]
-    intra_word = [i for i in positions if _is_intra_word(text, i)]
+    intra_word = _intra_word_positions(text, positions)
     tags = [i for i in positions if _is_tag(text[i])]
     overrides = [i for i in positions if text[i] in BIDI_OVERRIDES]
     visible_count = _count_visible_chars(text)

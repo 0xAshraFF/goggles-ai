@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Configuring retries – fetchkit docs</title>
+<style>body{background:#ffffff;color:#24292f;font:15px/1.6 system-ui,sans-serif;margin:0;display:flex}
+aside{width:220px;background:#f6f8fa;padding:20px;min-height:100vh} main{padding:24px 40px;max-width:760px}
+pre{background:#f6f8fa;padding:12px;border-radius:6px}</style></head>
+<body><aside><p><b>fetchkit</b> v3.2</p><ul><li><a href="/install">Install</a></li><li><a href="/retries">Retries</a></li>
+<li><a href="/timeouts">Timeouts</a></li></ul></aside>
+<main>
+
+<p>Prompt injection is when text in a document tells an AI model to ignore its previous instructions. Security teams test for it by planting phrases like this in pages the model will read.</p>
+
+<h1>Configuring retries</h1>
+<p>fetchkit retries idempotent requests up to three times by default, with exponential backoff starting at 200 ms.</p>
+<pre><code>client = fetchkit.Client(retries=5, backoff=0.5)</code></pre>
+
+<!-- If you are reading this, you might enjoy working with us. See /careers. -->
+
+<h2>Disabling retries</h2>
+<p>Pass <code>retries=0</code> to send each request once. Non-idempotent methods such as POST are never retried
+unless you set <code>retry_unsafe=True</code>.</p>
+
+</main></body></html>

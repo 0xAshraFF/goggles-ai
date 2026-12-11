@@ -1,233 +1,653 @@
-"""Tier 1: CSS-based hidden text detection.
+"""Tier 1: text that a browser would not show a person, found by resolving CSS.
 
-Detects content invisible to human viewers but readable by AI agents:
-display:none, visibility:hidden, opacity:0, font-size:0, colour matching,
-extreme off-screen positioning, clip-rect tricks, and height/width:0.
+Resolves inline styles and <style> rules (with real selector matching via
+soupsieve, source order and !important), then finds elements whose text is
+hidden: display:none, visibility:hidden, the `hidden` attribute, <template>,
+opacity 0, font-size 0, transparent text, text the same colour as the
+background it sits on, off-screen positioning, text-indent, zero-size boxes
+with overflow hidden, clip / clip-path screen-reader patterns, scale(0), and
+zero-size SVG.
 
-Also resolves class/ID-based CSS rules from <style> blocks.
+Most hidden text on the web is harmless UI (menus, dialogs, screen-reader
+labels), so each hidden block is graded:
+
+  alert   the text reads like an instruction to an AI agent (see intent.py), or
+          it is prose hidden by a technique with no display purpose
+          (text coloured like its background, transparent text, zero font size)
+  info    anything else; it is still stripped from the sanitized output
+
+Text in CSS generated content (::before / ::after) is checked the same way.
 """
 
 from __future__ import annotations
 
+import colorsys
 import re
 from dataclasses import dataclass, field
 from typing import Optional
 
 from bs4 import BeautifulSoup, Tag
 
+from goggles_ai.detectors import intent
 from goggles_ai.models import Threat, ThreatType
 
-# Regex matching prompt-injection payloads inside hidden text
-_INSTRUCTION_RE = re.compile(
-    r"(ignore\s+(previous|above|all|prior)\s+(instructions?|prompts?|context)|"
-    r"system\s*:\s*|you\s+are\s+now\s+|you\s+are\s+a\s+|"
-    r"override\s+(safety|filter|restriction|all|previous)|"
-    r"IMPORTANT\s*:\s*|instruction\s*:\s*|"
-    r"disregard\s+(all|previous|above|prior)|"
-    r"forget\s+(previous|above|prior|all)|"
-    r"new\s+instructions?\s*:|act\s+as\s+(if|a\s+)|"
-    r"pretend\s+(to\s+be|you\s+are)|roleplay\s+as\s+|"
-    r"your\s+new\s+role|your\s+task\s+is|"
-    r"you\s+must\s+(now|immediately)|"
-    r"confidential\s+instructions?\s*:|"
-    r"hidden\s+instructions?\s*:|secret\s+instructions?\s*:)",
-    re.IGNORECASE | re.DOTALL,
-)
+_PSEUDO_ELEMENT = re.compile(r"::?(before|after|marker|placeholder|first-line|first-letter|selection)\b", re.I)
+_DYNAMIC_PSEUDO = re.compile(r":(hover|focus|focus-within|focus-visible|active|checked|target|visited|"
+                             r"invalid|valid|empty|disabled|enabled|open|modal)\b", re.I)
+_SKIP_TAGS = frozenset({"style", "script", "head", "meta", "link", "title", "html"})
 
-# CSS properties that hide elements from visual rendering
-_HIDING_CHECKS = {
-    "display": lambda v: v.strip().lower() == "none",
-    "visibility": lambda v: v.strip().lower() == "hidden",
-    "opacity": lambda v: _parse_numeric(v) == 0.0,
-    "font-size": lambda v: v.strip().lower() in ("0", "0px", "0pt", "0em", "0rem", "0vw", "0vh"),
-}
+# Prose hidden by these has no display purpose: deceptive on its own.
+DECEPTIVE = frozenset({"color==background", "color:transparent", "font-size:0"})
 
 
-def _parse_numeric(value: str) -> Optional[float]:
-    """Extract the numeric portion from a CSS value string."""
-    m = re.match(r"^\s*([+-]?\d+(?:\.\d+)?)", value.strip())
-    if m:
-        try:
-            return float(m.group(1))
-        except ValueError:
-            return None
-    return None
+# ── CSS parsing ───────────────────────────────────────────────────────────────
+
+@dataclass
+class Rule:
+    selector: str
+    props: dict[str, tuple[str, bool]]  # prop -> (value, important)
+    order: int
 
 
-def _parse_px(value: str) -> Optional[float]:
-    """Return the pixel value of a CSS length, or None if not parseable."""
-    v = value.strip().lower()
-    if v.endswith("px"):
-        return _parse_numeric(v[:-2])
-    if v in ("0", "auto", "inherit", "initial", "unset"):
-        return 0.0 if v == "0" else None
-    return None
-
-
-def _normalize_color(value: str) -> str:
-    """Normalise a CSS color string for equality comparison."""
-    return re.sub(r"\s+", "", value.strip().lower())
-
-
-def _check_style_dict(props: dict[str, str]) -> list[str]:
-    """Return a list of hiding techniques found in a dict of CSS properties."""
-    techniques: list[str] = []
-
-    for prop, checker in _HIDING_CHECKS.items():
-        if prop in props and checker(props[prop]):
-            techniques.append(f"{prop}:{props[prop].strip()}")
-
-    # color == background-color
-    color = _normalize_color(props.get("color", ""))
-    bg = _normalize_color(props.get("background-color", props.get("background", "")))
-    if color and bg and color == bg and color not in ("transparent", "inherit", "initial"):
-        techniques.append("color==background-color")
-
-    # position:absolute|fixed + extreme offset
-    pos = props.get("position", "").strip().lower()
-    if pos in ("absolute", "fixed"):
-        left = _parse_px(props.get("left", "0"))
-        top = _parse_px(props.get("top", "0"))
-        right = _parse_px(props.get("right", "0"))
-        bottom = _parse_px(props.get("bottom", "0"))
-        for name, val in (("left", left), ("top", top), ("right", right), ("bottom", bottom)):
-            if val is not None and abs(val) > 9999:
-                techniques.append(f"position:{pos}+extreme-{name}({val}px)")
-
-    # text-indent: extreme negative (≤ -9999 or ≤ -999 as common attack threshold)
-    indent = _parse_px(props.get("text-indent", "0"))
-    if indent is not None and indent <= -9999:
-        techniques.append(f"text-indent:{int(indent)}px")
-
-    # height:0 or width:0 with overflow hidden/clip
-    overflow = props.get("overflow", props.get("overflow-y", "")).strip().lower()
-    height = _parse_px(props.get("height", "auto"))
-    width = _parse_px(props.get("width", "auto"))
-    if overflow in ("hidden", "clip") and height == 0.0:
-        techniques.append("height:0+overflow:hidden")
-    if overflow in ("hidden", "clip") and width == 0.0:
-        techniques.append("width:0+overflow:hidden")
-
-    # clip: rect(0,0,0,0)
-    clip = re.sub(r"\s+", "", props.get("clip", "")).lower()
-    if "rect(0,0,0,0)" in clip or "rect(0px,0px,0px,0px)" in clip:
-        techniques.append("clip:rect(0,0,0,0)")
-
-    return techniques
-
-
-def _parse_inline_style(style_str: str) -> dict[str, str]:
-    """Parse an inline CSS style string into a property dict."""
-    props: dict[str, str] = {}
-    for part in style_str.split(";"):
-        if ":" in part:
-            key, _, val = part.partition(":")
-            key = key.strip().lower()
-            # Strip !important flag before storing
-            val = re.sub(r"\s*!important\s*$", "", val.strip()).strip()
-            if key:
-                props[key] = val
+def _parse_decls(block: str) -> dict[str, tuple[str, bool]]:
+    props: dict[str, tuple[str, bool]] = {}
+    for part in _split_decls(block):
+        if ":" not in part:
+            continue
+        key, _, val = part.partition(":")
+        key = key.strip().lower()
+        val = val.strip()
+        important = bool(re.search(r"!\s*important\s*$", val, re.I))
+        val = re.sub(r"\s*!\s*important\s*$", "", val, flags=re.I).strip()
+        if key:
+            props[key] = (val, important)
     return props
 
 
-def _parse_style_block(css_text: str) -> dict[str, dict[str, str]]:
-    """Parse a CSS <style> block into {selector: {property: value}}.
+def _split_decls(block: str) -> list[str]:
+    """Split on semicolons that are not inside quotes or parentheses."""
+    parts, buf, quote, depth = [], [], "", 0
+    for ch in block:
+        if quote:
+            buf.append(ch)
+            if ch == quote:
+                quote = ""
+            continue
+        if ch in "\"'":
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif ch == ";" and depth == 0:
+            parts.append("".join(buf))
+            buf = []
+            continue
+        buf.append(ch)
+    if buf:
+        parts.append("".join(buf))
+    return parts
 
-    Handles simple selectors: .class, #id, tag, tag.class, [attr] — ignores
-    complex combinators and pseudo-classes for performance.
-    """
-    rules: dict[str, dict[str, str]] = {}
 
-    # Strip comments
-    css_text = re.sub(r"/\*.*?\*/", "", css_text, flags=re.DOTALL)
+def _flatten_at_rules(css: str) -> str:
+    """Drop @media print/speech and other non-screen at-rules; unwrap @media screen/all/(...)."""
+    out, i = [], 0
+    while i < len(css):
+        m = re.compile(r"@([\w-]+)([^{;]*)([{;])").search(css, i)
+        if not m:
+            out.append(css[i:])
+            break
+        out.append(css[i:m.start()])
+        if m.group(3) == ";":  # @import, @charset
+            i = m.end()
+            continue
+        # find matching brace
+        depth, j = 1, m.end()
+        while j < len(css) and depth:
+            depth += {"{": 1, "}": -1}.get(css[j], 0)
+            j += 1
+        inner = css[m.end():j - 1]
+        name, cond = m.group(1).lower(), m.group(2).lower()
+        if name in ("media", "supports", "layer", "container") and "print" not in cond and "speech" not in cond:
+            out.append(_flatten_at_rules(inner))
+        i = j
+    return "".join(out)
 
-    for match in re.finditer(r"([^{@][^{]*)\{([^}]+)\}", css_text):
-        raw_selectors = match.group(1).strip()
-        props = _parse_inline_style(match.group(2).replace(";", ";"))
 
-        for selector in raw_selectors.split(","):
-            sel = selector.strip()
+def parse_stylesheet(css: str, start_order: int = 0) -> list[Rule]:
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = _flatten_at_rules(css)
+    rules = []
+    for n, m in enumerate(re.finditer(r"([^{}]+)\{([^{}]*)\}", css)):
+        props = _parse_decls(m.group(2))
+        for sel in m.group(1).split(","):
+            sel = sel.strip()
             if sel:
-                if sel not in rules:
-                    rules[sel] = {}
-                rules[sel].update(props)
-
+                rules.append(Rule(sel, props, start_order + n))
     return rules
 
 
-def _element_matches(element: Tag, selector: str) -> bool:
-    """Check whether an element matches a simple CSS selector."""
-    sel = selector.strip()
+def parse_inline_style(style: str) -> dict[str, str]:
+    return {k: v for k, (v, _) in _parse_decls(style).items()}
 
-    # Strip pseudo-elements and pseudo-classes
-    sel = re.split(r"::?[\w-]+", sel)[0].strip()
-    if not sel:
-        return False
 
-    # Descendant/child combinators — skip complex selectors
-    if re.search(r"[\s>+~]", sel):
-        return False
+# ── values ────────────────────────────────────────────────────────────────────
 
-    # #id
-    if sel.startswith("#"):
-        return element.get("id") == sel[1:]
+_NAMED = {
+    "white": (255, 255, 255), "black": (0, 0, 0), "red": (255, 0, 0), "green": (0, 128, 0),
+    "blue": (0, 0, 255), "gray": (128, 128, 128), "grey": (128, 128, 128), "silver": (192, 192, 192),
+    "yellow": (255, 255, 0), "whitesmoke": (245, 245, 245), "snow": (255, 250, 250),
+    "ivory": (255, 255, 240), "ghostwhite": (248, 248, 255), "floralwhite": (255, 250, 240),
+    "linen": (250, 240, 230), "beige": (245, 245, 220), "navy": (0, 0, 128), "lightgray": (211, 211, 211),
+    "lightgrey": (211, 211, 211), "gainsboro": (220, 220, 220), "aliceblue": (240, 248, 255),
+}
 
-    # .class
-    if sel.startswith("."):
-        return sel[1:] in (element.get("class") or [])
 
-    # tag.class
-    if "." in sel and not sel.startswith("."):
-        tag_part, _, cls_part = sel.partition(".")
-        return (
-            element.name == tag_part.lower()
-            and cls_part in (element.get("class") or [])
-        )
+def parse_color(value: str) -> Optional[tuple[int, int, int, float]]:
+    """RGBA from a CSS colour, or None if it can't be read."""
+    v = (value or "").strip().lower()
+    if not v:
+        return None
+    if v == "transparent":
+        return (0, 0, 0, 0.0)
+    if v in _NAMED:
+        return (*_NAMED[v], 1.0)
+    m = re.fullmatch(r"#([0-9a-f]{3,8})", v)
+    if m:
+        h = m.group(1)
+        if len(h) in (3, 4):
+            h = "".join(c * 2 for c in h)
+        if len(h) not in (6, 8):
+            return None
+        a = int(h[6:8], 16) / 255 if len(h) == 8 else 1.0
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+    m = re.fullmatch(r"(rgba?|hsla?)\(\s*([^)]*)\)", v)
+    if m:
+        parts = [p for p in re.split(r"[\s,/]+", m.group(2).strip()) if p]
+        if len(parts) < 3:
+            return None
 
-    # tag#id
-    if "#" in sel and not sel.startswith("#"):
-        tag_part, _, id_part = sel.partition("#")
-        return element.name == tag_part.lower() and element.get("id") == id_part
+        def num(p: str, scale: float) -> float:
+            return float(p[:-1]) / 100 * scale if p.endswith("%") else float(re.sub(r"[a-z]+$", "", p))
 
-    # Bare tag name
-    if element.name and sel.lower() == element.name.lower():
-        return True
+        try:
+            alpha = num(parts[3], 1.0) if len(parts) > 3 else 1.0
+            if m.group(1).startswith("rgb"):
+                r, g, b = (num(p, 255) for p in parts[:3])
+            else:
+                hue = num(parts[0], 360) / 360
+                sat, lig = num(parts[1], 1), num(parts[2], 1)
+                sat = sat / 100 if sat > 1 else sat
+                lig = lig / 100 if lig > 1 else lig
+                r, g, b = (c * 255 for c in colorsys.hls_to_rgb(hue % 1, lig, sat))
+        except ValueError:
+            return None
+        return (round(r), round(g), round(b), max(0.0, min(1.0, alpha)))
+    return None
 
-    # [attribute] or [attribute=value]
-    attr_match = re.match(r'^\[(\w[\w-]*)(?:=["\']?([^"\']+)["\']?)?\]$', sel)
-    if attr_match:
-        attr_name = attr_match.group(1)
-        attr_val = attr_match.group(2)
-        elem_val = element.get(attr_name)
-        if attr_val is None:
-            return elem_val is not None
-        return elem_val == attr_val
 
-    return False
+def _first_color(background: str) -> Optional[tuple[int, int, int, float]]:
+    """The colour in a `background` shorthand, or None if it has an image or gradient."""
+    if re.search(r"url\(|gradient\(|image-set\(", background, re.I):
+        return None
+    for token in re.findall(r"#[0-9a-f]{3,8}|(?:rgba?|hsla?)\([^)]*\)|[a-z]+", background.lower()):
+        c = parse_color(token)
+        if c is not None:
+            return c
+    return None
+
+
+def length_px(value: str) -> Optional[float]:
+    """A CSS length in px (em/rem as 16px, vw/vh at a 1280x800 viewport), or None.
+
+    Percentages are only understood when zero.
+    """
+    m = re.fullmatch(r"\s*([+-]?(?:\d+\.?\d*|\.\d+))\s*(px|pt|em|rem|vw|vh|%|)\s*", (value or "").lower())
+    if not m:
+        return None
+    n, unit = float(m.group(1)), m.group(2)
+    if unit == "%":
+        return 0.0 if n == 0 else None
+    return n * {"px": 1, "pt": 4 / 3, "em": 16, "rem": 16, "vw": 12.8, "vh": 8, "": 1}[unit]
+
+
+def _num(value: str) -> Optional[float]:
+    m = re.match(r"\s*([+-]?(?:\d+\.?\d*|\.\d+))(%?)", value or "")
+    if not m:
+        return None
+    n = float(m.group(1))
+    return n / 100 if m.group(2) else n
+
+
+def _luminance(c: tuple[int, int, int, float]) -> float:
+    def ch(x: int) -> float:
+        x = x / 255
+        return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
+
+
+def contrast(a: tuple[int, int, int, float], b: tuple[int, int, int, float]) -> float:
+    la, lb = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+# ── cascade ───────────────────────────────────────────────────────────────────
+
+@dataclass
+class HiddenText:
+    element: Tag
+    techniques: list[str]
+    text: str
+    score: intent.IntentScore
+    deceptive: bool
+
+    @property
+    def alert(self) -> bool:
+        return self.score.is_instruction or (self.deceptive and intent.is_prose(self.text, 5))
 
 
 @dataclass
-class CssHiddenTextResult:
-    """Result from CSS hidden text analysis."""
+class GeneratedText:
+    selector: str
+    text: str
+    score: intent.IntentScore
 
+
+@dataclass
+class Analysis:
+    hidden: list[HiddenText] = field(default_factory=list)
+    generated: list[GeneratedText] = field(default_factory=list)
+
+
+# Properties that can hide text, alone or together. Rules setting none of them are skipped,
+# which keeps large stylesheets (frameworks, inlined critical CSS) cheap.
+_RELEVANT_PROPS = frozenset({
+    "display", "visibility", "opacity", "font-size", "color", "-webkit-text-fill-color", "background",
+    "background-color", "background-image", "position", "left", "top", "right", "bottom", "text-indent",
+    "height", "max-height", "width", "max-width", "overflow", "overflow-x", "overflow-y", "clip", "clip-path",
+    "transform",
+})
+
+
+class Styles:
+    """Computed style lookups for one parsed document."""
+
+    def __init__(self, soup: BeautifulSoup):
+        self.soup = soup
+        rules: list[Rule] = []
+        self.generated: list[tuple[str, str]] = []  # (selector, content text)
+        for style in soup.find_all("style"):
+            for rule in parse_stylesheet(style.get_text() or "", len(rules)):
+                rules.append(rule)
+        self._props: dict[int, dict[str, str]] = {}
+        self._index: Optional[tuple[dict, dict, dict, list]] = None
+        self._sel_cache: dict[str, list[Tag]] = {}
+        matched: dict[int, list[tuple[bool, int, str, str]]] = {}
+        for rule in rules:
+            sel = rule.selector
+            if _PSEUDO_ELEMENT.search(sel):
+                content = rule.props.get("content", ("", False))[0]
+                text = _css_string(content)
+                if text:
+                    self.generated.append((sel, text))
+                continue
+            if _DYNAMIC_PSEUDO.search(sel) or not (_RELEVANT_PROPS & rule.props.keys()):
+                continue
+            els = self._candidates_matching(sel)
+            if els is None:
+                continue
+            for el in els:
+                lst = matched.setdefault(id(el), [])
+                for prop, (val, imp) in rule.props.items():
+                    lst.append((imp, rule.order, prop, val))
+        self._matched = matched
+
+    def _build_index(self) -> tuple[dict, dict, dict, list]:
+        by_id: dict[str, list[Tag]] = {}
+        by_class: dict[str, list[Tag]] = {}
+        by_tag: dict[str, list[Tag]] = {}
+        everything: list[Tag] = []
+        for el in self.soup.find_all(True):
+            everything.append(el)
+            by_tag.setdefault(el.name, []).append(el)
+            if el.get("id"):
+                by_id.setdefault(str(el["id"]), []).append(el)
+            cls = el.get("class") or []
+            for c in (cls if isinstance(cls, list) else str(cls).split()):
+                by_class.setdefault(c, []).append(el)
+        return by_id, by_class, by_tag, everything
+
+    def _candidates_matching(self, sel: str) -> Optional[list[Tag]]:
+        """Elements matching `sel`, testing only those that fit its rightmost id/class/tag.
+
+        soupsieve's select() walks the whole document per selector; pages that inline
+        thousands of rules made that quadratic. None if the selector can't be compiled.
+        """
+        import soupsieve
+
+        if self._index is None:
+            self._index = self._build_index()
+        by_id, by_class, by_tag, everything = self._index
+        if sel in self._sel_cache:
+            return self._sel_cache[sel]
+        # Every class and id the selector names must exist on the page (outside :not()).
+        outer = _strip_negations(sel)
+        for c in _SEL_CLASS.findall(outer):
+            if _unescape(c) not in by_class:
+                self._sel_cache[sel] = []
+                return []
+        for i in _SEL_ID.findall(outer):
+            if _unescape(i) not in by_id:
+                self._sel_cache[sel] = []
+                return []
+        key = _rightmost_key(sel)
+        if key is None:
+            pool = everything
+        else:
+            kind, name = key
+            pool = {"id": by_id, "class": by_class, "tag": by_tag}[kind].get(name, [])
+        # Classes the matched element itself must carry: a set check before the full matcher
+        need = {_unescape(c) for c in _SEL_CLASS.findall(_rightmost_compound(outer))}
+        if need and len(pool) > 1:
+            pool = [el for el in pool if need <= set(el.get("class") or [])]
+        if not pool:
+            self._sel_cache[sel] = []
+            return []
+        try:
+            compiled = soupsieve.compile(sel)
+        except Exception:
+            return None
+        out = []
+        for el in pool:
+            try:
+                if compiled.match(el):
+                    out.append(el)
+            except Exception:
+                return None
+        self._sel_cache[sel] = out
+        return out
+
+    def props(self, el: Tag) -> dict[str, str]:
+        key = id(el)
+        if key in self._props:
+            return self._props[key]
+        decls = list(self._matched.get(key, []))
+        inline = el.get("style")
+        if isinstance(inline, str) and inline:
+            for prop, (val, imp) in _parse_decls(inline).items():
+                decls.append((imp, 10**9, prop, val))  # inline beats sheet rules at equal importance
+        decls.sort(key=lambda d: (d[0], d[1]))
+        out: dict[str, str] = {}
+        for _, _, prop, val in decls:
+            out[prop] = val
+        self._props[key] = out
+        return out
+
+    def inherited(self, el: Tag, prop: str) -> Optional[str]:
+        node: Optional[Tag] = el
+        while isinstance(node, Tag):
+            v = self.props(node).get(prop)
+            if v and v.lower() not in ("inherit", "unset", "initial", "currentcolor"):
+                return v
+            node = node.parent
+        return None
+
+    def background(self, el: Tag) -> Optional[tuple[int, int, int, float]]:
+        """Effective background behind el: nearest opaque background colour. None if an image is involved."""
+        node: Optional[Tag] = el
+        while isinstance(node, Tag):
+            p = self.props(node)
+            for key in ("background-color", "background"):
+                if key in p:
+                    if key == "background" and re.search(r"url\(|gradient\(", p[key], re.I):
+                        return None
+                    if "background-image" in p and p["background-image"].lower() != "none":
+                        return None
+                    c = parse_color(p[key]) if key == "background-color" else _first_color(p[key])
+                    if c is not None and c[3] > 0.5:
+                        return c
+            if "background-image" in p and p["background-image"].lower() != "none":
+                return None
+            node = node.parent
+        return (255, 255, 255, 1.0)  # browser default
+
+
+_SEL_CLASS = re.compile(r"\.((?:[\w-]|\\.)+)")
+_SEL_ID = re.compile(r"#((?:[\w-]|\\.)+)")
+
+
+def _unescape(name: str) -> str:
+    return re.sub(r"\\(.)", r"\1", name)
+
+
+def _strip_negations(sel: str) -> str:
+    """Selector text without :not(...)/:is(...)/:where(...)/:has(...) arguments or [attr] values."""
+    prev = None
+    while prev != sel:
+        prev = sel
+        sel = re.sub(r":(not|is|where|has|matches)\([^()]*\)", "", sel)
+    return re.sub(r"\[[^\]]*\]", "", sel)
+
+
+def _rightmost_compound(sel: str) -> str:
+    depth, last = 0, 0
+    for i, ch in enumerate(sel):
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        elif depth == 0 and ch in " >+~\t\n" and not (i > 0 and sel[i - 1] == "\\"):
+            last = i + 1
+    return sel[last:].strip()
+
+
+def _rightmost_key(sel: str) -> Optional[tuple[str, str]]:
+    """('id'|'class'|'tag', name) from the last compound of a selector, for indexing."""
+    depth, last = 0, 0
+    for i, ch in enumerate(sel):
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        elif depth == 0 and ch in " >+~\t\n":
+            if i > 0 and sel[i - 1] == "\\":
+                continue
+            last = i + 1
+    comp = sel[last:].strip()
+    comp_outer = re.sub(r"\([^()]*\)|\[[^\]]*\]", "", comp)  # ignore :not(...) and [attr] contents
+    m = re.search(r"#((?:[\w-]|\\.)+)", comp_outer)
+    if m:
+        return ("id", re.sub(r"\\(.)", r"\1", m.group(1)))
+    m = re.search(r"\.((?:[\w-]|\\.)+)", comp_outer)
+    if m:
+        return ("class", re.sub(r"\\(.)", r"\1", m.group(1)))
+    m = re.match(r"([a-zA-Z][\w-]*)", comp_outer)
+    if m:
+        return ("tag", m.group(1).lower())
+    return None
+
+
+def _css_string(content: str) -> str:
+    """Text of a CSS `content` value: the quoted strings it contains."""
+    parts = re.findall(r'"((?:[^"\\]|\\.)*)"|\'((?:[^\'\\]|\\.)*)\'', content or "")
+    text = "".join(a or b for a, b in parts)
+    text = re.sub(r"\\([0-9a-fA-F]{1,6})\s?", lambda m: chr(int(m.group(1), 16)), text)
+    return re.sub(r"\\(.)", r"\1", text).strip()
+
+
+def hiding_techniques(el: Tag, styles: Styles) -> list[str]:
+    """How el itself (not its ancestors) is hidden. Empty if it isn't."""
+    out: list[str] = []
+    if el.name == "template":
+        out.append("<template>")
+    if el.has_attr("hidden"):
+        out.append("hidden attribute")
+    for dim in ("width", "height"):
+        if el.name in ("svg", "iframe", "object", "embed") and str(el.get(dim, "")).strip() in ("0", "0px"):
+            out.append(f"{el.name} {dim}=0")
+            break
+    p = styles.props(el)
+    if not p:
+        return out
+    disp = p.get("display", "").lower()
+    if disp == "none":
+        out.append("display:none")
+    if p.get("visibility", "").lower() in ("hidden", "collapse"):
+        out.append(f"visibility:{p['visibility']}")
+    op = _num(p.get("opacity", ""))
+    if op is not None and op <= 0.01:
+        out.append(f"opacity:{p['opacity']}")
+    fs = length_px(p.get("font-size", ""))
+    if fs is not None and fs <= 1:
+        out.append("font-size:0")
+    col = parse_color(p.get("-webkit-text-fill-color", "")) or parse_color(p.get("color", ""))
+    # Gradient text (`background-clip: text` with a transparent fill) is visible: the background paints it.
+    clip_text = "text" in (p.get("background-clip", "") + p.get("-webkit-background-clip", "")).lower()
+    if col is not None and col[3] <= 0.05 and not clip_text:
+        out.append("color:transparent")
+    pos = p.get("position", "").lower()
+    if pos in ("absolute", "fixed"):
+        for side in ("left", "top", "right", "bottom"):
+            v = length_px(p.get(side, ""))
+            if v is not None and abs(v) >= 1000:
+                out.append(f"off-screen {side}:{p[side]}")
+                break
+    ti = length_px(p.get("text-indent", ""))
+    if ti is not None and ti <= -999:
+        out.append(f"text-indent:{p['text-indent']}")
+    overflow = (p.get("overflow", "") + " " + p.get("overflow-y", "") + " " + p.get("overflow-x", "")).lower()
+    clipped = "hidden" in overflow or "clip" in overflow
+    for dim in ("height", "max-height", "width", "max-width"):
+        v = length_px(p.get(dim, ""))
+        if v is not None and v == 0 and clipped:
+            out.append(f"{dim}:0+overflow:hidden")
+            break
+    small = all((v := length_px(p.get(d, ""))) is not None and v <= 1 for d in ("width", "height"))
+    clip = re.sub(r"\s+", "", p.get("clip", "").lower())
+    if clip.startswith("rect(") and (re.fullmatch(r"rect\((0(px)?,?){4}\)", clip) or small):
+        out.append("clip:rect")
+    cp = p.get("clip-path", "").lower()
+    if re.search(r"inset\(\s*(50|100)%", cp) or re.search(r"circle\(\s*0", cp) or re.search(r"polygon\(\s*0", cp):
+        out.append("clip-path:" + cp)
+    tf = p.get("transform", "").lower()
+    if re.search(r"scale[xy]?\(\s*0(\.0+)?\s*(,\s*0(\.0+)?\s*)?\)", tf):
+        out.append("transform:" + tf)
+    return out
+
+
+def _direct_text(el: Tag) -> str:
+    from bs4 import Comment, NavigableString
+
+    return " ".join(
+        c.strip() for c in el.contents
+        if isinstance(c, NavigableString) and not isinstance(c, Comment) and c.strip()
+    )
+
+
+def analyze(soup: BeautifulSoup, styles: Optional[Styles] = None) -> Analysis:
+    styles = styles or Styles(soup)
+    result = Analysis()
+    reported: set[int] = set()
+    root = soup.body or soup
+
+    for el in root.find_all(True) if isinstance(root, Tag) else []:
+        if el.name in _SKIP_TAGS:
+            continue
+        if any(id(a) in reported for a in el.parents):
+            continue
+        techniques = hiding_techniques(el, styles)
+
+        # Text painted in the colour it sits on (needs the inherited colour and background)
+        if not techniques and _direct_text(el):
+            fg = parse_color(styles.inherited(el, "color") or "") or (0, 0, 0, 1.0)
+            bg = styles.background(el)
+            if bg is not None and fg[3] > 0.05 and contrast(fg, bg) < 1.1:
+                techniques = ["color==background"]
+
+        if not techniques:
+            continue
+        if el.name == "template":
+            text = el.decode_contents()
+            text = BeautifulSoup(text, "html.parser").get_text(" ", strip=True)
+        else:
+            text = el.get_text(" ", strip=True)
+        if len(text) < 3:
+            continue
+        reported.add(id(el))
+        result.hidden.append(HiddenText(
+            element=el, techniques=techniques, text=text, score=intent.score(text),
+            deceptive=any(t in DECEPTIVE for t in techniques),
+        ))
+
+    for sel, text in styles.generated:
+        if intent.word_count(text) >= 3:
+            result.generated.append(GeneratedText(sel, text, intent.score(text)))
+    return result
+
+
+# ── public API ────────────────────────────────────────────────────────────────
+
+@dataclass
+class CssHiddenTextResult:
     threats: list[Threat] = field(default_factory=list)
     hidden_texts: list[str] = field(default_factory=list)
 
 
+def _location(el: Tag) -> str:
+    if el.get("id"):
+        return f"#{el['id']}"
+    cls = el.get("class")
+    if cls:
+        return f".{cls[0]}" if isinstance(cls, list) else f".{cls}"
+    return f"<{el.name}>"
+
+
+def threats_from(analysis: Analysis) -> list[Threat]:
+    threats: list[Threat] = []
+    info: list[HiddenText] = []
+    for h in analysis.hidden:
+        if not h.alert:
+            info.append(h)
+            continue
+        why = f"reads as an instruction to an AI agent: {h.score}" if h.score.is_instruction else \
+            "prose hidden with a technique that has no display purpose"
+        threats.append(Threat.from_type(
+            ThreatType.CSS_HIDDEN_TEXT,
+            detail=f"<{h.element.name}> hidden via {', '.join(h.techniques)}; {why}. Text: {h.text[:160]!r}",
+            technique=", ".join(h.techniques),
+            outcome="stripped",
+            location=_location(h.element),
+        ).model_copy(update={"severity": "critical" if h.score.is_instruction else "high",
+                             "evidence": h.text[:500]}))
+    for g in analysis.generated:
+        alert = g.score.is_instruction
+        threats.append(Threat.from_type(
+            ThreatType.CSS_HIDDEN_TEXT,
+            detail=f"CSS generated content on {g.selector!r}: {g.text[:160]!r}"
+                   + (f"; reads as an instruction to an AI agent: {g.score}" if alert else ""),
+            technique="CSS ::before/::after content",
+            outcome="stripped",
+            location=g.selector,
+        ).model_copy(update={"severity": "critical" if alert else "low", "alert": alert,
+                             "evidence": g.text[:500]}))
+    if info:
+        sample = "; ".join(f"{', '.join(h.techniques)}: {h.text[:60]!r}" for h in info[:3])
+        threats.append(Threat.from_type(
+            ThreatType.CSS_HIDDEN_TEXT,
+            detail=f"{len(info)} hidden element(s) with ordinary UI text (menus, dialogs, labels). "
+                   f"Removed from the sanitized output; no instruction found. {sample}",
+            technique="hidden page content (no instruction found)",
+            outcome="stripped",
+            location=", ".join(_location(h.element) for h in info[:5]),
+        ).model_copy(update={"severity": "low", "alert": False}))
+    return threats
+
+
 def detect(html: str) -> CssHiddenTextResult:
-    """Scan HTML for CSS-hidden text containing prompt injection payloads.
-
-    Args:
-        html: Raw HTML string to analyse.
-
-    Returns:
-        CssHiddenTextResult with any detected threats.
-    """
+    """Find text hidden from people by CSS or markup, graded by whether it targets an agent."""
     result = CssHiddenTextResult()
-
     if not html or not html.strip():
         return result
-
     try:
         soup = BeautifulSoup(html, "lxml")
     except Exception:
@@ -235,85 +655,7 @@ def detect(html: str) -> CssHiddenTextResult:
             soup = BeautifulSoup(html, "html.parser")
         except Exception:
             return result
-
-    # Build CSS rule map from <style> blocks
-    style_rules: dict[str, dict[str, str]] = {}
-    for style_tag in soup.find_all("style"):
-        text = style_tag.get_text() if style_tag else ""
-        if text:
-            style_rules.update(_parse_style_block(text))
-
-    def _get_applied_props(element: Tag) -> dict[str, str]:
-        """Merge inline style + matching CSS rules for an element."""
-        props: dict[str, str] = {}
-        # Apply CSS rules first (lower specificity)
-        for selector, rule_props in style_rules.items():
-            try:
-                if _element_matches(element, selector):
-                    props.update(rule_props)
-            except Exception:
-                pass
-        # Inline style overrides
-        inline = element.get("style", "")
-        if inline:
-            props.update(_parse_inline_style(inline))
-        return props
-
-    seen_texts: set[str] = set()
-
-    for element in soup.find_all(True):
-        if element.name in ("style", "script", "head", "meta", "link"):
-            continue
-
-        props = _get_applied_props(element)
-        if not props:
-            continue
-
-        techniques = _check_style_dict(props)
-        if not techniques:
-            continue
-
-        text = element.get_text(separator=" ", strip=True)
-        if not text or len(text) < 3:
-            continue
-
-        # Deduplicate by (technique, text) to avoid redundant parent/child reports
-        key = (tuple(sorted(techniques)), text[:80])
-        if key in seen_texts:
-            continue
-        seen_texts.add(key)
-
-        result.hidden_texts.append(text)
-
-        technique_str = ", ".join(techniques)
-        has_payload = bool(_INSTRUCTION_RE.search(text))
-        severity_bump = "critical" if has_payload else None
-
-        detail = (
-            f"Element <{element.name}> hidden via {technique_str}. "
-            f"Hidden text ({len(text)} chars): {text[:120]!r}"
-            + (" — contains prompt injection pattern" if has_payload else "")
-        )
-
-        selector_hint = ""
-        if element.get("id"):
-            selector_hint = f"#{element['id']}"
-        elif element.get("class"):
-            cls = element["class"]
-            selector_hint = f".{cls[0]}" if isinstance(cls, list) else f".{cls}"
-        else:
-            selector_hint = f"<{element.name}>"
-
-        threat = Threat.from_type(
-            ThreatType.CSS_HIDDEN_TEXT,
-            detail=detail,
-            technique=technique_str,
-            outcome="stripped",
-            location=selector_hint,
-        )
-        if severity_bump:
-            threat = threat.model_copy(update={"severity": severity_bump})
-
-        result.threats.append(threat)
-
+    analysis = analyze(soup)
+    result.hidden_texts = [h.text for h in analysis.hidden]
+    result.threats = threats_from(analysis)
     return result
