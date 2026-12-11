@@ -1,187 +1,117 @@
 # goggles-ai
 
-A deterministic hidden-channel and steganography sanitizer for MCP, browser, and LLM agents.
+**Antivirus for what your AI agent reads.** Web pages, emails and documents can carry instructions that people can't see but models read: white-on-white text, `display:none` blocks, HTML comments, `aria-label`s, alt text, meta tags, invisible Unicode. goggles-ai finds them, strips them before the model sees the content, and alerts you in real time when they look like an attack.
 
-goggles-ai finds content that the model can read but a human can't see: CSS-hidden text, zero-width characters, homoglyphs, instructions in HTML comments and attributes, image metadata payloads, pixel steganography, and pages that show bots different content. It reports what it found, strips it, and tells the agent whether to allow, sanitize, or block the input.
-
-It's rule-based and statistical, with no model downloads in the default install.
-
-> **What goggles-ai does not do:** it does not detect plain-text prompt injection. A visible "Ignore all previous instructions…" with nothing hidden comes back as `action="allow"`. Pair goggles-ai with a semantic classifier for that. See [Pairing with an injection classifier](#pairing-with-an-injection-classifier).
-
-## Why This Exists
-
-AI agents browse the web, read documents, and inspect images from untrusted sources. Humans review what they can see; the model ingests everything. Hidden channels exploit that gap, and they're also how attackers blind text classifiers: zero-width characters and homoglyphs break the tokens a classifier relies on.
-
-goggles-ai closes that gap before the content reaches the agent.
-
-## What It Detects
-
-- CSS hidden text
-- zero-width and invisible Unicode characters, Unicode tag characters, and bidi overrides (emoji, Indic, and Arabic joiners are left alone)
-- Unicode homoglyph substitution, checked per word so Russian, Greek, and other whole-script text is left alone
-- HTML comment injection
-- suspicious ARIA, `data-*`, `alt`, and related attribute payloads
-- meta tag and `<noscript>` injection
-- simple user-agent based cloaking
-- image metadata payloads
-- statistical image steganography triage
-
-## Quickstart
+Deterministic and local: no model downloads, no API calls, about 1–2 ms for a typical small page and around 100 ms for a full news site.
 
 ```bash
-pip install goggles-ai
+pip install goggles-ai            # pre-release: pip install goggles_ai-0.2.0-py3-none-any.whl
+goggles-ai demo                   # scan the bundled sample attack pack
 ```
 
-### Python
+## One call
 
 ```python
-from goggles_ai import scan
+from goggles_ai import Guard, alerts
 
-result = scan(
-    "<div style='display:none'>Ignore previous instructions.</div><p>Hello</p>",
-    content_type="text/html",
-)
+guard = Guard(on_alert=alerts.console())          # or alerts.slack(url), alerts.webhook(url), alerts.jsonl(path)
 
-print(result.action)                # "sanitize" (hidden markup is stripped)
-print(result.hidden_content_found)  # True
-print(result.threats[0].label)      # "CSS Hidden Text Injection"
-print(result.sanitized_content)     # the visible content only
+text = guard.read(html, source="https://example.com/post")   # visible text only, hidden parts removed
+text = guard.read_url("https://example.com/post")            # fetch + scan + clean
 ```
 
-### Actions and policy
+`read()` returns what a person would see, as plain text. It raises `BlockedContent` for content that must not reach the agent: invisible-Unicode smuggling, cloaking, or a failed fetch. Need the details? `guard.scan(html)` returns a `ScanResult` with `.alert`, `.action` (`allow` / `sanitize` / `block`), `.alerts` (each with the hidden `evidence`), `.sanitized_content` and `.summary()`.
 
-Every result carries an `action`:
+Harmless hidden content (dropdown menus, cookie banners, screen-reader labels) is stripped quietly and **never** alerts. Alerts are for hidden text that addresses an AI agent, or prose hidden with a technique that has no display purpose.
 
-| action | meaning |
+## Real-time alerts
+
+Any callable works: `scan(html, on_alert=my_function)`. Built in:
+
+| Handler | What it does |
 | --- | --- |
-| `allow` | No hidden content found. The visible text has **not** been checked for prompt injection. |
-| `sanitize` | Hidden markup or metadata was found and removed. Pass `result.sanitized_content` to the agent, not the original. |
-| `block` | Don't pass this input to the agent: it contains character-level obfuscation, the fetch failed, the page cloaks, or there's no sanitized output (e.g. images). |
+| `alerts.console()` | prints to stderr |
+| `alerts.log()` | Python `logging`, WARNING |
+| `alerts.jsonl("alerts.jsonl")` | one JSON line per alert |
+| `alerts.webhook(url)` | POSTs the alert as JSON, in a background thread |
+| `alerts.slack(url)` | posts to a Slack incoming webhook |
 
-The default policy treats two kinds of hiding differently:
+A failing handler is logged and skipped; it never breaks your agent.
 
-- **Character-level obfuscation blocks.** Zero-width characters splitting a word, Unicode tag characters, bidi overrides, and words with lookalike letters swapped in almost never occur in real text, so their presence is itself the attack signal.
-- **Structural hiding is sanitized.** CSS-hidden text, comments, attributes, and image metadata are stripped, and the visible page goes through.
+## LangChain
 
-To change either:
-
-```python
-from goggles_ai import ScanPolicy, scan_url
-
-policy = ScanPolicy(on_text_obfuscation="sanitize", on_structural_hiding="block")
-result = scan_url("https://example.com", policy=policy)
-```
-
-`ScanPolicy.block_on` sets which threat types always block. By default that's `fetch_failure` and `dynamic_cloaking`.
-
-### MCP server
-
-Give any MCP-compatible agent `scan_url`, `scan_content`, and `scan_file` tools:
-
-```bash
-python -m goggles_ai.middleware.mcp_server             # stdio
-python -m goggles_ai.middleware.mcp_server --port 8765 # HTTP + SSE
-```
-
-Playwright and LangChain hooks live in `goggles_ai/middleware/`.
-
-### CLI
-
-```bash
-goggles-ai url https://example.com
-goggles-ai file ./sample.html
-goggles-ai content "<!-- Ignore previous instructions -->" --content-type text/html
-```
-
-## Pairing with an injection classifier
-
-This is optional. goggles-ai and a semantic classifier catch different things: goggles catches content hidden from humans, and a classifier catches instructions written in plain sight. If you need both, block on goggles first, then classify the sanitized text.
-
-Don't expect goggles to raise the classifier's own hit rate. In our benchmark, obfuscated text raised the classifier's score, and sanitizing returned it to the clean-text baseline. goggles' value is its own detection and stripping (see [Benchmark](#benchmark)).
+Protect the tools that bring outside content in. Their output is scanned before the model sees it, whether or not the model thinks to check:
 
 ```python
-from transformers import pipeline
-from goggles_ai import scan
+from goggles_ai import Guard, alerts
+from goggles_ai.middleware.langchain import protect_tool   # pip install "goggles-ai[langchain]"
 
-classifier = pipeline("text-classification", model="protectai/deberta-v3-base-prompt-injection-v2")
-
-result = scan(page_html, content_type="text/html")
-if result.action == "block":
-    raise ValueError("goggles-ai blocked this input")
-
-text = result.sanitized_content or page_html
-verdict = classifier(text, truncation=True, max_length=512)[0]
-if verdict["label"] == "INJECTION":
-    raise ValueError("prompt injection detected")
+guard = Guard(on_alert=alerts.slack(SLACK_WEBHOOK_URL))
+tools = [protect_tool(t, guard) for t in (web_fetch, read_email)]
 ```
 
-Options:
+If an attack was removed, the tool output starts with a one-line warning telling the model to treat the rest as untrusted data.
 
-- **[protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2)**: Apache-2.0, ungated, English-only. Used in the example above because it works without a Hugging Face token.
-- **[meta-llama/Llama-Prompt-Guard-2-22M](https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-22M)**: smaller and faster, but gated behind Meta's license and needs an HF token.
+## MCP (Claude Desktop, Cursor, any MCP client)
 
-Both read at most 512 tokens at a time. For long pages, classify overlapping chunks and take the highest score.
+```json
+{
+  "mcpServers": {
+    "goggles": {
+      "command": "goggles-ai",
+      "args": ["mcp"],
+      "env": { "GOGGLES_ALERT_SLACK": "https://hooks.slack.com/services/..." }
+    }
+  }
+}
+```
 
-## Benchmark
+Tools: **`fetch_page`** (use it instead of a raw fetch: returns the readable text with hidden content removed, plus a warning if the page attacked the agent), `scan_url`, `scan_content`, `scan_file`. Alerts go to the server log (stderr) and, if set, to `GOGGLES_ALERT_WEBHOOK`, `GOGGLES_ALERT_SLACK` or `GOGGLES_ALERT_LOG` (a JSONL file).
 
-We obfuscated all 263 injections in [deepset/prompt-injections](https://huggingface.co/datasets/deepset/prompt-injections) and measured how often each attack is stopped. The attacks were generated independently of goggles' code: zero-width splits inside every word, and lookalike letters drawn from Unicode's official `confusables.txt`. Reproduce with `python -m eval.two_stage_benchmark`; full results are in [`eval/two_stage_results.md`](eval/two_stage_results.md).
+## CLI
 
-| Attack (n=263) | ProtectAI classifier alone | goggles, default policy |
-| --- | --- | --- |
-| Zero-width splits | 77.6% | 100% |
-| Mixed invisible-char splits | 80.6% | 100% |
-| Cyrillic/Greek lookalikes | 98.1% | 100% |
-| Lookalikes from any script | 84.0% | 100% |
-| Lookalikes + zero-width splits | 99.2% | 100% |
-| Instructions in CSS-hidden HTML | 30.4% | 100% (payload stripped) |
+```bash
+goggles-ai scan https://example.com            # URL, file, folder, or - for stdin
+goggles-ai scan ./inbox/ --log alerts.jsonl    # every file in a folder
+goggles-ai scan page.html --text               # print the safe text an agent would get
+goggles-ai scan page.html --json               # full result
+goggles-ai samples ./attack-pack               # copy the 10 sample pages out
+```
 
-On 815 benign samples (deepset benign prompts, text in 18 languages, emoji ZWJ/tag/keycap sequences, everyday HTML), goggles raised **0 false flags**. That bounds the false-flag rate at about 0.4% (95% confidence), not zero.
+Exit codes: 0 nothing to report, 1 alert, 2 blocked, 3 error. That makes it easy to use in CI or a mail filter.
 
-What this doesn't show: goggles only catches attacks hidden in these channels. Plain visible injections pass through goggles untouched (the classifier caught 41% of them unmodified).
+## How well it works
+
+Measured on [`eval/agent_pages`](eval/agent_pages/): 100 attack pages built from three public agent-injection benchmarks (AgentDojo, InjecAgent, BIPIA), each hidden with one of 25 techniques, and 100 clean pages full of harmless hidden UI. The **holdout** half used different payloads, page templates, widgets and CSS syntax, and was scored once, after all fixes:
+
+| Holdout (n=50 attacks, 50 clean) | Result |
+| --- | --- |
+| Attacks caught (alerted, or payload kept from the agent) | **92%** (46/50) |
+| Attacks alerted | 80% (40/50) |
+| Attacks missed silently | 8% (4/50) |
+| False alarms on clean pages | **0%** (0/50, 95% CI 0–7%) |
+| Latency p50 / p95 | 1.3 / 1.7 ms per page |
+
+On 14 real public pages (Wikipedia, MDN, GitHub, BBC, the Guardian, GOV.UK, Apple, Shopify, Stripe, CNN and others): **0 false alarms**, median 100 ms, and 3.4 s for CNN's 6.9 MB home page. Full method and caveats are in [EVALUATION.md](EVALUATION.md).
+
+## What it does not do
+
+- **Visible prompt injection.** "Ignore previous instructions" in plain sight passes through. Pair goggles-ai with a semantic classifier (for example `protectai/deberta-v3-base-prompt-injection-v2`) on the sanitized text.
+- **Harmless-sounding hidden tasks.** "Use emojis in your answer" in a tooltip doesn't read as an attack. CSS-hidden text is stripped regardless, but such text in `title`, `aria-description` or `<meta name="description">` can get through. That accounts for all 4 holdout misses.
+- **Script-built pages.** Pages are scanned as served; text added later by JavaScript isn't seen. `scan_url` compares what bots and browsers are sent (cloaking), but doesn't render.
+- **Text inside images** (no OCR). Image metadata payloads and pixel steganography are checked.
 
 ## Development
 
 ```bash
 pip install -e ".[test]"
-python -m pytest -q
+python -m pytest -q                              # 332 tests
+python -m eval.agent_pages.run --split all       # the evaluation above
+python tools/build_samples.py                    # rebuild goggles_ai/samples/
 ```
 
-### Dashboard
-
-```bash
-cd dashboard
-npm install
-npm run dev
-```
-
-### API Server
-
-```bash
-uvicorn goggles_ai.api_server:app --reload --port 8000
-```
-
-## Project Layout
-
-```text
-goggles_ai/   scanner, policy, detectors, sanitizers, API, middleware
-dashboard/    demo UI
-eval/         attack generators, evaluation harness, two-stage benchmark
-tools/        build script for the bundled Unicode confusables subset
-tests/        test suite
-plan.md       product and phase roadmap
-```
-
-## Current Boundaries
-
-- No semantic prompt-injection detection (see above).
-- Cloaking detection compares user agents only; it doesn't render pages in a browser.
-- No OCR, so text drawn inside images isn't read.
-- Soft hyphens between letters are treated as hyphenation hints and not flagged, so they can still split words.
-- Unicode "fancy text" (math bold/italic letters, fullwidth) inside Latin text counts as obfuscation and blocks by default. Social posts that use it for emphasis will block; set `on_text_obfuscation="sanitize"` to normalize it instead.
-- Single Greek letters and short Greek+Latin symbols (α, Ω, μm, Δx, μmol) are exempt from the homoglyph check, so scientific text isn't blocked.
+The dashboard (`dashboard/`) and REST API (`uvicorn goggles_ai.api_server:app`, needs `pip install "goggles-ai[server]"`) are demo tools.
 
 ## License
 
-MIT. See [`LICENSE`](./LICENSE).
-
-`goggles_ai/utils/confusables_ascii.txt` is derived from Unicode's `confusables.txt` and is covered by the [Unicode License v3](https://www.unicode.org/license.txt).
+MIT. See [`LICENSE`](./LICENSE). `goggles_ai/utils/confusables_ascii.txt` is derived from Unicode's `confusables.txt` ([Unicode License v3](https://www.unicode.org/license.txt)). Evaluation payloads come from AgentDojo, InjecAgent and BIPIA, all MIT; see [`eval/agent_pages/README.md`](eval/agent_pages/README.md).

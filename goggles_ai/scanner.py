@@ -19,6 +19,7 @@ from typing import Optional, Union
 
 import requests
 
+from goggles_ai import alerts as _alerts
 from goggles_ai.models import DEFAULT_POLICY, ScanPolicy, ScanResult, Threat, ThreatType
 from goggles_ai.detectors import css_hidden_text, html_injection, unicode_stego
 from goggles_ai.detectors import image_triage, stego_deep, cloaking
@@ -48,6 +49,8 @@ def scan(
     filename: str = "",
     deep: bool = False,
     policy: Optional[ScanPolicy] = None,
+    on_alert: _alerts.Handlers = None,
+    source: str = "",
 ) -> ScanResult:
     """Scan raw content for hidden-channel injection and steganography threats.
 
@@ -57,6 +60,8 @@ def scan(
         filename: Optional filename for extension-based type detection.
         deep: If True, force Tier 3 analysis even if Tier 2 score is borderline.
         policy: Decides the result's action. Defaults to DEFAULT_POLICY.
+        on_alert: Handler(s) called if the result alerts; see goggles_ai.alerts.
+        source: Label for alerts (a URL, path or name). Optional.
 
     Returns:
         ScanResult with threats, sanitized content, and timing info.
@@ -148,7 +153,9 @@ def scan(
         sanitized = text_sanitizer.sanitize(text_content)
 
     # ── Build result ───────────────────────────────────────────────────────
-    return _build_result(all_threats, sanitized, tier_timings, start, policy)
+    result = _build_result(all_threats, sanitized, tier_timings, start, policy)
+    _alerts.dispatch(result, on_alert, source or filename)
+    return result
 
 
 def scan_url(
@@ -156,6 +163,7 @@ def scan_url(
     deep: bool = False,
     session: Optional[requests.Session] = None,
     policy: Optional[ScanPolicy] = None,
+    on_alert: _alerts.Handlers = None,
 ) -> ScanResult:
     """Fetch a URL and scan it. Also runs cloaking detection.
 
@@ -195,7 +203,7 @@ def scan_url(
             outcome="blocked",
             location=url,
         )
-        return _build_result([fetch_failure], None, {}, start, policy, confidence=0.98)
+        return _build_result([fetch_failure], None, {}, start, policy, confidence=0.98)  # not an alert
 
     # Determine filename hint from URL
     filename = url.rsplit("/", 1)[-1].split("?")[0] if "/" in url else ""
@@ -213,13 +221,16 @@ def scan_url(
         all_threats.extend(cloak_result.threats)
         tier_timings["t1_cloaking"] = _ms(t1_cloak_start)
 
-    return _build_result(all_threats, sanitized, tier_timings, start, policy)
+    result = _build_result(all_threats, sanitized, tier_timings, start, policy)
+    _alerts.dispatch(result, on_alert, url)
+    return result
 
 
 def scan_file(
     path: Union[str, Path],
     deep: bool = False,
     policy: Optional[ScanPolicy] = None,
+    on_alert: _alerts.Handlers = None,
 ) -> ScanResult:
     """Scan a local file.
 
@@ -250,11 +261,13 @@ def scan_file(
     if mime and mime.startswith("text/"):
         try:
             text_content = content.decode("utf-8")
-            return scan(text_content, content_type=mime, filename=filename, deep=deep, policy=policy)
+            return scan(text_content, content_type=mime, filename=filename, deep=deep, policy=policy,
+                        on_alert=on_alert, source=str(path))
         except UnicodeDecodeError:
             pass
 
-    return scan(content, content_type=mime or "application/octet-stream", filename=filename, deep=deep, policy=policy)
+    return scan(content, content_type=mime or "application/octet-stream", filename=filename, deep=deep,
+                policy=policy, on_alert=on_alert, source=str(path))
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

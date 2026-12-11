@@ -371,22 +371,26 @@ def detect(text: str) -> UnicodeStegoResult:
             )
             if intra_word:
                 detail += f" {len(intra_word)} split a Latin word (token-evasion pattern)."
+            hidden_text = ""
             if tags:
-                detail += f" Hidden tag-character text: {_decode_tags(text, tags)!r}"
+                hidden_text = _decode_tags(text, tags)
+                detail += f" Hidden tag-character text: {hidden_text!r}"
             if overrides:
                 detail += f" {len(overrides)} bidi override(s) reorder the displayed text."
             if decoded:
                 detail += f" Decoded hidden message: {decoded!r}"
+                hidden_text = hidden_text or decoded
 
-            result.threats.append(
-                Threat.from_type(
-                    ThreatType.ZERO_WIDTH_CHARS,
-                    detail=detail,
-                    technique=type_summary,
-                    outcome="stripped",
-                    location=f"chars 0–{len(text)} (density {result.zw_density:.1f}%)",
-                )
+            threat = Threat.from_type(
+                ThreatType.ZERO_WIDTH_CHARS,
+                detail=detail,
+                technique=type_summary,
+                outcome="stripped",
+                location=f"chars 0-{len(text)} (density {result.zw_density:.1f}%)",
             )
+            if hidden_text:
+                threat = threat.model_copy(update={"evidence": f"decoded: {hidden_text[:480]}"})
+            result.threats.append(threat)
 
     # ── 2. Variation selector detection ───────────────────────────────────
 

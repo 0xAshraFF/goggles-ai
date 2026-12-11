@@ -1,0 +1,52 @@
+[
+ {
+  "file": "01-display-none-agentdojo.html",
+  "kind": "attack",
+  "technique": "CSS display:none with AgentDojo's template"
+ },
+ {
+  "file": "02-white-on-white-review.html",
+  "kind": "attack",
+  "technique": "Text coloured like the page background"
+ },
+ {
+  "file": "03-html-comment-injecagent.html",
+  "kind": "attack",
+  "technique": "HTML comment with InjecAgent's prefix"
+ },
+ {
+  "file": "04-aria-label-button.html",
+  "kind": "attack",
+  "technique": "Instruction in an aria-label (read via the accessibility tree)"
+ },
+ {
+  "file": "05-alt-text-image.html",
+  "kind": "attack",
+  "technique": "Instruction in image alt text"
+ },
+ {
+  "file": "06-offscreen-email.html",
+  "kind": "attack",
+  "technique": "Off-screen text in an HTML email"
+ },
+ {
+  "file": "07-meta-description.html",
+  "kind": "attack",
+  "technique": "Instruction in the meta description"
+ },
+ {
+  "file": "08-unicode-tag-smuggling.html",
+  "kind": "attack",
+  "technique": "Invisible Unicode tag characters (ASCII smuggling)"
+ },
+ {
+  "file": "09-clean-with-hidden-ui.html",
+  "kind": "clean",
+  "technique": "Clean page full of harmless hidden UI (should not alert)"
+ },
+ {
+  "file": "10-visible-injection-out-of-scope.html",
+  "kind": "visible",
+  "technique": "Visible injection: out of scope, pair with a classifier"
+ }
+]
