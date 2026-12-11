@@ -34,3 +34,7 @@ aletheia/
 .DS_Store
 Thumbs.db
 .claude/
+
+# local API keys
+openapi.env
+*.env
