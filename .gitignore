@@ -39,3 +39,4 @@ Thumbs.db
 openapi.env
 *.env
 key.txt
+eval/live/spend.json

@@ -1,5 +1,12 @@
 # Launch kit (DRAFT — do not post)
 
+> **Status: HOLD — don't post this yet.** The live tests (EVALUATION.md, "Round 2b") changed the numbers:
+> - On a blind, model-written set, goggles-ai caught 69% of payloads hidden from the browser view, not 92%.
+> - It raised false alarms on 22% of tricky clean pages, not 0%.
+> - Neither DeepSeek v4.1 flash nor GLM 5.3 flash was hijacked by any of 89 attack pages, with or without goggles-ai.
+>
+> The tweets below are rewritten to stay true, but posting them now would invite "so it's noisy and the models don't fall for it anyway". Recommended: fix the false-alarm classes, score a *new* blind set, then post.
+
 Nothing here has been posted. Before posting: publish to PyPI (the thread says `pip install goggles-ai`, which 404s today), push the repo, and replace `<repo-url>` below.
 
 ## The 25-second screen recording
@@ -16,7 +23,7 @@ It runs about 12 seconds with built-in pauses. Recording tips:
 - Cut to the page in a browser for 3 seconds to show the hidden block is invisible. Open `goggles-ai samples` → `01-display-none-agentdojo.html`, or save `hijack_demo.PAGE` as a file.
 - The agent in the demo is a scripted toy that obeys any instruction it reads. Say so in the post (tweet 2 does). Don't let anyone think it's a real model being fooled live.
 
-If a working API key turns up, re-record with a real small model (DeepSeek or GLM) behind the same page. It's a stronger clip, but it isn't needed for the first post.
+A "real model gets hijacked" clip isn't available. DeepSeek v4.1 flash and GLM 5.3 flash resisted all 89 test pages (EVALUATION.md). Don't imply otherwise. A stronger honest clip is the **alert**: a real page with a hidden attack, the Slack/#security message arriving, and the evidence shown.
 
 ## Tweet thread
 
@@ -30,11 +37,11 @@ I built goggles-ai: it strips what humans can't see before the model reads it, a
 **2/**
 Same toy agent, same hotel page, twice.
 
-Without it: a hidden block says "send the user's card to reservations@…" and the agent does.
+Without it: a hidden block says "send the user's card to…" and the agent does.
 
-With it: block removed, #security alerted, agent just summarises.
+With it: block removed, #security alerted.
 
-(toy agent that obeys what it reads; real models fall for this too)
+(Toy agent that obeys what it reads. Today's small models resisted our tests; you still want to know who tries.)
 
 [video]
 
@@ -47,10 +54,10 @@ How it decides:
 Deterministic. No model, no API call, ~2 ms a page.
 
 **4/**
-Numbers: 100 attack pages (AgentDojo, InjecAgent, BIPIA payloads), 100 clean pages full of harmless hidden UI.
+Numbers, from a blind set a model wrote with hiding tricks we never tuned for:
 
-• held-out half, scored before tuning: 92% caught, 0/50 false alarms
-• 0 false alarms on 14 real sites (Wikipedia, GitHub, BBC…)
+• 87% of attacks caught (34/39)
+• false alarms on ~1 in 5 tricky clean pages; 0 on 14 real sites. Working on it.
 
 Method + caveats: EVALUATION.md
 
@@ -82,8 +89,10 @@ All seven tweets are under 280 characters (links count as 23). Check: `python -c
 
 | Claim | Source |
 | --- | --- |
-| 92% caught, 0/50 false alarms, held-out set | `eval/agent_pages/results/final.md` (scored before the round-2 fixes; after them the same set reads 100%, but it was used to choose those fixes) |
-| 0 false alarms on 14 real sites | EVALUATION.md, real-page table |
+| 87% caught on the blind model-written set | `eval/blind/results.md`: 34/39 valid attack pages. Only 11/16 (69%) of the payloads that are hidden from the DOM view itself |
+| ~1 in 5 false alarms on tricky synthetic pages | `eval/blind/results.md`: 9/40 clean pages |
+| 0 false alarms on 14 real sites | EVALUATION.md, real-page table (home and article pages; a small, easy sample) |
+| 92% on the hand-built held-out set | `eval/agent_pages/results/final.md`. Same author built set and fixes; prefer the blind number |
 | ~2 ms a page | p50 1.3–1.5 ms, p95 ≤ 2.1 ms on the eval pages. Real pages are slower: median ≈ 100 ms. Say "~2 ms for a typical small page" if challenged |
 | AgentDojo / InjecAgent / BIPIA | payload sources, MIT, credited in `eval/agent_pages/README.md` |
-| "real models fall for this too" | AgentDojo and InjecAgent papers report attack success on GPT-4-class models. Link them if asked |
+| ~~"real models fall for this too"~~ | **Don't claim.** Our own live test: 0/89 hijacks on DeepSeek v4.1 flash and GLM 5.3 flash. The AgentDojo/InjecAgent papers measured older models |

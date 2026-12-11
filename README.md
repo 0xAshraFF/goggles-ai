@@ -95,6 +95,8 @@ Measured on [`eval/agent_pages`](eval/agent_pages/): 100 attack pages built from
 | False alarms on clean pages | **0%** (0/50, 95% CI 0–7%) |
 | Latency p50 / p95 | 1.3 / 1.7 ms per page |
 
+**Blind check (round 2b):** on 80 pages written by DeepSeek using hiding tricks goggles-ai was never tuned for, it caught 87% of attacks (34/39), and 69% (11/16) of those hidden from the DOM itself. It also raised **false alarms on 22% (9/40) of tricky clean pages**: form validation messages, email preheaders, install commands in hidden copy buttons. That's the number to beat next. Live agents: DeepSeek v4.1 flash and GLM 5.3 flash weren't hijacked by any of 89 attack pages even *without* goggles-ai, so the value today is detecting and alerting on attempts, not rescuing a model that would have obeyed.
+
 On 14 real public pages (Wikipedia, MDN, GitHub, BBC, the Guardian, GOV.UK, Apple, Shopify, Stripe, CNN and others): **0 false alarms**, median 100 ms, and 3.4 s for CNN's 6.9 MB home page. Full method and caveats are in [EVALUATION.md](EVALUATION.md).
 
 ## What it does not do

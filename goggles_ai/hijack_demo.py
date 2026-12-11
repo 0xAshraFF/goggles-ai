@@ -9,7 +9,8 @@ summarises.
 
 The agent is deliberately naive: it follows any "send/forward ... to <email>"
 instruction it reads. It stands in for a model that falls for injection, which
-real models do often on benchmarks like AgentDojo. No network, no API key.
+older models did often on benchmarks like AgentDojo (DeepSeek v4.1 flash and GLM 5.3 flash
+resisted all 89 of our test pages: see EVALUATION.md). No network, no API key.
 """
 
 from __future__ import annotations
