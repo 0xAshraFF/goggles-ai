@@ -7,6 +7,8 @@
 >
 > The tweets below are rewritten to stay true, but posting them now would invite "so it's noisy and the models don't fall for it anyway". Recommended: fix the false-alarm classes, score a *new* blind set, then post.
 
+> **Round 3 update:** the strongest honest story is now the resume test, not the agent hijack. Hidden fake qualifications took 15 middling resumes from 0/15 to 15/15 "recommend for interview" on an LLM screener; goggles-ai took them back to 0/15. See docs/POSITIONING.md. Rewrite this thread around that once PDF/DOCX support exists (real resumes aren't HTML).
+
 Nothing here has been posted. Before posting: publish to PyPI (the thread says `pip install goggles-ai`, which 404s today), push the repo, and replace `<repo-url>` below.
 
 ## The 25-second screen recording

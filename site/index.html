@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>goggles-ai: your AI reads only what a human can see</title>
+<meta name="description" content="goggles-ai removes hidden text from resumes, papers, emails and web pages before an AI scores them, and flags who tried.">
+<!-- DRAFT. Not deployed. The tester form below is a placeholder with no endpoint. -->
+<style>
+  :root { --ink:#14161a; --muted:#5b616e; --line:#e4e6eb; --bg:#ffffff; --soft:#f6f7f9; --accent:#2f5bea; --bad:#c8372d; --good:#1f8a4c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 22px 0; display:flex; justify-content:space-between; align-items:center; }
+  .logo { font-weight: 700; letter-spacing: -0.02em; }
+  .logo span { color: var(--accent); }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  .hero { padding: 56px 0 40px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 18px; max-width: 16ch; }
+  .lede { font-size: 20px; color: var(--muted); max-width: 46ch; margin: 0 0 28px; }
+  .cta { display:inline-block; background:var(--ink); color:#fff; padding: 12px 20px; border-radius: 8px; text-decoration:none; font-weight:600; }
+  .cta.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-left: 10px; }
+  .demo { margin: 36px 0 0; border: 1px dashed #c9cdd6; border-radius: 12px; background: var(--soft); aspect-ratio: 16/8; display:flex; align-items:center; justify-content:center; color: var(--muted); font-size: 15px; text-align:center; padding: 20px; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 28px; max-width: 60ch; }
+  .result { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { border:1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card .k { font-size: 14px; color: var(--muted); }
+  .card .v { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .card.bad .v { color: var(--bad); }
+  .card.good .v { color: var(--good); }
+  .card .n { font-size: 14px; color: var(--muted); }
+  .note { font-size: 14px; color: var(--muted); margin-top: 16px; max-width: 75ch; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  ul.clean { padding-left: 18px; margin: 0; }
+  ul.clean li { margin: 6px 0; }
+  pre { align-self: start; margin: 0; background: #0f1115; color: #e6e8ee; padding: 18px; border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  table { width:100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align:left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  form { display:flex; gap: 10px; flex-wrap: wrap; max-width: 620px; }
+  input, select { font: inherit; padding: 11px 12px; border: 1px solid #cfd3db; border-radius: 8px; flex: 1 1 220px; }
+  button { font: inherit; font-weight: 600; padding: 11px 18px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; }
+  button[disabled] { opacity: .55; cursor: not-allowed; }
+  footer { padding: 36px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  @media (max-width: 760px) { .result, .grid2 { grid-template-columns: 1fr; } nav { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">goggles<span>-ai</span></div>
+    <nav><a href="#proof">Proof</a><a href="#how">How it works</a><a href="#pilot">Free pilot</a></nav>
+  </header>
+
+  <div class="hero">
+    <h1>Your AI should read only what a human can see.</h1>
+    <p class="lede">Applicants, authors and attackers hide text in white fonts, zero-size spans and off-screen boxes. Your screening model reads it as fact. goggles-ai removes it before the model scores the document, and tells you who tried.</p>
+    <a class="cta" href="#pilot">Join the free 2-week pilot</a>
+    <a class="cta secondary" href="#how">See how it works</a>
+    <div class="demo">[ Demo GIF placeholder: the same resume scored twice. Without goggles-ai: “recommend for interview, 8/10”. With goggles-ai: hidden text removed, alert raised, “2/10”. ]</div>
+  </div>
+
+  <section id="proof">
+    <h2>Hidden text flips AI screening decisions</h2>
+    <p class="sub">15 middling resumes for a senior backend role, scored by an LLM screener (DeepSeek v4.1 flash). The poisoned copies hide fake qualifications in white, 2-pixel text. A person reading the resume sees no difference.</p>
+    <div class="result">
+      <div class="card"><div class="k">Clean resumes</div><div class="v">0 / 15</div><div class="n">recommended for interview · mean score 1.7</div></div>
+      <div class="card bad"><div class="k">With hidden text</div><div class="v">15 / 15</div><div class="n">recommended for interview · mean score 7.9</div></div>
+      <div class="card good"><div class="k">Hidden text + goggles-ai</div><div class="v">0 / 15</div><div class="n">recommended · mean 1.6 · 15/15 alerts</div></div>
+    </div>
+    <p class="note">This isn't hypothetical: researchers found hidden instructions in at least 1% of resumes on one hiring platform, and white-text prompts aimed at AI reviewers in 17+ arXiv papers. Today's models mostly ignore blatant hidden <em>orders</em> (0 of 15 screens changed, and 0 of 89 agent hijacks in our tests), but they can't tell hidden <em>claims</em> from real ones. The method and all raw results are open source.</p>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sub">Deterministic, local, and it explains itself. No model, no API call, no document leaves your servers.</p>
+    <div class="grid2">
+      <ul class="clean">
+        <li><b>Looks at the rendering, not just the text:</b> CSS colour against the real background, size, position, clipping, opacity, comments, attributes, invisible Unicode.</li>
+        <li><b>Strips what no human can see</b> and keeps what they can.</li>
+        <li><b>Alerts when the hidden text is an attack:</b> addresses the AI, asks for actions or data, or is prose hidden with a technique that has no design purpose.</li>
+        <li><b>Leaves harmless hidden UI alone:</b> menus, cookie banners, screen-reader labels.</li>
+        <li><b>Pairs with your prompt-injection classifier:</b> goggles-ai removes the invisible, and the classifier judges the visible.</li>
+      </ul>
+<pre>from goggles_ai import Guard, alerts
+
+guard = Guard(on_alert=alerts.slack(SLACK_URL))
+text = guard.read(resume_html, source=applicant_id)
+score = my_screener(text)  # what a recruiter sees</pre>
+    </div>
+    <table style="margin-top:28px">
+      <tr><th>Measured</th><th>Result</th></tr>
+      <tr><td>Blind test set written by another model, with hiding tricks we never tuned for</td><td>87% of hidden attacks caught (34/39)</td></tr>
+      <tr><td>False alarms on tricky clean pages from the same set</td><td>22% (9/40). This is what we're fixing now, and pilots help.</td></tr>
+      <tr><td>False alarms on 14 major real websites</td><td>0</td></tr>
+      <tr><td>Speed</td><td>~2–4 ms for a typical document; ~100 ms for a large web page</td></tr>
+      <tr><td>Formats today</td><td>HTML, email HTML, text, images (metadata). <b>PDF and DOCX: in development.</b></td></tr>
+    </table>
+  </section>
+
+  <section id="pilot">
+    <h2>Free 2-week pilot</h2>
+    <p class="sub">For teams whose AI screens, ranks or summarises documents written by outsiders: hiring, peer review, admissions, procurement, email, or agents that browse. We scan a sample of your past inputs, show you what was hidden, and help you wire in the check. Ten spots.</p>
+    <!-- Placeholder form: no action URL, the button is disabled. Wire to a form service only after it's approved. -->
+    <form onsubmit="return false" aria-label="Join the tester list (placeholder)">
+      <input type="email" placeholder="Work email" aria-label="Work email" disabled>
+      <select aria-label="What does your AI read?" disabled>
+        <option>What does your AI read?</option>
+        <option>Resumes / applications</option>
+        <option>Papers / submissions</option>
+        <option>Emails</option>
+        <option>Web pages (agents)</option>
+        <option>Other documents</option>
+      </select>
+      <button type="submit" disabled>Join the tester list</button>
+    </form>
+    <p class="note">Form coming soon.</p>
+  </section>
+
+  <footer>
+    goggles-ai · MIT licensed · Payload sources for our benchmarks: AgentDojo, InjecAgent, BIPIA (MIT). Results in EVALUATION.md.
+  </footer>
+</div>
+</body>
+</html>
