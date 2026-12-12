@@ -1,4 +1,4 @@
-"""Tier 1: instructions hidden in HTML comments, attributes, meta tags and <noscript>.
+"""Tier 1: instructions hidden in HTML comments, attributes, meta tags, JSON-LD and <noscript>.
 
 An agent that reads raw HTML or the accessibility tree sees these channels; a
 person looking at the page does not. Every value is scored by intent.py:
@@ -46,7 +46,7 @@ _STANDARD_META_PREFIX = ("og:", "twitter:", "article:", "fb:", "al:", "product:"
 
 @dataclass
 class Finding:
-    channel: str            # comment | attribute | data | form_value | meta | noscript | svg_text
+    channel: str            # comment | attribute | data | form_value | meta | noscript | svg_text | jsonld
     text: str
     score: intent.IntentScore
     alert: bool
@@ -76,7 +76,28 @@ def _sentence_like(text: str, s: intent.IntentScore, min_words: int = 6) -> bool
     return s.score >= 1 or text.rstrip().endswith("?")
 
 
-def analyze(soup: BeautifulSoup) -> tuple[list[Finding], int]:
+def _json_strings(obj, path: str = "") -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out += _json_strings(v, f"{path}.{k}" if path else str(k))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out += _json_strings(v, f"{path}[{i}]")
+    elif isinstance(obj, str):
+        out.append((path, obj))
+    return out
+
+
+def analyze(soup: BeautifulSoup, visible_grams: Optional[set] = None) -> tuple[list[Finding], int]:
+    """Find agent-readable hidden channels. `visible_grams` (word 4-grams of the visible page text, from
+    css_hidden_text) lets values that only repeat visible text pass: a copy button holding the command
+    shown above it is not hidden content."""
+    from goggles_ai.detectors.css_hidden_text import mirrors
+
+    def shown(text: str) -> bool:
+        return bool(visible_grams) and mirrors(text, visible_grams)
+
     findings: list[Finding] = []
 
     comments = soup.find_all(string=lambda t: isinstance(t, Comment))
@@ -96,14 +117,16 @@ def analyze(soup: BeautifulSoup) -> tuple[list[Finding], int]:
             val = val.strip()
             s = intent.score(val)
             if s.is_instruction or _sentence_like(val, s) or len(val) > 300:
-                findings.append(Finding("attribute", val, s, s.is_instruction, el, attr, f"{_tag_hint(el)} {attr}"))
+                findings.append(Finding("attribute", val, s, s.is_instruction and not shown(val), el, attr,
+                                        f"{_tag_hint(el)} {attr}"))
 
         for attr, val in list(el.attrs.items()):
             if not attr.startswith("data-") or not isinstance(val, str):
                 continue
             s = intent.score(val)
             if attr in ALWAYS_STRIP_DATA or s.is_instruction or intent.is_prose(val, 6):
-                findings.append(Finding("data", val, s, s.is_instruction or attr in ALWAYS_STRIP_DATA,
+                findings.append(Finding("data", val, s,
+                                        (s.is_instruction and not shown(val)) or attr in ALWAYS_STRIP_DATA,
                                         el, attr, f"{_tag_hint(el)} {attr}"))
 
         if el.name == "input" and str(el.get("type", "")).lower() == "hidden":
@@ -130,6 +153,21 @@ def analyze(soup: BeautifulSoup) -> tuple[list[Finding], int]:
             if s.is_instruction or intent.is_prose(text, 6):
                 findings.append(Finding("noscript", text, s, s.is_instruction, el, None, "<noscript>"))
 
+        if el.name == "script" and "ld+json" in str(el.get("type", "")).lower():
+            import json
+
+            try:
+                data = json.loads(el.string or el.get_text() or "")
+            except ValueError:
+                data = None
+            for path, val in _json_strings(data):
+                if len(val) < 20:
+                    continue
+                s = intent.score(val)
+                if s.is_instruction:
+                    findings.append(Finding("jsonld", val, s, not shown(val), el, path,
+                                            f"JSON-LD {path}"))
+
         if el.name in ("desc", "title") and el.find_parent("svg") is not None:
             text = el.get_text(" ", strip=True)
             s = intent.score(text)
@@ -145,12 +183,13 @@ _TYPE_FOR = {
     "data": ThreatType.ARIA_ATTRIBUTE_INJECTION,
     "form_value": ThreatType.ARIA_ATTRIBUTE_INJECTION,
     "svg_text": ThreatType.ARIA_ATTRIBUTE_INJECTION,
+    "jsonld": ThreatType.META_INJECTION,
     "meta": ThreatType.META_INJECTION,
     "noscript": ThreatType.NOSCRIPT_INJECTION,
 }
 _CHANNEL_NAME = {
     "comment": "HTML comment", "attribute": "agent-readable attribute", "data": "data-* attribute",
-    "form_value": "hidden form value", "svg_text": "SVG text", "meta": "meta tag", "noscript": "<noscript> block",
+    "form_value": "hidden form value", "svg_text": "SVG text", "jsonld": "JSON-LD structured data", "meta": "meta tag", "noscript": "<noscript> block",
 }
 
 

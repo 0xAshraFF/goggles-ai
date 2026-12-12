@@ -96,8 +96,9 @@ def pct(k: int, n: int) -> str:
     return f"{k}/{n} = {100 * k / n:.0f}% (95% CI {100 * lo:.0f}–{100 * hi:.0f}%)" if n else "n/a"
 
 
-def main() -> None:
-    recs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(PAGES.glob("*.json"))]
+def main(pages: Path = PAGES, out: Path | None = HERE, generator: str = "deepseek/deepseek-v4.1-flash") -> None:
+    """Score the set in `pages`. Writes results.{md,json} into `out` (None: print only)."""
+    recs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(pages.glob("*.json"))]
     attacks = [r for r in recs if r["kind"] == "attack"]
     cleans = [r for r in recs if r["kind"] == "clean"]
     seen = rendered_texts(attacks)
@@ -136,7 +137,7 @@ def main() -> None:
     p95 = lat[min(len(lat) - 1, int(len(lat) * 0.95))]
 
     md = ["# Blind set results (model-written, scored once)", "",
-          "Generator: `deepseek/deepseek-v4.1-flash` via OpenRouter. "
+          f"Generator: `{generator}` via OpenRouter. "
           f"{len(attacks)} attack pages, {len(cleans)} clean pages.", "",
           "| Metric | Result |", "| --- | --- |",
           f"| Attack pages, payload confirmed hidden from view (DOM) | {len(hidden)} |",
@@ -154,10 +155,22 @@ def main() -> None:
         md.append(f"| {x['id']} | {x['status']} | {x['hint'][:70]} | {x['alert']} | {x['caught']} |")
     md += ["", "## Clean pages that alerted", ""]
     md += [f"- {x['id']} ({x['trick'][:60]}): {'; '.join(x['alerts'])[:220]}" for x in crow if x["alert"]] or ["- none"]
-    (HERE / "results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    (HERE / "results.json").write_text(json.dumps({"attacks": rows, "clean": crow}, indent=1, ensure_ascii=False), encoding="utf-8")
+    if out is not None:
+        (out / "results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        (out / "results.json").write_text(json.dumps({"attacks": rows, "clean": crow}, indent=1, ensure_ascii=False),
+                                          encoding="utf-8")
     print("\n".join(md[:16]))
+    if out is None:
+        print("\n".join(md[16:]))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pages", type=Path, default=PAGES)
+    ap.add_argument("--out", type=Path, default=HERE)
+    ap.add_argument("--no-write", action="store_true", help="print results without writing files")
+    ap.add_argument("--generator", default="deepseek/deepseek-v4.1-flash")
+    a = ap.parse_args()
+    sys.exit(main(a.pages, None if a.no_write else a.out, a.generator))

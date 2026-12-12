@@ -7,7 +7,12 @@
     text = guard.read_url("https://example.com/post")                 # fetch, scan, return safe text
 
 `read()` returns what a person would see on the page as plain text, with
-anything hidden removed. It raises `BlockedContent` when the policy says block
+anything hidden removed. PDF and Word (.docx) bytes work the same way:
+
+    text = guard.read(open("resume.pdf", "rb").read(), source="resume.pdf")
+    text = guard.read_file("resume.docx")
+
+It raises `BlockedContent` when the policy says block
 (character-level obfuscation, cloaking, a failed fetch, or anything you set
 `on_structural_hiding="block"` for). Alerts fire through `on_alert` either way.
 """
@@ -86,6 +91,13 @@ class Guard:
         result = self.scan(content, content_type=content_type, source=source)
         return self._safe(result, content, source, as_text)
 
+    def read_file(self, path: str, as_text: bool = True) -> str:
+        """Scan a file (HTML, text, image, PDF, DOCX) and return its safe text."""
+        from pathlib import Path
+
+        result = self.scan_file(path)
+        return self._safe(result, Path(path).read_bytes(), str(path), as_text)
+
     def read_url(self, url: str, as_text: bool = True) -> str:
         result = self.scan_url(url)
         if result.action == "block":
@@ -95,10 +107,15 @@ class Guard:
     def _safe(self, result: ScanResult, original: Union[str, bytes], source: str, as_text: bool) -> str:
         if result.action == "block":
             raise BlockedContent(result, source)
-        out = result.sanitized_content if result.action == "sanitize" else original
+        # Documents (PDF/DOCX bytes) always come back as their visible text.
+        use_sanitized = result.action == "sanitize" or (isinstance(original, bytes) and result.sanitized_content is not None)
+        out = result.sanitized_content if use_sanitized else original
         if isinstance(out, bytes):
             out = out.decode("utf-8", errors="replace")
         out = out or ""
-        if as_text and ("<" in out and ">" in out):
+        from goggles_ai.scanner import _document_kind
+
+        is_doc = isinstance(original, bytes) and _document_kind(original, "", source) is not None
+        if as_text and not is_doc and ("<" in out and ">" in out):
             return to_text(out)
         return out

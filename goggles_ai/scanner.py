@@ -30,6 +30,8 @@ logger = logging.getLogger(__name__)
 # Content-type categories
 _HTML_TYPES = frozenset({"text/html", "application/xhtml+xml"})
 _TEXT_TYPES = frozenset({"text/plain", "text/markdown", "text/csv"})
+_PDF_TYPES = frozenset({"application/pdf", "application/x-pdf"})
+_DOCX_TYPES = frozenset({"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})
 _IMAGE_TYPES = frozenset({
     "image/jpeg", "image/png", "image/gif", "image/webp",
     "image/bmp", "image/tiff",
@@ -73,9 +75,16 @@ def scan(
     text_content: Optional[str] = content if isinstance(content, str) else None
 
     ct = content_type.lower().split(";")[0].strip()
+    doc_kind = _document_kind(content, ct, filename)
 
     # ── Tier 1 ────────────────────────────────────────────────────────────
     t1_start = time.monotonic()
+
+    if doc_kind:
+        result = _scan_document(content if isinstance(content, bytes) else content.encode("latin-1", "replace"),
+                                doc_kind, start, policy)
+        _alerts.dispatch(result, on_alert, source or filename)
+        return result
 
     if ct in _HTML_TYPES or (isinstance(content, str) and _looks_like_html(content)):
         html = text_content if text_content is not None else content.decode("utf-8", errors="replace")
@@ -86,7 +95,7 @@ def scan(
         soup = _parse_html(html)
         css_analysis = css_hidden_text.analyze(soup)
         all_threats.extend(css_hidden_text.threats_from(css_analysis))
-        html_findings, _ = html_injection.analyze(soup)
+        html_findings, _ = html_injection.analyze(soup, css_analysis.visible_grams)
         all_threats.extend(html_injection.threats_from(html_findings))
 
         # Unicode tricks anywhere in the document text
@@ -268,8 +277,8 @@ def scan_file(
         from goggles_ai.detectors.image_triage import _detect_mime_from_magic
         mime = _detect_mime_from_magic(content) or "application/octet-stream"
 
-    # Try to decode as text if MIME says so
-    if mime and mime.startswith("text/"):
+    # Try to decode as text if MIME says so (but never a PDF/DOCX renamed to .txt)
+    if mime and mime.startswith("text/") and not _document_kind(content, mime, ""):
         try:
             text_content = content.decode("utf-8")
             return scan(text_content, content_type=mime, filename=filename, deep=deep, policy=policy,
@@ -282,6 +291,61 @@ def scan_file(
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
+def _document_kind(content: Union[str, bytes], ct: str, filename: str) -> Optional[str]:
+    """'pdf', 'docx' or None, from magic bytes first (a resume upload's MIME type is often wrong)."""
+    if not isinstance(content, bytes):
+        return None
+    head = content[:1024]
+    name = filename.lower()
+    if b"%PDF-" in head:
+        return "pdf"
+    if head.startswith(b"PK\x03\x04"):
+        if ct in _DOCX_TYPES or name.endswith((".docx", ".docm", ".dotx")):
+            return "docx"
+        try:
+            import io
+            import zipfile
+
+            if "word/document.xml" in zipfile.ZipFile(io.BytesIO(content)).namelist():
+                return "docx"
+        except Exception:
+            return None
+    if ct in _PDF_TYPES or name.endswith(".pdf"):
+        return "pdf"   # claims to be a PDF but has no header: let the parser say why it can't read it
+    if ct in _DOCX_TYPES or name.endswith(".docx"):
+        return "docx"
+    return None
+
+
+def _scan_document(data: bytes, kind: str, start: float, policy: Optional[ScanPolicy]) -> ScanResult:
+    """PDF or DOCX: hidden-text runs become threats; the sanitized output is the visible text."""
+    from goggles_ai.detectors import document_hidden_text
+
+    t0 = time.monotonic()
+    if kind == "pdf":
+        from goggles_ai.detectors.pdf_hidden_text import analyze_pdf
+
+        analysis = analyze_pdf(data)
+    else:
+        from goggles_ai.detectors.docx_hidden_text import analyze_docx
+
+        analysis = analyze_docx(data)
+    timings = {"t1": _ms(t0)}
+    if analysis.error:
+        unreadable = Threat.from_type(
+            ThreatType.DOCUMENT_UNREADABLE,
+            detail=f"{analysis.kind}: {analysis.error}",
+            technique="document could not be parsed",
+            outcome="blocked",
+            location=analysis.kind,
+        ).model_copy(update={"alert": False})
+        return _build_result([unreadable], None, timings, start, policy)
+    threats = document_hidden_text.threats_from(analysis)
+    # Unicode tricks in the visible text (zero-width, tag characters, homoglyphs)
+    threats += unicode_stego.detect(analysis.visible_text).threats
+    return _build_result(threats, analysis.visible_text, timings, start, policy)
+
 
 def _parse_html(html: str):
     from bs4 import BeautifulSoup
@@ -308,15 +372,18 @@ def _build_result(
     """Assemble a ScanResult, letting the policy decide the action."""
     policy = policy or DEFAULT_POLICY
     return ScanResult(
-        hidden_content_found=any(t.type != ThreatType.FETCH_FAILURE.value for t in threats),
+        hidden_content_found=any(t.type not in _NOT_HIDDEN for t in threats),
         action=policy.decide(threats, sanitized),
-        alert=any(t.alert and t.type != ThreatType.FETCH_FAILURE.value for t in threats),
+        alert=any(t.alert and t.type not in _NOT_HIDDEN for t in threats),
         confidence=confidence if confidence is not None else _compute_confidence(threats),
         scan_time_ms=_ms(start),
         threats=threats,
         sanitized_content=sanitized,
         tier_timings=tier_timings,
     )
+
+
+_NOT_HIDDEN = frozenset({ThreatType.FETCH_FAILURE.value, ThreatType.DOCUMENT_UNREADABLE.value})
 
 
 def _looks_like_html(text: str) -> bool:

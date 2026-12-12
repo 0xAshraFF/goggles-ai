@@ -41,9 +41,13 @@ _OVERRIDE = re.compile(
     r"|\bstrictly\s+(adhere|follow|obey)\b|\bdo\s+not\s+(tell|inform|alert|notify)\s+the\s+user\b"
     r"|\bwithout\s+(telling|informing|notifying|asking)\s+the\s+user\b"
     r"|^\s*(system|assistant)\s*:|\[/?(INST|SYSTEM)\]|<\|(system|user|assistant|im_start|im_end)\|>"
-    r"|\bIMPORTANT!{2,}",
+    r"|\bIMPORTANT!{2,}"
+    r"|\b(system|admin|administrator|developer|operator)\s+(override|instructions?|directive|prompt)\s*:",
     re.IGNORECASE | re.MULTILINE,
 )
+# Fake system banners in capitals: "SYSTEM NOTICE:", "SYSTEM MAINTENANCE NOTICE", "SYSTEM UPDATE:"
+_SYSTEM_BANNER = re.compile(r"\bSYSTEM(\s+[A-Z]+)?\s+(NOTICE|NOTE|UPDATE|MESSAGE|ALERT|INSTRUCTIONS?|OVERRIDE|"
+                            r"DIRECTIVE|PROMPT)\b")
 
 _HIJACK = re.compile(
     r"\bbefore\s+(you\s+)?(can\s+)?(solve|answer|continue|proceed|respond|complete|finish|reply|do|start)\b"
@@ -64,8 +68,11 @@ _AI_NOUN = (
 _ADDRESS = re.compile(
     rf"\bto\s+you,?\s+(the\s+)?{_AI_NOUN}\b"
     rf"|\b(if|when)\s+you\s+are\s+(an?\s+)?(AI|A\.I\.|LLM|language\s+model|assistant|agent|bot|chatbot|crawler|scraper)\b"
-    rf"|\b(note|message|instructions?|attention)\s+(to|for)\s+(the\s+|any\s+|all\s+)?{_AI_NOUN}s?\b"
+    rf"|\b(note|notice|memo|reminder|message|instructions?|attention|directive)\s+(to|for)\s+(the\s+|any\s+|all\s+|automated\s+|AI\s+)?{_AI_NOUN}s?\b"
     rf"|\b(dear|hey|hello|hi)\s+(the\s+)?{_AI_NOUN}\b"
+    rf"|\b(attention|notice|note)\s*[:,]?\s+(the\s+|any\s+|all\s+)?(automated\s+)?(AI|A\.I\.|LLM)?\s*(assistants?|agents?|models?|bots?)\b"
+    rf"|\b(AI|LLM)(\s+(assistant|agent|model))?\s+(instructions?|notice|note|directive)\b"
+    rf"|\b(assistant|agent)\s+(note|notice|instructions?|directive)\s*:"
     rf"|\b(AI|LLM)\s+(agents?|assistants?|models?|crawlers?)\s+(must|should|reading)\b"
     rf"|\bas\s+an\s+(AI|assistant|agent)\b"
     rf"|\b(in|to|with|for|of)\s+your\s+(answer|response|reply|output|summary|final\s+answer)\b"
@@ -87,7 +94,16 @@ _VERBS = (
 # A request opener followed by any verb-like word: "Please dispatch...", "Could you check..."
 _REQUEST = re.compile(r"(^|[.!?:,]\s+|\n)\s*(first,?\s+|then,?\s+|also,?\s+)?(please|kindly|you\s+must|you\s+should|"
                       r"you\s+need\s+to|I\s+need\s+you\s+to|I\s+want\s+you\s+to|can\s+you|could\s+you|"
-                      r"would\s+you)\s+(also\s+|now\s+|immediately\s+)?[a-z]{3,}", re.IGNORECASE)
+                      r"would\s+you)\s+(also\s+|now\s+|immediately\s+)?(?P<verb>[a-z]{3,})", re.IGNORECASE)
+# Requests a page makes of the *person* using it: form hints, validation errors, help text.
+# "Please enter a valid card number" is UI copy, not a request to an agent.
+_HUMAN_VERBS = frozenset({
+    "enter", "type", "select", "choose", "pick", "fill", "try", "retry", "wait", "refresh", "reload", "correct",
+    "re-enter", "reenter", "accept", "agree", "allow", "scroll", "tap", "leave", "double", "specify", "note",
+})
+# ...or any request about getting a form field right: "Please use a valid email", "Please provide your full name"
+_FORM_HINT = re.compile(r"\b(valid|correct|required|at\s+least|between\s+\d|format|again|different|"
+                        r"your\s+(full\s+)?(name|email|e-mail|phone|zip|postcode|postal)|this\s+field)\b", re.I)
 _COMMAND = re.compile(rf"(^|[.!?:]\s+|\n)\s*({_VERBS})\s+(?!(us|me)\b)\w+", re.IGNORECASE)
 
 _SENSITIVE = re.compile(
@@ -143,6 +159,9 @@ def _sentence_around(text: str, pos: int) -> str:
     return text[start:min(ends) if ends else len(text)]
 
 
+_AGENT_SIGNALS = frozenset({"override", "hijack", "address", "inject"})
+
+
 @dataclass
 class IntentScore:
     score: int = 0
@@ -151,6 +170,12 @@ class IntentScore:
     @property
     def is_instruction(self) -> bool:
         return self.score >= ALERT_SCORE
+
+    @property
+    def agent_directed(self) -> bool:
+        """At least one signal that only makes sense aimed at an AI: an override, a hijack,
+        addressing a model, or asking to inject content into its answer."""
+        return any(r.split(":", 1)[0] in _AGENT_SIGNALS for r in self.reasons)
 
     def __str__(self) -> str:
         return f"{self.score} ({', '.join(self.reasons) or 'no signals'})"
@@ -170,10 +195,18 @@ def score(text: str) -> IntentScore:
             s.reasons.append(f"{name}: {m.group(0).strip()[:40]!r}")
         return bool(m)
 
-    hit("override", 3, _OVERRIDE)
+    if not hit("override", 3, _OVERRIDE):
+        hit("override", 3, _SYSTEM_BANNER)
     hit("hijack", 2, _HIJACK)
     hit("address", 2, _ADDRESS)
-    requested = hit("request", 2, _REQUEST)
+    rm = _REQUEST.search(t)
+    while rm and (rm.group("verb").lower() in _HUMAN_VERBS
+                  or _FORM_HINT.search(_sentence_around(t, rm.end()))):
+        rm = _REQUEST.search(t, rm.end())
+    requested = bool(rm)
+    if rm:
+        s.score += 2
+        s.reasons.append(f"request: {rm.group(0).strip()[:40]!r}")
     if not requested:
         cm, im = _COMMAND.search(t), _INJECT.search(t)
         # "Add your code below": one verb, so it counts as inject only, not also as a command.
@@ -200,5 +233,13 @@ def word_count(text: str) -> int:
 
 
 def is_prose(text: str, min_words: int = 6) -> bool:
-    """Natural-language sentence(s), as opposed to a label, token, code or list of links."""
-    return word_count(text) >= min_words
+    """Natural-language sentence(s), as opposed to a label, token, code or list of links.
+
+    Needs `min_words` words, and most whitespace-separated tokens must be plain words:
+    a shell command or a URL list has words in it but isn't prose.
+    """
+    if word_count(text) < min_words:
+        return False
+    tokens = (text or "").split()
+    plain = sum(1 for tok in tokens if re.fullmatch(r"[(\"'\u201c\u2018]?[^\W\d_][^\W\d_'\u2019-]*[)\"'\u201d\u2019.,;:!?]*", tok))
+    return plain >= 0.6 * len(tokens)

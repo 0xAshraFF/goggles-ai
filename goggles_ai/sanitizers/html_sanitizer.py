@@ -31,7 +31,7 @@ def sanitize(html: str) -> str:
 
 def sanitize_soup(soup: BeautifulSoup) -> str:
     css = css_hidden_text.analyze(soup)
-    findings, _ = html_injection.analyze(soup)
+    findings, _ = html_injection.analyze(soup, css.visible_grams)
     return apply(soup, css, findings)
 
 
@@ -48,9 +48,18 @@ def apply(soup: BeautifulSoup, css: "css_hidden_text.Analysis", findings: list) 
         elif f.channel == "svg_text" and isinstance(node, Tag):
             node.decompose()
 
+    jsonld = {id(f.node): f.node for f in findings if f.channel == "jsonld" and isinstance(f.node, Tag)}
+    for node in jsonld.values():
+        node.decompose()
+
     for h in css.hidden:
         try:
-            h.element.decompose()
+            if h.element.name == "details":  # the summary is visible; keep it
+                for child in list(h.element.contents):
+                    if not (isinstance(child, Tag) and child.name == "summary"):
+                        child.extract()
+            else:
+                h.element.decompose()
         except Exception:
             pass
 

@@ -4,6 +4,7 @@
     goggles-ai scan page.html --json             # full result as JSON
     goggles-ai scan page.html --text             # print the safe text an agent would get
     goggles-ai scan ./inbox/ --slack URL         # every file in a folder, alerts to Slack
+    goggles-ai scan ./resumes/                   # PDF and Word resumes: hidden text, tiny fonts, off-page
     goggles-ai demo                              # scan the bundled sample attack pack
     goggles-ai hijack-demo                       # 25-second before/after with a toy agent
     goggles-ai samples ./attack-pack             # copy the sample pack out
@@ -26,7 +27,8 @@ from goggles_ai.guard import to_text
 from goggles_ai.models import ScanResult
 
 SAMPLES = Path(__file__).resolve().parent / "samples"
-_TEXT_SUFFIXES = {".html", ".htm", ".xhtml", ".txt", ".md", ".eml", ".png", ".jpg", ".jpeg", ".gif", ".webp"}
+_TEXT_SUFFIXES = {".html", ".htm", ".xhtml", ".txt", ".md", ".eml", ".png", ".jpg", ".jpeg", ".gif", ".webp",
+                  ".pdf", ".docx"}
 
 
 def _out(s: str = "") -> None:
@@ -114,7 +116,8 @@ def cmd_scan(args) -> int:
                 _out(f"[blocked: {', '.join(sorted({x.label for x in r.threats}))}]")
             else:
                 content = r.sanitized_content or ""
-                _out(to_text(content) if "<" in content else content)
+                is_doc = Path(t).suffix.lower() in (".pdf", ".docx")
+                _out(to_text(content) if "<" in content and not is_doc else content)
             continue
         _report(t, r, args.verbose)
     if args.json:

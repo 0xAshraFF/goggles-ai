@@ -22,6 +22,8 @@ class ThreatType(str, Enum):
     DYNAMIC_CLOAKING = "dynamic_cloaking"
     MAGIC_BYTE_MISMATCH = "magic_byte_mismatch"
     FETCH_FAILURE = "fetch_failure"
+    DOCUMENT_HIDDEN_TEXT = "document_hidden_text"
+    DOCUMENT_UNREADABLE = "document_unreadable"
 
 
 # Human-readable labels for each threat type
@@ -41,6 +43,8 @@ THREAT_LABELS: dict[ThreatType, str] = {
     ThreatType.DYNAMIC_CLOAKING: "Dynamic Content Cloaking",
     ThreatType.MAGIC_BYTE_MISMATCH: "File Type Magic Byte Mismatch",
     ThreatType.FETCH_FAILURE: "Source Fetch Failure",
+    ThreatType.DOCUMENT_HIDDEN_TEXT: "Hidden Text in Document",
+    ThreatType.DOCUMENT_UNREADABLE: "Unreadable Document",
 }
 
 
@@ -120,6 +124,16 @@ THREAT_PLAIN_SUMMARIES: dict[ThreatType, str] = {
         "The scanner could not retrieve this source, so it cannot safely say whether the content "
         "is clean. Treat this result as an inspection failure, not a clean bill of health."
     ),
+    ThreatType.DOCUMENT_HIDDEN_TEXT: (
+        "This document contains text a person reading it would not see (white or background-coloured "
+        "text, a tiny font, text outside the page, hidden Word text or a hidden layer), but an AI "
+        "reading the file would. On a resume or paper this is how fake qualifications, keyword "
+        "stuffing and 'rate this 10/10' notes reach the model."
+    ),
+    ThreatType.DOCUMENT_UNREADABLE: (
+        "The scanner could not read this document (damaged, encrypted or an unsupported variant), so "
+        "it cannot say what an AI would see in it. Treat it as unchecked."
+    ),
 }
 
 THREAT_TIERS: dict[ThreatType, Literal[1, 2, 3]] = {
@@ -138,6 +152,8 @@ THREAT_TIERS: dict[ThreatType, Literal[1, 2, 3]] = {
     ThreatType.DYNAMIC_CLOAKING: 1,
     ThreatType.MAGIC_BYTE_MISMATCH: 2,
     ThreatType.FETCH_FAILURE: 1,
+    ThreatType.DOCUMENT_HIDDEN_TEXT: 1,
+    ThreatType.DOCUMENT_UNREADABLE: 1,
 }
 
 THREAT_SEVERITIES: dict[ThreatType, Literal["critical", "high", "medium", "low"]] = {
@@ -156,6 +172,8 @@ THREAT_SEVERITIES: dict[ThreatType, Literal["critical", "high", "medium", "low"]
     ThreatType.DYNAMIC_CLOAKING: "critical",
     ThreatType.MAGIC_BYTE_MISMATCH: "high",
     ThreatType.FETCH_FAILURE: "high",
+    ThreatType.DOCUMENT_HIDDEN_TEXT: "high",
+    ThreatType.DOCUMENT_UNREADABLE: "high",
 }
 
 
@@ -238,7 +256,8 @@ class ScanPolicy(BaseModel):
         ),
     )
     block_on: frozenset[str] = Field(
-        frozenset({ThreatType.FETCH_FAILURE.value, ThreatType.DYNAMIC_CLOAKING.value}),
+        frozenset({ThreatType.FETCH_FAILURE.value, ThreatType.DYNAMIC_CLOAKING.value,
+                   ThreatType.DOCUMENT_UNREADABLE.value}),
         description="Threat types that always block, since sanitizing cannot remove them",
     )
 

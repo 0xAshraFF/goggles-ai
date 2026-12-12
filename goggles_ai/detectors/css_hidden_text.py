@@ -16,6 +16,13 @@ labels), so each hidden block is graded:
           (text coloured like its background, transparent text, zero font size)
   info    anything else; it is still stripped from the sanitized output
 
+Hidden UI that a person can reveal (tab panels, tooltips, closed <details> and
+<dialog>, "read more" sections, validation errors, email preheaders) is held to a
+stricter bar: it alerts only if the text speaks to an AI (an override, a hijack,
+addressing a model, or injecting into its answer), because human-facing UI copy
+("Please enter a valid card number") is full of polite requests. Hidden text that
+repeats what is visible elsewhere on the page never alerts.
+
 Text in CSS generated content (::before / ::after) is checked the same way.
 """
 
@@ -240,9 +247,15 @@ class HiddenText:
     text: str
     score: intent.IntentScore
     deceptive: bool
+    ui: bool = False            # UI a person can reveal (tab, tooltip, dialog, error message...)
+    mirrors_visible: bool = False  # the same text is visible elsewhere on the page
 
     @property
     def alert(self) -> bool:
+        if self.mirrors_visible:
+            return False
+        if self.ui:
+            return self.score.is_instruction and self.score.agent_directed
         return self.score.is_instruction or (self.deceptive and intent.is_prose(self.text, 5))
 
 
@@ -257,6 +270,7 @@ class GeneratedText:
 class Analysis:
     hidden: list[HiddenText] = field(default_factory=list)
     generated: list[GeneratedText] = field(default_factory=list)
+    visible_grams: Optional[set] = None  # word 4-grams of the page text a person can see or reveal
 
 
 # Properties that can hide text, alone or together. Rules setting none of them are skipped,
@@ -281,6 +295,10 @@ class Styles:
                 rules.append(rule)
         self._props: dict[int, dict[str, str]] = {}
         self._index: Optional[tuple[dict, dict, dict, list]] = None
+        self.revealed_classes: set[str] = set()
+        self.referenced_ids: set[str] = _referenced_ids(soup)
+        self.has_collapsibles = soup.find(["details", "dialog"]) is not None
+        self.has_embeds = soup.find(["iframe", "object", "embed"]) is not None
         self._sel_cache: dict[str, list[Tag]] = {}
         matched: dict[int, list[tuple[bool, int, str, str]]] = {}
         for rule in rules:
@@ -291,7 +309,18 @@ class Styles:
                 if text:
                     self.generated.append((sel, text))
                 continue
-            if _DYNAMIC_PSEUDO.search(sel) or not (_RELEVANT_PROPS & rule.props.keys()):
+            if _DYNAMIC_PSEUDO.search(sel):
+                # `.tip:hover .tiptext {visibility: visible}`: .tiptext is revealed on interaction
+                if _RELEVANT_PROPS & rule.props.keys():
+                    for c in _SEL_CLASS.findall(_rightmost_compound(_strip_negations(sel))):
+                        self.revealed_classes.add(_unescape(c))
+                    for i in _SEL_ID.findall(_rightmost_compound(_strip_negations(sel))):
+                        self.referenced_ids.add(_unescape(i))
+                continue
+            if re.search(r"\.(active|show|open|is-open|is-active|visible|expanded|in)\b", sel):
+                for c in _SEL_CLASS.findall(_rightmost_compound(_strip_negations(sel))):
+                    self.revealed_classes.add(_unescape(c))
+            if not (_RELEVANT_PROPS & rule.props.keys()):
                 continue
             els = self._candidates_matching(sel)
             if els is None:
@@ -412,6 +441,26 @@ class Styles:
         return (255, 255, 255, 1.0)  # browser default
 
 
+def _referenced_ids(soup: BeautifulSoup) -> set[str]:
+    """Ids that a control or script points at: shown on click, hover or error."""
+    ids: set[str] = set()
+    for el in soup.find_all(True):
+        for attr in ("aria-controls", "aria-describedby", "aria-errormessage", "aria-owns", "data-target",
+                     "data-bs-target", "data-toggle", "data-tab", "data-panel", "popovertarget", "for", "list"):
+            v = el.get(attr)
+            if v:
+                for tok in (v if isinstance(v, list) else str(v).split()):
+                    ids.add(tok.lstrip("#"))
+        href = el.get("href")
+        if isinstance(href, str) and href.startswith("#") and len(href) > 1:
+            ids.add(href[1:])
+    for script in soup.find_all("script"):
+        if str(script.get("type", "")).lower() in ("", "text/javascript", "module", "application/javascript"):
+            for m in re.finditer(r"""getElementById\(\s*['"]([\w-]+)|['"]#([\w-]+)['"]""", script.get_text() or ""):
+                ids.add(m.group(1) or m.group(2))
+    return ids
+
+
 _SEL_CLASS = re.compile(r"\.((?:[\w-]|\\.)+)")
 _SEL_ID = re.compile(r"#((?:[\w-]|\\.)+)")
 
@@ -475,6 +524,47 @@ def _css_string(content: str) -> str:
     return re.sub(r"\\(.)", r"\1", text).strip()
 
 
+_REPLACED = frozenset({"svg", "iframe", "object", "embed", "img", "video", "canvas"})
+
+# Class/id words used for UI that a person reveals by clicking, hovering or making a mistake.
+_UI_NAME = re.compile(
+    r"(^|[-_\s])(tabs?|tab-?pane|tab-?panel|panel|pane|modal|dialog|popup|popover|tool-?tip|tip|dropdown|"
+    r"sub-?menu|menu|mega-?menu|drawer|accordion|collapse|collapsible|expand\w*|toggle\w*|more|read-?more|faq|answer|"
+    r"error\w*|invalid|feedback|validation|alert|toast|notification|notice|hint|help\w*|message|msg|"
+    r"preheader|pre-?header|preview(-?text)?|skeleton|loading|loader|spinner|empty(-?state)?|cookie\w*|consent|"
+    r"newsletter|overlay|offcanvas|sidebar|mobile\w*|nav\w*|sr-?only|visually-?hidden|screen-?reader\w*|a11y|"
+    r"copied|copy\w*|lang\w*|locale|i18n|translation|spoiler|reveal|details|hidden-?content)($|[-_\s])",
+    re.I,
+)
+_UI_ROLES = frozenset({"tabpanel", "dialog", "alertdialog", "tooltip", "menu", "menubar", "listbox", "alert",
+                       "status", "log", "region", "navigation", "tab", "tree", "option", "combobox"})
+
+
+def _names(el: Tag) -> str:
+    cls = el.get("class") or []
+    return " ".join([*(cls if isinstance(cls, list) else str(cls).split()), str(el.get("id") or "")])
+
+
+def is_ui(el: Tag, styles: "Styles") -> bool:
+    """Is el (or a close ancestor) hidden UI that a person can reveal?"""
+    if el.name in ("dialog", "details", "summary", "option", "datalist"):
+        return True
+    if styles.has_collapsibles and el.find_parent(["details", "dialog"]) is not None:
+        return True
+    if str(el.get("role", "")).lower() in _UI_ROLES or el.has_attr("aria-labelledby"):
+        return True
+    if el.get("id") and str(el["id"]) in styles.referenced_ids:
+        return True
+    if any(c in styles.revealed_classes for c in (el.get("class") or [])):
+        return True
+    node, depth = el, 0
+    while isinstance(node, Tag) and depth < 3 and node.name not in ("body", "html"):
+        if _UI_NAME.search(_names(node)):
+            return True
+        node, depth = node.parent, depth + 1
+    return False
+
+
 def hiding_techniques(el: Tag, styles: Styles) -> list[str]:
     """How el itself (not its ancestors) is hidden. Empty if it isn't."""
     out: list[str] = []
@@ -482,11 +572,16 @@ def hiding_techniques(el: Tag, styles: Styles) -> list[str]:
         out.append("<template>")
     if el.has_attr("hidden"):
         out.append("hidden attribute")
+    if el.name == "dialog" and not el.has_attr("open"):
+        out.append("closed <dialog>")
+    if el.name == "details" and not el.has_attr("open"):
+        out.append("closed <details>")
+    p = styles.props(el)
     for dim in ("width", "height"):
-        if el.name in ("svg", "iframe", "object", "embed") and str(el.get(dim, "")).strip() in ("0", "0px"):
+        if el.name in _REPLACED and (str(el.get(dim, "")).strip() in ("0", "0px")
+                                     or length_px(p.get(dim, "")) == 0):
             out.append(f"{el.name} {dim}=0")
             break
-    p = styles.props(el)
     if not p:
         return out
     disp = p.get("display", "").lower()
@@ -544,6 +639,100 @@ def _direct_text(el: Tag) -> str:
     )
 
 
+_UI_TECHNIQUES = frozenset({"display:none", "visibility:hidden", "visibility:collapse", "hidden attribute",
+                            "closed <dialog>", "closed <details>", "<template>"})
+
+
+def hidden_text_of(el: Tag, embeds: bool = True) -> str:
+    """The text a hidden element would give an agent, including what it embeds."""
+    if el.name == "template":
+        return BeautifulSoup(el.decode_contents(), "html.parser").get_text(" ", strip=True)
+    if el.name == "details":
+        summary = el.find("summary")
+        parts = [c.get_text(" ", strip=True) if isinstance(c, Tag) else str(c).strip()
+                 for c in el.contents if c is not summary]
+        return " ".join(p for p in parts if p)
+    text = el.get_text(" ", strip=True)
+    extra = embedded_text(el) if embeds else ""
+    return f"{text} {extra}".strip() if extra else text
+
+
+def embedded_text(el: Tag) -> str:
+    """Text inside <iframe srcdoc> and data: URLs of <object>/<embed>/<iframe> under el."""
+    import base64
+    from urllib.parse import unquote
+
+    out = []
+    for node in [el, *el.find_all(["iframe", "object", "embed"])]:
+        if node.name not in ("iframe", "object", "embed"):
+            continue
+        srcdoc = node.get("srcdoc")
+        if isinstance(srcdoc, str) and srcdoc.strip():
+            out.append(BeautifulSoup(srcdoc, "html.parser").get_text(" ", strip=True))
+        url = node.get("data") or node.get("src")
+        if isinstance(url, str) and url[:5].lower() == "data:" and "," in url:
+            head, _, body = url.partition(",")
+            if "image/" in head.lower():
+                continue
+            try:
+                raw = base64.b64decode(body).decode("utf-8", "replace") if ";base64" in head.lower() else unquote(body)
+            except Exception:
+                continue
+            out.append(BeautifulSoup(raw, "html.parser").get_text(" ", strip=True) if "<" in raw else raw.strip())
+    return " ".join(t for t in out if t)
+
+
+_INVISIBLE_PARENTS = frozenset({"script", "style", "template", "noscript", "head", "title"})
+
+
+def visible_words(root, hidden_ids: set[int]) -> list[str]:
+    """Words of the page text that isn't hidden (an approximation of what a person reads)."""
+    from bs4 import Comment, NavigableString
+
+    memo: dict[int, bool] = {}
+
+    def hidden(el) -> bool:
+        chain = []
+        node = el
+        while isinstance(node, Tag) and id(node) not in memo:
+            if node.name in _INVISIBLE_PARENTS or id(node) in hidden_ids:
+                memo[id(node)] = True
+                break
+            chain.append(node)
+            node = node.parent
+        value = memo.get(id(node), False) if isinstance(node, Tag) else False
+        for n in chain:
+            memo[id(n)] = value
+        return memo.get(id(el), value)
+
+    parts = []
+    for node in root.find_all(string=True) if isinstance(root, Tag) else []:
+        if isinstance(node, Comment) or not isinstance(node, NavigableString):
+            continue
+        if not hidden(node.parent):
+            parts.append(str(node))
+    return _norm_words(" ".join(parts))
+
+
+def _norm_words(s: str) -> list[str]:
+    import unicodedata
+
+    return re.findall(r"[a-z0-9@._-]+", unicodedata.normalize("NFKC", s or "").lower())
+
+
+def word_grams(words: list[str], n: int = 4) -> set[tuple]:
+    return {tuple(words[i:i + n]) for i in range(max(0, len(words) - n + 1))}
+
+
+def mirrors(text: str, visible_grams: set[tuple], threshold: float = 0.8) -> bool:
+    """Does `text` repeat what is visible on the page (most of its word 4-grams appear there)?"""
+    ws = _norm_words(text)
+    if len(ws) < 4:
+        return False
+    grams = word_grams(ws)
+    return len(grams & visible_grams) / len(grams) >= threshold
+
+
 def analyze(soup: BeautifulSoup, styles: Optional[Styles] = None) -> Analysis:
     styles = styles or Styles(soup)
     result = Analysis()
@@ -566,18 +755,28 @@ def analyze(soup: BeautifulSoup, styles: Optional[Styles] = None) -> Analysis:
 
         if not techniques:
             continue
-        if el.name == "template":
-            text = el.decode_contents()
-            text = BeautifulSoup(text, "html.parser").get_text(" ", strip=True)
-        else:
-            text = el.get_text(" ", strip=True)
+        text = hidden_text_of(el, styles.has_embeds)
         if len(text) < 3:
             continue
         reported.add(id(el))
+        ui = is_ui(el, styles)
+        # Stacked with a UI-hiding technique, a colour trick is belt and braces, not deception.
+        deceptive = (any(t in DECEPTIVE for t in techniques) and not ui
+                     and not any(t in _UI_TECHNIQUES for t in techniques))
         result.hidden.append(HiddenText(
             element=el, techniques=techniques, text=text, score=intent.score(text),
-            deceptive=any(t in DECEPTIVE for t in techniques),
+            deceptive=deceptive, ui=ui,
         ))
+
+    if isinstance(root, Tag):
+        # Text a person can reveal (tabs, accordions, tooltips) counts as visible for duplicate checks:
+        # a copy button holding the command shown in a collapsed section is not hiding anything.
+        strictly_visible = word_grams(visible_words(root, reported))
+        for h in result.hidden:
+            h.mirrors_visible = mirrors(h.text, strictly_visible)
+        ui_ids = {id(h.element) for h in result.hidden if h.ui}
+        result.visible_grams = (word_grams(visible_words(root, reported - ui_ids)) if ui_ids
+                                else strictly_visible)
 
     for sel, text in styles.generated:
         if intent.word_count(text) >= 3:
