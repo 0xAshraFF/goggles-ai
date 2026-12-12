@@ -132,11 +132,35 @@ def _is_latin_letter(ch: str) -> bool:
     return ch.isalpha() and (ord(ch) < 128 or detect_script(ch) == "latin")
 
 
+def _nearest_letter(text: str, i: int, step: int, reach: int = 3) -> str:
+    """The first letter from i outward (ZWSP, spaces, punctuation and private-use glyphs skipped), or ''."""
+    j = i + step
+    while 0 <= j < len(text) and abs(j - i) <= reach:
+        c = text[j]
+        if unicodedata.category(c)[0] in "LM":
+            return c
+        if c.isdigit() or unicodedata.category(c)[0] == "N":
+            return ""     # a number: no word on this side
+        j += step
+    return ""
+
+
+def _is_word_break(text: str, i: int) -> bool:
+    """ZWSP as the word separator of a script written without spaces (Thai, Khmer, Japanese, ...).
+
+    Segmenters put one after every word, so it can sit before a space, a full stop or a line end, or after a
+    font's private-use glyph. It's legitimate when the nearest letters on each side, where there are any,
+    are in such a script, and at least one is."""
+    before, after = _nearest_letter(text, i, -1), _nearest_letter(text, i, 1)
+    letters = [c for c in (before, after) if c]
+    return bool(letters) and all(_is_no_space_script(c) for c in letters)
+
+
 def _is_legitimate_zw(text: str, i: int) -> bool:
     """Everyday uses of invisible chars that shouldn't be flagged or stripped:
 
     - ZWJ/ZWNJ inside emoji sequences or joining scripts (Arabic, Indic, ...)
-    - ZWSP between words of scripts written without spaces (Thai, Khmer, Japanese, ...)
+    - ZWSP after words of scripts written without spaces (Thai, Khmer, Japanese, ...)
     - soft hyphens between letters (hyphenation hints)
     - bidi marks and isolates, unless they split a Latin word
     - a leading BOM
@@ -146,13 +170,13 @@ def _is_legitimate_zw(text: str, i: int) -> bool:
         return True
     if ch in _BIDI_MARKS:
         return not _is_intra_word(text, i)
+    if ch == _ZWSP:
+        return _is_word_break(text, i)
     if i == 0 or i + 1 >= len(text):
         return False
     prev, nxt = text[i - 1], text[i + 1]
     if ch == _SOFT_HYPHEN:
         return prev.isalpha() and nxt.isalpha()
-    if ch == _ZWSP:
-        return _is_no_space_script(prev) and _is_no_space_script(nxt)
     if ch not in (_ZWJ, _ZWNJ):
         return False
     if ch == _ZWJ and _is_emoji(prev) and _is_emoji(nxt):

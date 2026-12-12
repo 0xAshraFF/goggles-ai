@@ -56,6 +56,14 @@ class PdfOptions:
     annots: dict = field(default_factory=dict)        # page index -> list of annotation dict bodies
     orphan_fields: list = field(default_factory=list)  # AcroForm field dicts with no widget on any page
     outlines: list = field(default_factory=list)       # bookmark titles, each pointing at page 1
+    # raw building blocks for colour and geometry tests. extra_objects are written first, so the first is
+    # object 1, the next object 2 and so on: refer to them as "1 0 R" in the dicts below
+    extra_objects: list = field(default_factory=list)  # object bodies (str or bytes, streams included)
+    colorspaces: dict = field(default_factory=dict)    # resource name -> colour space (inline or "N 0 R")
+    extgstates: dict = field(default_factory=dict)     # resource name -> graphics state dict
+    xobjects: dict = field(default_factory=dict)       # resource name -> "N 0 R"
+    mediabox: Optional[tuple] = None
+    page_extra: str = ""                               # added to every page dict, e.g. "/Rotate 90"
 
 
 def make_pdf(pages: list[list[str]], opts: Optional[PdfOptions] = None, size=(612, 792)) -> bytes:
@@ -67,6 +75,8 @@ def make_pdf(pages: list[list[str]], opts: Optional[PdfOptions] = None, size=(61
         objs.append(body.encode("latin-1") if isinstance(body, str) else body)
         return len(objs)
 
+    for body in opts.extra_objects:
+        add(body)
     font = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
     ocg = add("<< /Type /OCG /Name (Hidden layer) >>") if opts.off_layer else None
     gs = add("<< /Type /ExtGState /ca 0 >>") if opts.transparent_gs else None
@@ -78,11 +88,16 @@ def make_pdf(pages: list[list[str]], opts: Optional[PdfOptions] = None, size=(61
     res = f"<< /Font << /F1 {font} 0 R >>"
     if ocg:
         res += f" /Properties << /L1 {ocg} 0 R >>"
-    if gs:
-        res += f" /ExtGState << /GS0 {gs} 0 R >>"
-    if img:
-        res += f" /XObject << /Im1 {img} 0 R >>"
+    gstates = ({"GS0": f"{gs} 0 R"} if gs else {}) | opts.extgstates
+    if gstates:
+        res += " /ExtGState << " + " ".join(f"/{k} {v}" for k, v in gstates.items()) + " >>"
+    xobjs = ({"Im1": f"{img} 0 R"} if img else {}) | opts.xobjects
+    if xobjs:
+        res += " /XObject << " + " ".join(f"/{k} {v}" for k, v in xobjs.items()) + " >>"
+    if opts.colorspaces:
+        res += " /ColorSpace << " + " ".join(f"/{k} {v}" for k, v in opts.colorspaces.items()) + " >>"
     res += " >>"
+    mb = opts.mediabox or (0, 0, size[0], size[1])
     # annotations come first so the page objects can refer to them
     annot_ids: dict[int, list[int]] = {i: [add(a) for a in bodies] for i, bodies in opts.annots.items()}
     field_ids = [i for ids in annot_ids.values() for i in ids if b"/FT" in objs[i - 1]]
@@ -93,8 +108,8 @@ def make_pdf(pages: list[list[str]], opts: Optional[PdfOptions] = None, size=(61
         stream = "\n".join(snippets).encode("latin-1")
         c = add(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream")
         annots = f" /Annots [{' '.join(f'{a} 0 R' for a in annot_ids[n])}]" if annot_ids.get(n) else ""
-        kids.append(add(f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 {size[0]} {size[1]}] "
-                        f"/Resources {res} /Contents {c} 0 R{annots} >>"))
+        kids.append(add(f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [{' '.join(str(v) for v in mb)}] "
+                        f"/Resources {res} /Contents {c} 0 R{annots} {opts.page_extra} >>"))
     assert add(f"<< /Type /Pages /Kids [{' '.join(f'{k} 0 R' for k in kids)}] /Count {len(kids)} >>") == pages_id
     catalog = f"<< /Type /Catalog /Pages {pages_id} 0 R"
     if field_ids:

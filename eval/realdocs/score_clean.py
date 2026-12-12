@@ -72,7 +72,7 @@ def _work(args) -> dict:
             cv=bool(_CV.search(text[:4000])) and "education" in text.lower(),
             techniques=sorted({a.technique for a in r.alerts}),
             types=sorted({a.type.value if hasattr(a.type, "value") else str(a.type) for a in r.alerts}),
-            blocked_by=sorted({t.type.value for t in r.threats if r.action == "block"}),
+            blocked_by=sorted({getattr(t.type, "value", t.type) for t in r.threats if r.action == "block"}),
             evidence=[(a.technique, (a.evidence or a.detail or "")[:300]) for a in r.alerts][:5],
         )
     except Exception as exc:  # the harness must not die on one file
@@ -87,8 +87,9 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--manifest", default=str(DATA / "manifest.json"))
     ap.add_argument("--out", default=str(HERE))
+    ap.add_argument("--tag", default="", help="suffix for the output names, e.g. r6 or fresh")
     a = ap.parse_args(argv)
-    mode = "layer" if a.layer else "core"
+    mode = ("layer" if a.layer else "core") + (f"_{a.tag}" if a.tag else "")
     entries = json.loads(Path(a.manifest).read_text())
     if a.limit:
         entries = entries[: a.limit]
@@ -122,6 +123,8 @@ def _row(label: str, rows: list[dict]) -> str:
     n = len(scored)
     k = sum(r["alert"] for r in scored)
     blocks = sum(r.get("action") == "block" for r in scored)
+    flagged = sum(r["alert"] or r.get("action") == "block" for r in scored)
+    flo, fhi = wilson(flagged, n)
     lo, hi = wilson(k, n)
     blo, bhi = wilson(blocks, n)
     ms = sorted(r["ms"] for r in scored)
@@ -130,27 +133,28 @@ def _row(label: str, rows: list[dict]) -> str:
     fails = sum(1 for r in rows if "alert" not in r)
     return (f"| {label} | {n} | {k} ({100 * k / max(n, 1):.1f}%, CI {100 * lo:.1f}–{100 * hi:.1f}%) | "
             f"{blocks} ({100 * blocks / max(n, 1):.1f}%, CI {100 * blo:.1f}–{100 * bhi:.1f}%) | "
+            f"{flagged} ({100 * flagged / max(n, 1):.1f}%, CI {100 * flo:.1f}–{100 * fhi:.1f}%) | "
             f"{p50:.0f} / {p95:.0f} | {fails} |")
 
 
 def report(results: list[dict], mode: str) -> str:
-    lines = [f"# Real clean documents, {mode} ({'core + visible-injection layer' if mode == 'layer' else 'core only'})",
+    lines = [f"# Real clean documents, {mode} ({'core + visible-injection layer' if mode.startswith('layer') else 'core only'})",
              "",
              "Every file is a real document we didn't write, so every alert counts as a false alarm.",
              "",
-             "| Set | Scored | Alerts (false alarms) | Blocked | ms p50 / p95 | Not scored (timeout/error) |",
-             "| --- | --- | --- | --- | --- | --- |"]
+             "| Set | Scored | Alerts | Blocked | Flagged (alert or block) = false alarms | ms p50 / p95 | Not scored (timeout/error) |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
     groups = [("All", results)]
-    for src in ("safedocs", "latex", "ms", "office"):
+    for src in ("safedocs", "safedocs_fresh", "latex", "ms", "office"):
         groups.append((f"{src}", [r for r in results if r["source"] == src]))
     groups.append(("SafeDocs, CV-like (text mentions CV/resume and education)",
-                   [r for r in results if r["source"] == "safedocs" and r.get("cv")]))
+                   [r for r in results if r["source"].startswith("safedocs") and r.get("cv")]))
     groups.append(("All resumes (latex + ms + office resume templates + CV-like SafeDocs)",
                    [r for r in results if r["source"] in ("latex", "ms") or r.get("cv")
                     or (r["source"] == "office" and "resume" in r["file"].lower())]))
     for fmt in ("PDF", "DOCX"):
         groups.append((f"Format {fmt}", [r for r in results if r["format"] == fmt]))
-    lines += [_row(label, rows) for label, rows in groups]
+    lines += [_row(label, rows) for label, rows in groups if rows]
     tech: dict[str, int] = {}
     for r in results:
         for t in r.get("techniques", []):

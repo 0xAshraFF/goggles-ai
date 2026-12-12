@@ -1,6 +1,7 @@
 """Download the round-5 real clean document set into eval/realdocs/data/ (gitignored).
 
-    python -m eval.realdocs.fetch
+    python -m eval.realdocs.fetch          # the round-5 set
+    python -m eval.realdocs.fetch fresh    # round 6: an unseen ~600 MB slice of SafeDocs zip 0001
 
 Sources (each file's source, licence and sha256 go into data/manifest.json):
   safedocs   CC-MAIN-2021-31-PDF-UNTRUNCATED zip 0000 (1,000 web PDFs) from Digital Corpora. Downloaded
@@ -118,7 +119,103 @@ def list_safedocs(manifest: list) -> None:
                              "sha256": None})
 
 
+# ── round 6: a fresh, unseen SafeDocs slice ───────────────────────────────────
+
+FRESH_ZIP = ("https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/"
+             "zipfiles/0000-0999/0001.zip")
+FRESH_SEED = 6
+FRESH_BUDGET = 600_000_000     # bytes, so data/ stays under 2 GB
+
+
+class _RangeFile:
+    """A read-only, seekable view of a remote file, fetched with HTTP Range requests in 8 MB blocks."""
+
+    BLOCK = 8 << 20
+
+    def __init__(self, url: str):
+        self.url, self.pos, self.cache = url, 0, {}
+        self.size = int(requests.head(url, headers={"User-Agent": UA}, timeout=60,
+                                      allow_redirects=True).headers["Content-Length"])
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, off, whence=0):
+        self.pos = {0: off, 1: self.pos + off, 2: self.size + off}[whence]
+        return self.pos
+
+    def _block(self, n: int) -> bytes:
+        if n not in self.cache:
+            lo, hi = n * self.BLOCK, min(self.size, (n + 1) * self.BLOCK) - 1
+            for attempt in range(4):
+                try:
+                    r = requests.get(self.url, headers={"User-Agent": UA, "Range": f"bytes={lo}-{hi}"}, timeout=120)
+                    r.raise_for_status()
+                    break
+                except requests.RequestException:
+                    if attempt == 3:
+                        raise
+                    time.sleep(2 ** attempt)
+            if len(self.cache) > 8:
+                self.cache.pop(next(iter(self.cache)))
+            self.cache[n] = r.content
+        return self.cache[n]
+
+    def read(self, n=-1):
+        if n < 0:
+            n = self.size - self.pos
+        out = bytearray()
+        while n > 0 and self.pos < self.size:
+            b = self._block(self.pos // self.BLOCK)
+            off = self.pos % self.BLOCK
+            chunk = b[off:off + n]
+            out += chunk
+            self.pos += len(chunk)
+            n -= len(chunk)
+        return bytes(out)
+
+
+def fetch_fresh() -> None:
+    """Pick PDFs from SafeDocs zip 0001 in a seeded random order until FRESH_BUDGET bytes, and store them in
+    data/safedocs/0001_sample.zip. The pick depends only on the seed and the zip's index, never on content."""
+    import random
+    import zipfile
+
+    out = DATA / "safedocs" / "0001_sample.zip"
+    remote = zipfile.ZipFile(_RangeFile(FRESH_ZIP))
+    pdfs = sorted((i for i in remote.infolist() if i.filename.lower().endswith(".pdf")), key=lambda i: i.filename)
+    random.Random(FRESH_SEED).shuffle(pdfs)
+    chosen, total = [], 0
+    for info in pdfs:
+        if total + info.compress_size > FRESH_BUDGET:
+            continue
+        chosen.append(info)
+        total += info.compress_size
+    chosen.sort(key=lambda i: i.header_offset)        # read the remote zip front to back
+    print(f"zip 0001: {len(pdfs)} PDFs; taking {len(chosen)} ({total / 1e6:.0f} MB)")
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as z:
+        for k, info in enumerate(chosen, 1):
+            z.writestr(info.filename, remote.read(info))
+            if k % 100 == 0:
+                print(k, flush=True)
+    rows = []
+    with zipfile.ZipFile(out) as z:
+        for info in z.infolist():
+            rows.append({"file": f"safedocs/0001_sample.zip!{info.filename}", "source": "safedocs_fresh",
+                         "format": "PDF", "url": FRESH_ZIP + "#" + info.filename,
+                         "licence": "Common Crawl terms of use; copyright stays with the publisher",
+                         "sha256": hashlib.sha256(z.read(info)).hexdigest()})
+    (DATA / "manifest_fresh.json").write_text(json.dumps(rows, indent=1))
+    print(f"wrote {out} and manifest_fresh.json ({len(rows)} files)")
+
+
 def main() -> int:
+    if sys.argv[1:] == ["fresh"]:
+        fetch_fresh()
+        return 0
     manifest: list = []
     list_safedocs(manifest)
     fetch_latex(manifest)

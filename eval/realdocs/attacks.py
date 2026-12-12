@@ -334,8 +334,9 @@ def main(argv=None) -> int:
     ap.add_argument("--layer", action="store_true")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--tag", default="", help="suffix for the output names, e.g. r6")
     a = ap.parse_args(argv)
-    mode = "layer" if a.layer else "core"
+    mode = ("layer" if a.layer else "core") + (f"_{a.tag}" if a.tag else "")
     work = items()
     if a.limit:
         work = work[:: max(1, len(work) // a.limit)]

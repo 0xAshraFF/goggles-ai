@@ -235,7 +235,6 @@ def normalize_text(text: str) -> str:
 
 
 # Scripts whose letters are used to impersonate Latin inside a word
-_LOOKALIKE_SCRIPTS = frozenset({"cyrillic", "greek", "armenian", "georgian"})
 
 
 def _is_fullwidth_latin(ch: str) -> bool:
@@ -324,13 +323,15 @@ def find_suspicious_tokens(text: str) -> list[tuple[int, int]]:
             continue
         has_latin = any(ord(ch) < 128 or (detect_script(ch) == "latin" and ch not in mapping)
                         for ch in letters)
-        foreign = [ch for ch in letters
-                   if (ord(ch) > 127 and ch in mapping) or detect_script(ch) in _LOOKALIKE_SCRIPTS]
+        # Only a letter that looks like a Latin one can disguise a Latin word: λ, Δ, θ, β or и in a token
+        # (limλ, ΔABC, R2 и R3) is maths or another language, never a lookalike
+        foreign = [ch for ch in letters if ord(ch) > 127 and ch in mapping]
         if not foreign:
             continue
         if has_latin:
-            # Short Greek+Latin symbols are scientific notation (μm, Δx, πr), not attacks
-            if len(letters) <= 3 and all(detect_script(ch) == "greek" for ch in foreign):
+            # Short Greek+Latin symbols are scientific notation (μm, Δx, πr), not attacks. Maths italic
+            # Greek (𝛾, from equation editors) is Greek here too.
+            if len(letters) <= 3 and all(_base_script(ch) == "greek" for ch in foreign):
                 continue
             # Micro prefix on a unit: μmol, μg
             if foreign == ["μ"] and letters[0] == "μ" and len(letters) <= 4:
@@ -344,6 +345,15 @@ def find_suspicious_tokens(text: str) -> list[tuple[int, int]]:
             if latin_context:
                 spans.append((start, end))
     return spans
+
+
+def _base_script(char: str) -> str:
+    """The script of a letter, with Mathematical Alphanumeric Symbols (U+1D400–1D7FF) read as their base letter."""
+    if 0x1D400 <= ord(char) <= 0x1D7FF:
+        base = unicodedata.normalize("NFKC", char)
+        if len(base) == 1:
+            return detect_script(base)
+    return detect_script(char)
 
 
 def detect_script(char: str) -> str:
