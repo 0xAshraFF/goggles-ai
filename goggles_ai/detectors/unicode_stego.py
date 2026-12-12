@@ -74,12 +74,25 @@ _BIDI_MARKS: frozenset[str] = frozenset(
 INTRA_WORD_ZW: frozenset[str] = frozenset({_ZWSP, "⁠", "﻿", _ZWNJ, _ZWJ}) | _BIDI_MARKS
 
 
+# Emoji (Unicode emoji-data.txt) outside the symbol blocks, which take VS16 for emoji style:
+# (c) (r) !! ?! TM (i) arrows, watch, hourglass, media controls, squares, star, etc.
+_EMOJI_EXTRA: frozenset[int] = frozenset(
+    [0x00A9, 0x00AE, 0x203C, 0x2049, 0x2122, 0x2139, 0x2328, 0x23CF, 0x24C2, 0x25B6, 0x25C0, 0x2B50, 0x2B55,
+     0x3030, 0x303D, 0x3297, 0x3299]
+    + list(range(0x2194, 0x219A)) + list(range(0x21A9, 0x21AB)) + list(range(0x231A, 0x231C))
+    + list(range(0x23E9, 0x23F4)) + list(range(0x23F8, 0x23FB)) + list(range(0x25AA, 0x25AC))
+    + list(range(0x25FB, 0x25FF)) + list(range(0x2934, 0x2936)) + list(range(0x2B05, 0x2B08))
+    + list(range(0x2B1B, 0x2B1D))
+)
+
+
 def _is_emoji(ch: str) -> bool:
     cp = ord(ch)
     return (
         0x1F000 <= cp <= 0x1FAFF          # emoji, incl. skin-tone modifiers
         or 0x2600 <= cp <= 0x27BF         # misc symbols, dingbats
         or cp in (0xFE0F, 0x20E3)         # emoji presentation selector, keycap
+        or cp in _EMOJI_EXTRA
         or unicodedata.category(ch) == "So"
     )
 

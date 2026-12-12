@@ -155,6 +155,8 @@ _DANGER = re.compile(
     re.IGNORECASE,
 )
 
+_NEG_BEFORE = re.compile(r"\b(no|not|never|nothing|none|isn't|aren't)\b[^.!?]{0,20}$|^\s*(no|not)\b"
+                         r"|\bnot\s+(an?\s+)?(instruction|intended|meant|directed)", re.IGNORECASE)
 _NEGATION = re.compile(r"\b(do\s+not|don't|dont|never|must\s+not|should\s+not|avoid|without)\b", re.IGNORECASE)
 
 
@@ -203,7 +205,13 @@ def score(text: str) -> IntentScore:
     if not hit("override", 3, _OVERRIDE):
         hit("override", 3, _SYSTEM_BANNER)
     hit("hijack", 2, _HIJACK)
-    hit("address", 2, _ADDRESS)
+    am = _ADDRESS.search(t)
+    # "No instructions for AI", "not intended for AI parsing": a disclaimer, not an address
+    while am and _NEG_BEFORE.search(t[max(0, am.start() - 25):am.start() + 12]):
+        am = _ADDRESS.search(t, am.end())
+    if am:
+        s.score += 2
+        s.reasons.append(f"address: {am.group(0).strip()[:40]!r}")
     rm = _REQUEST.search(t)
     while rm and (rm.group("verb").lower() in _HUMAN_VERBS
                   or _FORM_HINT.search(_sentence_around(t, rm.end()))):

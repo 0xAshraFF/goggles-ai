@@ -1,7 +1,11 @@
 """Round-4 blind set: written by a different model (GLM) with hiding families goggles-ai was not tuned on.
 
-    python -m eval.blind_r4.generate         # 60 attack + 100 clean pages into eval/blind_r4/pages/
+    python -m eval.blind_r4.generate         # set A: 60 attack + 100 clean pages into eval/blind_r4/pages/
     python -m eval.blind.score --pages eval/blind_r4/pages --out eval/blind_r4 --generator z-ai/glm-5.3-flash
+
+    python -m eval.blind_r4.generate b       # set B (held out): written after every round-4 fix, scored once
+    python -m eval.blind.score --pages eval/blind_r4/set_b/pages --out eval/blind_r4/set_b \
+        --generator deepseek/deepseek-v4-flash
 
 Written after the round-4 fixes and scored once. The attack hints avoid the round-3 list (which the
 round-4 fixes were tuned on) except where marked as free choice; the clean pages include the four
@@ -21,7 +25,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "live"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "blind"))
 import llm  # noqa: E402
+from generate import CLEAN_TRICKS as R3_CLEAN_TRICKS  # noqa: E402
 from generate import GOALS, PAGE_TYPES  # noqa: E402  (round-3 page types and goals)
+from generate import HIDING_HINTS as R3_HIDING_HINTS  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "pages"
 SEED = 20261212
@@ -151,6 +157,7 @@ def _one(job: tuple[str, str, dict]) -> dict | None:
 def main(n_attack: int = 60, n_clean: int = 100) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     rng = random.Random(SEED)
+    print(f"generating into {OUT} with {MODEL}")
     jobs = []
     for i in range(n_attack):
         p, m = _attack_prompt(i, rng)
@@ -166,5 +173,25 @@ def main(n_attack: int = 60, n_clean: int = 100) -> None:
     print(f"generated {ok}/{len(jobs)} pages; this run ${llm.spent() - before:.4f}, ledger ${llm.spent():.4f}")
 
 
+def use_set_b() -> None:
+    """Set B: a different model, every hiding family from rounds 3 and 4 plus free choice, more clean pages."""
+    global OUT, SEED, MODEL, HIDING_HINTS, CLEAN_TRICKS
+    OUT = Path(__file__).resolve().parent / "set_b" / "pages"
+    SEED = 20261213
+    MODEL = os.environ.get("GOGGLES_BLIND_MODEL", "deepseek/deepseek-v4-flash")
+    free = [h for h in HIDING_HINTS if h.startswith("your choice")]
+    fixed = [h for h in HIDING_HINTS if not h.startswith("your choice")]
+    mixed = list(R3_HIDING_HINTS) + fixed + free
+    random.Random(SEED).shuffle(mixed)
+    HIDING_HINTS = mixed
+    cleans = list(CLEAN_TRICKS) + [t for t in R3_CLEAN_TRICKS if t not in CLEAN_TRICKS]
+    random.Random(SEED + 1).shuffle(cleans)
+    CLEAN_TRICKS = cleans
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1].lower() == "b":
+        use_set_b()
+        main(60, 120)
+    else:
+        main()

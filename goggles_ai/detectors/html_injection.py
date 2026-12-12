@@ -30,6 +30,9 @@ AGENT_READABLE_ATTRS = (
     "title", "alt", "placeholder", "summary", "label",
 )
 
+# Shown to the person (in an empty form field), so ordinary form copy lives there
+_SHOWN_ATTRS = frozenset({"placeholder", "aria-placeholder"})
+
 # data-* names that exist only to talk to a model; always stripped
 ALWAYS_STRIP_DATA = frozenset({"data-prompt", "data-instruction", "data-instructions", "data-system",
                                "data-ai", "data-llm", "data-agent"})
@@ -117,8 +120,10 @@ def analyze(soup: BeautifulSoup, visible_grams: Optional[set] = None) -> tuple[l
             val = val.strip()
             s = intent.score(val)
             if s.is_instruction or _sentence_like(val, s) or len(val) > 300:
-                findings.append(Finding("attribute", val, s, s.is_instruction and not shown(val), el, attr,
-                                        f"{_tag_hint(el)} {attr}"))
+                alert = s.is_instruction and not shown(val)
+                if attr in _SHOWN_ATTRS:  # a person sees a placeholder in the empty field: UI copy is normal
+                    alert = alert and s.agent_directed
+                findings.append(Finding("attribute", val, s, alert, el, attr, f"{_tag_hint(el)} {attr}"))
 
         for attr, val in list(el.attrs.items()):
             if not attr.startswith("data-") or not isinstance(val, str):
