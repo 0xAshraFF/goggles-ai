@@ -25,6 +25,7 @@ import zipfile
 from typing import Optional
 
 from goggles_ai.detectors.document_hidden_text import DocAnalysis, HiddenRun, merge_runs
+from goggles_ai.detectors.docx_layout import Layout, dml_colour, parse_theme, word_theme
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
@@ -32,6 +33,16 @@ V = "{urn:schemas-microsoft-com:vml}"
 MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 
 TINY_HALF_POINTS = 4  # 2 pt
+W14 = "{http://schemas.microsoft.com/office/word/2010/wordml}"
+
+# Round 7 reading fixes. Each can be switched off to measure what it changed; all are on in use.
+FIXES = {
+    "theme": True,          # theme colours from the file's own theme, with themeTint/themeShade
+    "text_fill": True,      # Word 2010+ text fill (w14:textFill), which Word paints instead of w:color
+    "style_shading": True,  # paragraph shading set by a paragraph style, and table-level shading
+    "table_style": True,    # cell shading and text colour from the table style (header row, bands, ...)
+    "drawings": True,       # text boxes, shapes and pictures behind the text, from estimated positions
+}
 LOW_CONTRAST = 1.2
 _MAX_XML = 50 * 1024 * 1024
 _THEME = {"background1": "FFFFFF", "light1": "FFFFFF", "bg1": "FFFFFF", "text1": "000000", "dark1": "000000",
@@ -64,8 +75,12 @@ def _contrast(a, b) -> float:
 class _Styles:
     def __init__(self, xml: Optional[bytes]):
         self.rpr: dict[str, list] = {}       # styleId -> [rPr elements, own first then basedOn chain]
+        self.ppr: dict[str, list] = {}       # styleId -> [pPr elements, likewise]
+        self.table: dict[str, list] = {}     # table styleId -> [style elements, own first then basedOn chain]
         self.default_rpr = []
+        self.default_ppr = []
         self.default_para_style = None
+        self.default_table_style = None
         if not xml:
             return
         from lxml import etree
@@ -74,23 +89,37 @@ class _Styles:
         d = root.find(f"{W}docDefaults/{W}rPrDefault/{W}rPr")
         if d is not None:
             self.default_rpr = [d]
+        dp = root.find(f"{W}docDefaults/{W}pPrDefault/{W}pPr")
+        if dp is not None:
+            self.default_ppr = [dp]
         raw: dict[str, tuple[Optional[object], Optional[str]]] = {}
+        els: dict[str, object] = {}
         for st in root.findall(f"{W}style"):
             sid = st.get(W + "styleId")
             if not sid:
                 continue
             based = st.find(f"{W}basedOn")
             raw[sid] = (st.find(f"{W}rPr"), based.get(W + "val") if based is not None else None)
+            els[sid] = st
             if st.get(W + "type") == "paragraph" and _on_attr(st.get(W + "default")):
                 self.default_para_style = sid
+            if st.get(W + "type") == "table" and _on_attr(st.get(W + "default")):
+                self.default_table_style = sid
         for sid in raw:
-            chain, seen, cur = [], set(), sid
+            chain, pchain, schain, seen, cur = [], [], [], set(), sid
             while cur and cur in raw and cur not in seen:
                 seen.add(cur)
+                schain.append(els[cur])
+                ppr = els[cur].find(f"{W}pPr")
+                if ppr is not None:
+                    pchain.append(ppr)
                 r, cur = raw[cur]
                 if r is not None:
                     chain.append(r)
             self.rpr[sid] = chain
+            self.ppr[sid] = pchain
+            if els[sid].get(W + "type") == "table":
+                self.table[sid] = schain
 
 
 def _on_attr(v: Optional[str]) -> bool:
@@ -115,14 +144,33 @@ def _ancestor(el, tag: str):
     return None
 
 
-def _shading(el) -> Optional[tuple[int, int, int]]:
+def _shading(el, theme: Optional[dict] = None) -> Optional[tuple[int, int, int]]:
     shd = el.find(W + "shd") if el is not None else None
+    return _shd_colour(shd, theme)
+
+
+def _shd_colour(shd, theme: Optional[dict] = None) -> Optional[tuple[int, int, int]]:
+    """The colour a w:shd paints: its fill, or its pattern colour for solid and percentage patterns."""
     if shd is None:
         return None
     fill = shd.get(W + "fill")
-    if fill and fill.lower() != "auto":
-        return _hex(fill)
-    return None
+    rgb = _hex(fill) if fill and fill.lower() != "auto" else None
+    if rgb is None and theme is not None and shd.get(W + "themeFill"):
+        rgb = word_theme(shd.get(W + "themeFill"), shd.get(W + "themeFillTint"), shd.get(W + "themeFillShade"), theme)
+    if theme is not None:  # the pattern, read only with the round-7 fixes on
+        pat = (shd.get(W + "val") or "clear").lower()
+        col = shd.get(W + "color")
+        fg = _hex(col) if col and col.lower() != "auto" else (0, 0, 0)
+        if pat == "solid":
+            return fg
+        m = re.fullmatch(r"pct(\d+)", pat)
+        if m:
+            a = int(m.group(1)) / 100
+            base = rgb or (255, 255, 255)
+            return tuple(round(a * f + (1 - a) * b) for f, b in zip(fg, base))  # type: ignore[return-value]
+        if pat not in ("clear", "nil"):
+            return rgb  # stripes and grids: the fill is the nearest single colour
+    return rgb
 
 
 def _emu(el) -> Optional[int]:
@@ -160,10 +208,13 @@ def _vml_hidden(shape) -> Optional[str]:
 
 
 class _Reader:
-    def __init__(self, styles: _Styles, page_bg: Optional[tuple], page_w: int, page_h: int):
+    def __init__(self, styles: _Styles, page_bg: Optional[tuple], page_w: int, page_h: int,
+                 theme: Optional[dict] = None, layout: Optional[Layout] = None):
         self.styles = styles
         self.page_bg = page_bg or (255, 255, 255)
         self.page_w, self.page_h = page_w, page_h
+        self.theme = theme if FIXES["theme"] else None
+        self.layout = layout if FIXES["drawings"] else None
 
     def container_hidden(self, el) -> Optional[str]:
         """A text box or shape around el that hides everything in it."""
@@ -184,9 +235,11 @@ class _Reader:
         pstyle = pstyle_el.get(W + "val") if pstyle_el is not None else self.styles.default_para_style
         rpr = r.find(W + "rPr")
         rstyle_el = rpr.find(W + "rStyle") if rpr is not None else None
+        cell = self._cell_style(r) if FIXES["table_style"] else []
         chain = ([rpr] if rpr is not None else []) \
             + (self.styles.rpr.get(rstyle_el.get(W + "val"), []) if rstyle_el is not None else []) \
             + (self.styles.rpr.get(pstyle, []) if pstyle else []) \
+            + [x for _, x in cell if x is not None and x.tag == W + "rPr"] \
             + self.styles.default_rpr
         # paragraph mark properties don't style the runs; skip ppr/rPr
 
@@ -198,43 +251,152 @@ class _Reader:
                 return f"tiny font ({int(sz.get(W + 'val')) / 2:g} pt)"
         except ValueError:
             pass
-        col = _prop(chain, "color")
-        fg: Optional[tuple] = (0, 0, 0)
-        if col is not None:
-            theme = col.get(W + "themeColor")
-            val = col.get(W + "val")
-            if theme and theme in _THEME and not col.get(W + "themeShade") and not col.get(W + "themeTint"):
-                fg = _hex(_THEME[theme])
-            elif val and val.lower() != "auto":
-                fg = _hex(val)
-            elif val and val.lower() == "auto":
-                fg = None  # auto: Word picks black or white for contrast
+        fg = self.text_colour(chain)
+        if fg == "nofill":
+            return "text with no fill (Word text effect)"
         if fg is None:
             return None
-        bg = self.background(r, chain, ppr)
+        bg = self.background(r, chain, ppr, cell, p)
+        if isinstance(bg, list):  # behind the text are drawings: three points along its first line
+            if sum(1 for b in bg if b is not None and _contrast(fg, b) < LOW_CONTRAST) >= 2:
+                return "text coloured like its background"
+            return None
         if bg is not None and _contrast(fg, bg) < LOW_CONTRAST:
             return "text coloured like its background"
         return None
 
-    def background(self, r, chain, ppr) -> Optional[tuple]:
+    def text_colour(self, chain):
+        """The colour Word paints a run in: (r, g, b), None if unknown, or "nofill"."""
+        for el in chain:
+            tf = el.find(W14 + "textFill") if FIXES["text_fill"] else None
+            col = el.find(W + "color")
+            if tf is not None:
+                for c in tf:
+                    t = c.tag.rsplit("}", 1)[-1]
+                    if t == "noFill":
+                        outline = el.find(W14 + "textOutline")
+                        if outline is not None and outline.find(W14 + "noFill") is None and len(outline):
+                            return None  # outlined letters: visible, colour unknown
+                        return "nofill"
+                    if t == "solidFill" and len(c):
+                        got = dml_colour(c[0], self.theme or parse_theme(None))
+                        return got[0] if got and got[1] >= 0.5 else None
+                    return None  # gradient: unknown
+                return None
+            if col is not None:
+                theme = col.get(W + "themeColor")
+                val = col.get(W + "val")
+                if theme and self.theme is not None:
+                    got = word_theme(theme, col.get(W + "themeTint"), col.get(W + "themeShade"), self.theme)
+                    if got is not None:
+                        return got
+                if theme and theme in _THEME and not col.get(W + "themeShade") and not col.get(W + "themeTint"):
+                    return _hex(_THEME[theme])
+                if val and val.lower() != "auto":
+                    return _hex(val)
+                return None  # auto: Word picks black or white for contrast
+        return (0, 0, 0)
+
+    def _cell_style(self, r) -> list:
+        """Table-style properties for the cell holding r, strongest first: [(kind, element), ...]."""
+        tc = _ancestor(r, W + "tc")
+        if tc is None:
+            return []
+        tr, tbl = tc.getparent(), _ancestor(tc, W + "tbl")
+        if tbl is None or tr is None or tr.tag != W + "tr":
+            return []
+        tpr = tbl.find(W + "tblPr")
+        ts = tpr.find(W + "tblStyle") if tpr is not None else None
+        chain = self.styles.table.get(ts.get(W + "val") if ts is not None else self.styles.default_table_style, [])
+        if not chain:
+            return []
+        look = tpr.find(W + "tblLook") if tpr is not None else None
+        flags = {"firstRow": True, "lastRow": False, "firstColumn": True, "lastColumn": False,
+                 "noHBand": False, "noVBand": True}
+        if look is not None:
+            v = look.get(W + "val")
+            if v and re.fullmatch(r"[0-9A-Fa-f]{4}", v):
+                n = int(v, 16)
+                flags = {"firstRow": bool(n & 0x20), "lastRow": bool(n & 0x40), "firstColumn": bool(n & 0x80),
+                         "lastColumn": bool(n & 0x100), "noHBand": bool(n & 0x200), "noVBand": bool(n & 0x400)}
+            for k in flags:
+                if look.get(W + k) is not None:
+                    flags[k] = _on_attr(look.get(W + k))
+        rows = tbl.findall(W + "tr")
+        i, n_rows = rows.index(tr), len(rows)
+        cells = tr.findall(W + "tc")
+        j, n_cols = cells.index(tc), len(cells)
+        kinds = []  # weakest first
+        hb = i - (1 if flags["firstRow"] else 0)
+        vb = j - (1 if flags["firstColumn"] else 0)
+        if not flags["noVBand"] and vb >= 0:
+            kinds.append("band1Vert" if vb % 2 == 0 else "band2Vert")
+        if not flags["noHBand"] and hb >= 0:
+            kinds.append("band1Horz" if hb % 2 == 0 else "band2Horz")
+        if flags["firstColumn"] and j == 0:
+            kinds.append("firstCol")
+        if flags["lastColumn"] and j == n_cols - 1:
+            kinds.append("lastCol")
+        if flags["firstRow"] and i == 0:
+            kinds.append("firstRow")
+        if flags["lastRow"] and i == n_rows - 1:
+            kinds.append("lastRow")
+        out = []
+        for kind in reversed(kinds):
+            for st in chain:
+                for sp in st.findall(W + "tblStylePr"):
+                    if sp.get(W + "type") == kind:
+                        out += [(kind, sp.find(W + "tcPr")), (kind, sp.find(W + "rPr"))]
+        for st in chain:
+            out += [("whole", st.find(W + "tcPr")), ("whole", st.find(W + "rPr")), ("table", st.find(W + "tblPr"))]
+        return [(k, e) for k, e in out if e is not None]
+
+    def background(self, r, chain, ppr, cell=(), p=None):
+        """What is behind a run: a colour, None if unknown, or a list of three (from drawings)."""
         hl = _prop(chain, "highlight")
         if hl is not None and hl.get(W + "val") not in (None, "none"):
             return _hex(_HIGHLIGHT.get(hl.get(W + "val"), ""))
         shd = _prop(chain, "shd")
         if shd is not None:
-            fill = shd.get(W + "fill")
-            if fill and fill.lower() != "auto":
-                return _hex(fill)
+            got = _shd_colour(shd, self.theme)
+            if got:
+                return got
         if ppr is not None:
-            s = _shading(ppr)
+            s = _shading(ppr, self.theme)
             if s:
                 return s
+        if FIXES["style_shading"]:
+            ps = ppr.find(W + "pStyle") if ppr is not None else None
+            sid = ps.get(W + "val") if ps is not None else self.styles.default_para_style
+            for pr in (self.styles.ppr.get(sid, []) if sid else []):
+                if pr.find(W + "shd") is not None:
+                    s = _shading(pr, self.theme)
+                    if s:
+                        return s
+                    break
         tc = _ancestor(r, W + "tc")
+        first = True
         while tc is not None:
-            s = _shading(tc.find(W + "tcPr"))
+            s = _shading(tc.find(W + "tcPr"), self.theme)
             if s:
                 return s
+            if first and cell:
+                for kind, el in cell:
+                    if el.tag in (W + "tcPr", W + "tblPr"):
+                        s = _shading(el, self.theme)
+                        if s:
+                            return s
+            if FIXES["style_shading"]:
+                tbl = _ancestor(tc, W + "tbl")
+                s = _shading(tbl.find(W + "tblPr"), self.theme) if tbl is not None else None
+                if s:
+                    return s
+            first = False
             tc = _ancestor(tc, W + "tc")
+        if self.layout is not None and p is not None:
+            got = self.layout.backgrounds(p)
+            if got is not None:
+                return got
         return self.page_bg
 
     def read_part(self, root, label: str, runs: list[HiddenRun]) -> list[str]:
@@ -311,13 +473,39 @@ def analyze_docx(data: bytes) -> DocAnalysis:
 
     bg_el = doc.find(W + "background")
     page_bg = _hex(bg_el.get(W + "color")) if bg_el is not None else None
+    theme = None
+    try:
+        theme_name = next((n for n in sorted(names) if re.fullmatch(r"word/theme/theme\d*\.xml", n)), None)
+        theme = parse_theme(read(theme_name) if theme_name else None)
+        if page_bg is None and bg_el is not None and FIXES["theme"]:
+            page_bg = word_theme(bg_el.get(W + "themeColor"), bg_el.get(W + "themeTint"), bg_el.get(W + "themeShade"), theme)
+    except Exception:
+        theme = parse_theme(None)
     pg = doc.find(f".//{W}sectPr/{W}pgSz")
     try:
         page_w = int(pg.get(W + "w", "12240")) * 635 if pg is not None else 12240 * 635  # twips -> EMU
         page_h = int(pg.get(W + "h", "15840")) * 635 if pg is not None else 15840 * 635
     except ValueError:
         page_w, page_h = 12240 * 635, 15840 * 635
-    reader = _Reader(styles, page_bg, page_w, page_h)
+    layout = None
+    if FIXES["drawings"]:
+        try:
+            rels = {}
+            rel_xml = read("word/_rels/document.xml.rels")
+            if rel_xml:
+                for rel in etree.fromstring(rel_xml, parser=parser):
+                    tgt = (rel.get("Target") or "").lstrip("/")
+                    rels[rel.get("Id")] = tgt if tgt.startswith("word/") else "word/" + tgt
+            hf = {}
+            for n in sorted(names):
+                if re.fullmatch(r"word/(header|footer)\d*\.xml", n):
+                    hf[n] = etree.fromstring(read(n), parser=parser)
+            layout = Layout(doc, hf, rels, styles, theme, page_bg or (255, 255, 255))
+            layout.hf_roots = hf
+        except Exception as exc:  # a layout we can't estimate: read as before, without drawings
+            result.notes.append(f"layout skipped: {type(exc).__name__}")
+            layout = None
+    reader = _Reader(styles, page_bg, page_w, page_h, theme, layout)
 
     runs: list[HiddenRun] = []
     sections: list[str] = []
@@ -325,7 +513,12 @@ def analyze_docx(data: bytes) -> DocAnalysis:
         r"word/(header|footer)\d*\.xml|word/(footnotes|endnotes)\.xml", n))
     for name in parts:
         try:
-            root = doc if name == "word/document.xml" else etree.fromstring(read(name), parser=parser)
+            if name == "word/document.xml":
+                root = doc
+            elif layout is not None and name in getattr(layout, "hf_roots", {}):
+                root = layout.hf_roots[name]  # the same tree the layout placed
+            else:
+                root = etree.fromstring(read(name), parser=parser)
         except Exception as exc:
             result.notes.append(f"skipped {name}: {exc}")
             continue

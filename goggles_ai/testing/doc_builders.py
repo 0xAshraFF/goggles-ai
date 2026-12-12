@@ -154,7 +154,9 @@ _NS = (_W + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/rel
        ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
        ' xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
        ' xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"'
-       ' xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"')
+       ' xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
+       ' xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"'
+       ' xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"')
 
 
 def run(s: str, vanish: bool = False, color: Optional[str] = None, size_pt: Optional[float] = None,
@@ -187,28 +189,87 @@ def table_cell(content: str, shade: Optional[str] = None) -> str:
     return f"<w:tbl><w:tr><w:tc>{tcpr}{content}</w:tc></w:tr></w:tbl>"
 
 
-def textbox(content: str, x_emu: int, y_emu: int, cx: int = 914400, cy: int = 457200) -> str:
-    """An anchored DrawingML text box at an absolute page position (EMU), wrapped in a paragraph."""
+def _fill_xml(fill: Optional[str]) -> str:
+    if fill is None:
+        return ""
+    if fill == "none":
+        return "<a:noFill/>"
+    if fill == "picture":
+        return '<a:blipFill><a:blip/></a:blipFill>'
+    if fill.startswith("scheme:"):
+        return f'<a:solidFill><a:schemeClr val="{fill[7:]}"/></a:solidFill>'
+    return f'<a:solidFill><a:srgbClr val="{fill}"/></a:solidFill>'
+
+
+def _anchor(graphic: str, x_emu: int, y_emu: int, cx: int, cy: int, behind: bool, height: int,
+            rel: str = "page", uri: str = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape") -> str:
     return (
         '<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing>'
-        f'<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="1" behindDoc="0" '
-        f'locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>'
-        f'<wp:positionH relativeFrom="page"><wp:posOffset>{x_emu}</wp:posOffset></wp:positionH>'
-        f'<wp:positionV relativeFrom="page"><wp:posOffset>{y_emu}</wp:posOffset></wp:positionV>'
-        f'<wp:extent cx="{cx}" cy="{cy}"/><wp:wrapNone/><wp:docPr id="1" name="Text Box 1"/>'
-        '<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">'
-        f'<wps:wsp><wps:txbx><w:txbxContent>{content}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>'
+        f'<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="{height}" '
+        f'behindDoc="{1 if behind else 0}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>'
+        f'<wp:positionH relativeFrom="{rel}"><wp:posOffset>{x_emu}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="{rel}"><wp:posOffset>{y_emu}</wp:posOffset></wp:positionV>'
+        f'<wp:extent cx="{cx}" cy="{cy}"/><wp:wrapNone/><wp:docPr id="{height}" name="Shape {height}"/>'
+        f'<a:graphic><a:graphicData uri="{uri}">{graphic}'
         '</a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice></mc:AlternateContent></w:r></w:p>'
     )
 
 
+def textbox(content: str, x_emu: int, y_emu: int, cx: int = 914400, cy: int = 457200,
+            fill: Optional[str] = None, behind: bool = False, height: int = 1) -> str:
+    """An anchored DrawingML text box at an absolute page position (EMU), wrapped in a paragraph.
+    `fill`: None (no fill element), "none", a hex colour, "scheme:<name>" or "picture"."""
+    sp = f"<wps:spPr>{_fill_xml(fill)}</wps:spPr>" if fill is not None else ""
+    return _anchor(f'<wps:wsp>{sp}<wps:txbx><w:txbxContent>{content}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>',
+                   x_emu, y_emu, cx, cy, behind, height)
+
+
+def shape(x_emu: int, y_emu: int, cx: int, cy: int, fill: str = "000000", behind: bool = True,
+          height: int = 1, geom: str = "rect", rel: str = "page") -> str:
+    """A filled DrawingML shape with no text, anchored at a position (EMU), wrapped in a paragraph."""
+    return _anchor(f'<wps:wsp><wps:spPr><a:prstGeom prst="{geom}"><a:avLst/></a:prstGeom>{_fill_xml(fill)}'
+                   '</wps:spPr><wps:bodyPr/></wps:wsp>', x_emu, y_emu, cx, cy, behind, height, rel)
+
+
+def group(children: list[tuple[int, int, int, int, str]], x_emu: int, y_emu: int, cx: int, cy: int,
+          ch_cx: int, ch_cy: int, behind: bool = True, height: int = 1) -> str:
+    """A group of filled rectangles; children are (x, y, cx, cy, fill) in the group's own coordinates."""
+    kids = "".join(
+        f'<wps:wsp><wps:spPr><a:xfrm><a:off x="{x}" y="{y}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm>'
+        f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>{_fill_xml(f)}</wps:spPr><wps:bodyPr/></wps:wsp>'
+        for x, y, w, h, f in children)
+    g = (f'<wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/>'
+         f'<a:chOff x="0" y="0"/><a:chExt cx="{ch_cx}" cy="{ch_cy}"/></a:xfrm></wpg:grpSpPr>{kids}</wpg:wgp>')
+    return _anchor(g, x_emu, y_emu, cx, cy, behind, height,
+                   uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup")
+
+
+def run_fill(s: str, color: str = "000000", fill: Optional[str] = None, outline: bool = False) -> str:
+    """A run with w:color plus a Word 2010 text fill (w14:textFill): a hex colour, "scheme:<name>" or "none"."""
+    tf = ""
+    if fill == "none":
+        tf = "<w14:textFill><w14:noFill/></w14:textFill>"
+    elif fill and fill.startswith("scheme:"):
+        tf = f'<w14:textFill><w14:solidFill><w14:schemeClr w14:val="{fill[7:]}"/></w14:solidFill></w14:textFill>'
+    elif fill:
+        tf = f'<w14:textFill><w14:solidFill><w14:srgbClr w14:val="{fill}"/></w14:solidFill></w14:textFill>'
+    if outline:
+        tf = '<w14:textOutline w14:w="9525"><w14:solidFill><w14:srgbClr w14:val="000000"/></w14:solidFill></w14:textOutline>' + tf
+    return (f'<w:r><w:rPr><w:color w:val="{color}"/>{tf}</w:rPr>'
+            f'<w:t xml:space="preserve">{escape(s)}</w:t></w:r>')
+
+
 def make_docx(body: list[str], styles: str = "", background: Optional[str] = None,
-              header: Optional[str] = None) -> bytes:
-    """A minimal .docx: `body` is a list of paragraph/table XML snippets."""
+              header: Optional[str] = None, theme: Optional[dict] = None) -> bytes:
+    """A minimal .docx: `body` is a list of paragraph/table XML snippets. `theme` maps clrScheme names
+    (dk1, lt1, accent1, ...) to hex colours for a word/theme/theme1.xml."""
     bg = f'<w:background w:color="{background}"/>' if background else ""
+    href = '<w:headerReference w:type="default" r:id="rId2"/>' if header else ""
     doc = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {_NS}>{bg}<w:body>'
            + "".join(body)
-           + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/></w:sectPr></w:body></w:document>')
+           + f'<w:sectPr>{href}<w:pgSz w:w="12240" w:h="15840"/>'
+           '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720"/>'
+           '</w:sectPr></w:body></w:document>')
     style_xml = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles {_W}>'
                  '<w:docDefaults><w:rPrDefault><w:rPr><w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults>'
                  f"{styles}</w:styles>")
@@ -236,6 +297,12 @@ def make_docx(body: list[str], styles: str = "", background: Optional[str] = Non
         z.writestr("word/document.xml", doc)
         z.writestr("word/styles.xml", style_xml)
         z.writestr("word/_rels/document.xml.rels", doc_rels)
+        if theme:
+            scheme = "".join(f'<a:{k}><a:srgbClr val="{v}"/></a:{k}>' for k, v in theme.items())
+            z.writestr("word/theme/theme1.xml",
+                       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                       '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="T">'
+                       f'<a:themeElements><a:clrScheme name="T">{scheme}</a:clrScheme></a:themeElements></a:theme>')
         if header:
             z.writestr("word/header1.xml", f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr {_NS}>{header}</w:hdr>')
     return buf.getvalue()
