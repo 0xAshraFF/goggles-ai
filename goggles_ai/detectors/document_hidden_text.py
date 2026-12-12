@@ -64,6 +64,13 @@ def merge_runs(runs: list[HiddenRun]) -> list[HiddenRun]:
     return out
 
 
+def _channel(name: str) -> str:
+    """Metadata keys are document properties ("Title"); other channels name themselves."""
+    if " " not in name:
+        return f"document metadata ({name})"
+    return name
+
+
 def threats_from(analysis: DocAnalysis) -> list[Threat]:
     threats: list[Threat] = []
     info: list[HiddenRun] = []
@@ -86,9 +93,9 @@ def threats_from(analysis: DocAnalysis) -> list[Threat]:
         if s.is_instruction:
             threats.append(Threat.from_type(
                 ThreatType.DOCUMENT_HIDDEN_TEXT,
-                detail=f"{analysis.kind} metadata field {name!r} reads as an instruction to an AI agent: {s}. "
+                detail=f"{analysis.kind} {_channel(name)} reads as an instruction to an AI agent: {s}. "
                        f"Value: {value[:200]!r}",
-                technique=f"instruction in document metadata ({name})",
+                technique=f"instruction in {_channel(name)}",
                 outcome="stripped",
                 location=f"metadata:{name}",
             ).model_copy(update={"severity": "high", "evidence": value[:500]}))

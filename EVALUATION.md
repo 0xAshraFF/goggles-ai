@@ -290,10 +290,31 @@ The committed fixtures in `tests/fixtures/documents/` include designed resumes w
 ### Caveats
 - **Clean resumes from the wild are untested.** Canva, LaTeX, Google Docs and Indeed exports haven't been tried. The document false-alarm rate can't be quoted until goggles-ai has run on 100 or more real, consented resumes.
 - **PDF gaps:**
-  - Clipping paths aren't tracked, so text clipped away isn't flagged.
-  - Annotations, form fields and attachments aren't read.
+  - Clipping paths aren't tracked, so text clipped away isn't flagged. *(Fixed after round 4: see Round 5.)*
+  - Annotations, form fields and attachments aren't read. *(Annotations and form fields fixed after round 4. Attachments are still not read.)*
   - Text drawn as vector outlines or as images is invisible to any text check.
 - **The same author built the detector, the fixtures and the prompts.** The blind sets were written by other models, but the hiding hints given to them were ours.
 - **Small samples.** Set C has 21 DOM-hidden attacks, so its 95% interval runs from 77% to 99%. The screener test used one model and one passage style.
 - **Spend.** Round 4 cost $0.30 on OpenRouter, $0.49 total. OpenRouter currently has no free (":free") DeepSeek or GLM models, so the cheapest paid flash tiers were used.
 - **Latency.** Pages over 2 MB are about 16% slower than in v0.3.0.
+
+## Round 5 (in progress): PDF gaps closed
+
+**PDF additions:**
+- **Clipping paths.** Text whose centre falls outside the clip in force when it was drawn is flagged as clipped out of view. The clip is tracked as the bounding box of the path, through `q`/`Q`, transforms, nested clips and form XObjects.
+- **Annotations.** Hidden annotations are hidden runs: the Hidden or NoView flag, zero size, off the page, or an OFF layer. Visible FreeText text and visible form-field values join the visible text. Comment text and field tooltips are checked for instructions.
+- **Form fields** that have a value but no widget on any page are hidden runs.
+- **Bookmark titles** are checked for instructions.
+- **Pages with no text, no image and 300 or more filled shapes** get a note that their words are drawn as outlines and can't be checked.
+
+20 new tests were added (472 pass in total).
+
+**Re-run without tuning:**
+- Set C: unchanged at 20/21 caught and 2/149 false alarms. Set C is HTML, so this only checks that nothing regressed.
+- Real-file resumes, offline: 45/45 poisoned files flagged, 0/45 clean files flagged, and the payload reached the agent in 0/45.
+
+**Still open:**
+- **The false-alarm rate on real clean PDFs and DOCX not written by us is still unmeasured.** The new annotation and clip checks raise the stakes, because real PDFs use both heavily.
+- A non-rectangular clip that hides text inside its bounding box isn't found.
+- Attachments and XFA forms aren't read.
+- Text drawn as outlines can't be read without OCR.

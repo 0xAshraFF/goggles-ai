@@ -34,7 +34,8 @@ Why them first:
 **Done in v0.4.0: PDF and DOCX hidden-text detection.** Real-file test: 0/15 to 15/15 interviews with hidden content, and back to 0/15 through goggles-ai, in all three formats (EVALUATION.md, round 4). The remaining gap is a false-alarm rate on real clean resumes from the wild. Built:
 - **PDF:** white or near-background text, text covered by shapes, tiny fonts, off-page text, invisible render mode and alpha 0, hidden layers, metadata.
 - **DOCX:** the `w:vanish` hidden flag, text matching its shading, tiny sizes, off-page text boxes, headers, footers and footnotes.
-- **Not yet:** PDF clipping paths, annotations and form fields; a false-alarm rate on ≥100 real clean resumes.
+- **Also built after round 4:** clipped-away text, hidden annotations and form fields, instructions in comments, tooltips and bookmarks.
+- **Not yet:** a false-alarm rate on ≥100 real clean resumes.
 
 ## The pain, in their words (public reports)
 

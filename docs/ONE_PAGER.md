@@ -5,7 +5,7 @@
 ## Attacks it detects
 - **HTML/CSS:** `display:none`, `visibility`, `opacity`, `content-visibility`, `font-size:0`, transparent or background-coloured text, off-screen positioning, `text-indent`, negative margins, zero-size/1 px clipped boxes, `clip`/`clip-path`, `transform` scale, `hidden`, `<template>`, closed `<dialog>`/`<details>`, `<noembed>`, media/canvas fallback text, MathML annotations, unfilled SVG text, iframe `srcdoc` and `data:` embeds.
 - **Agent-readable channels**, flagged when they address an AI: comments, `aria-*`, `title`, `alt`, `placeholder`, `data-*`, hidden form values, `<meta>`, `<noscript>`, SVG text, JSON-LD.
-- **PDF:** text coloured like the shape under it or covered by a later shape, invisible render mode (Tr 3/7), alpha-0 fill, fonts under 2 pt, off-page text, hidden layers, instruction-like metadata.
+- **PDF:** text coloured like the shape under it or covered by a later shape, clipped away, invisible render mode (Tr 3/7), alpha-0 fill, fonts under 2 pt, off-page text, hidden layers; hidden annotations and form fields; instructions in metadata, comments, tooltips and bookmarks.
 - **DOCX:** Word's Hidden effect (`w:vanish`), text matching its run/paragraph/cell/page shading, fonts under 2 pt, off-page or hidden text boxes. Covers the body, headers, footers, footnotes and metadata.
 - **Also:** invisible Unicode (zero-width, homoglyphs, variation selectors), which is blocked; image metadata and pixel steganography; cloaking by user agent.
 - **Out of scope:** visible prompt injection (pair it with a classifier), text inside images (no OCR), script-built pages unless you use `--render`.
@@ -39,8 +39,7 @@ We hid fake qualifications (white text, Word's Hidden font, 1 pt fonts) in 15 mi
 | Real public websites | 0/13 false alarms |
 
 **Known gaps:**
-- No clean resumes from the wild (Canva, LaTeX, Google Docs) have been tested yet.
-- PDF clipping paths, annotations, form fields and text drawn as outlines aren't checked.
+- No false-alarm rate yet on real clean PDFs/DOCX we didn't write; PDF text drawn as outlines, attachments and XFA forms aren't checked.
 - Set C misses: rgba-transparent and `translate` text set through a CSS class, and a tiny low-contrast note.
 - Samples are small (set C CI 77–99%), there's one screener model, and the same author built the detector and the tests.
 

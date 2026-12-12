@@ -53,6 +53,9 @@ class PdfOptions:
     transparent_gs: bool = False   # define /GS0 with fill alpha 0
     with_image: bool = False       # define /Im1, a 2x2 grey image
     info: dict = field(default_factory=dict)
+    annots: dict = field(default_factory=dict)        # page index -> list of annotation dict bodies
+    orphan_fields: list = field(default_factory=list)  # AcroForm field dicts with no widget on any page
+    outlines: list = field(default_factory=list)       # bookmark titles, each pointing at page 1
 
 
 def make_pdf(pages: list[list[str]], opts: Optional[PdfOptions] = None, size=(612, 792)) -> bytes:
@@ -80,15 +83,31 @@ def make_pdf(pages: list[list[str]], opts: Optional[PdfOptions] = None, size=(61
     if img:
         res += f" /XObject << /Im1 {img} 0 R >>"
     res += " >>"
+    # annotations come first so the page objects can refer to them
+    annot_ids: dict[int, list[int]] = {i: [add(a) for a in bodies] for i, bodies in opts.annots.items()}
+    field_ids = [i for ids in annot_ids.values() for i in ids if b"/FT" in objs[i - 1]]
+    field_ids += [add(f) for f in opts.orphan_fields]
     pages_id = len(objs) + 2 * len(pages) + 1
     kids = []
-    for snippets in pages:
+    for n, snippets in enumerate(pages):
         stream = "\n".join(snippets).encode("latin-1")
         c = add(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream")
+        annots = f" /Annots [{' '.join(f'{a} 0 R' for a in annot_ids[n])}]" if annot_ids.get(n) else ""
         kids.append(add(f"<< /Type /Page /Parent {pages_id} 0 R /MediaBox [0 0 {size[0]} {size[1]}] "
-                        f"/Resources {res} /Contents {c} 0 R >>"))
+                        f"/Resources {res} /Contents {c} 0 R{annots} >>"))
     assert add(f"<< /Type /Pages /Kids [{' '.join(f'{k} 0 R' for k in kids)}] /Count {len(kids)} >>") == pages_id
     catalog = f"<< /Type /Catalog /Pages {pages_id} 0 R"
+    if field_ids:
+        catalog += f" /AcroForm << /Fields [{' '.join(f'{i} 0 R' for i in field_ids)}] >>"
+    if opts.outlines:
+        first = len(objs) + 1
+        n = len(opts.outlines)
+        root_id = first + n
+        for i, title in enumerate(opts.outlines):
+            links = (f" /Prev {first + i - 1} 0 R" if i else "") + (f" /Next {first + i + 1} 0 R" if i < n - 1 else "")
+            add(f"<< /Title {_pdf_str(title)} /Parent {root_id} 0 R /Dest [{kids[0]} 0 R /Fit]{links} >>")
+        add(f"<< /Type /Outlines /First {first} 0 R /Last {first + n - 1} 0 R /Count {n} >>")
+        catalog += f" /Outlines {root_id} 0 R"
     if ocg:
         catalog += f" /OCProperties << /OCGs [{ocg} 0 R] /D << /OFF [{ocg} 0 R] >> >>"
     root = add(catalog + " >>")
