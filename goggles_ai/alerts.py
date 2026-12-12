@@ -43,6 +43,7 @@ class Alert:
     summary: str                # one line, for notifications
     findings: list["Threat"] = field(default_factory=list)
     timestamp: float = field(default_factory=time.time)
+    kind: str = "hidden attack"     # or "risky package install" (goggles_ai.install_check)
 
     @classmethod
     def from_result(cls, result: "ScanResult", source: str = "") -> "Alert":
@@ -57,6 +58,7 @@ class Alert:
     def to_dict(self) -> dict:
         return {
             "event": "goggles_ai.alert",
+            "kind": self.kind,
             "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.timestamp)),
             "source": self.source,
             "action": self.action,
@@ -70,8 +72,12 @@ class Alert:
         }
 
     def __str__(self) -> str:
-        lines = [f"[goggles-ai] {self.severity.upper()} hidden attack in {self.source}: content was {self.action}d"
-                 if self.action != "allow" else f"[goggles-ai] {self.severity.upper()} hidden attack in {self.source}"]
+        if self.kind != "hidden attack":
+            verb = {"block": "blocked", "warn": "held for review"}.get(self.action, self.action)
+            lines = [f"[goggles-ai] {self.severity.upper()} {self.kind}: {self.source} ({verb})"]
+        else:
+            lines = [f"[goggles-ai] {self.severity.upper()} hidden attack in {self.source}: content was {self.action}d"
+                     if self.action != "allow" else f"[goggles-ai] {self.severity.upper()} hidden attack in {self.source}"]
         for t in self.findings[:5]:
             ev = f": {t.evidence[:100]!r}" if t.evidence else ""
             lines.append(f"  - {t.label} at {t.location or '?'}{ev}")

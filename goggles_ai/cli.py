@@ -198,6 +198,51 @@ def cmd_legacy(args) -> int:
     return 0
 
 
+
+def cmd_check_install(args) -> int:
+    """Exit 0 allow, 1 warn, 2 block."""
+    from goggles_ai import install_check as ic
+
+    handlers = _handlers(args)
+    if args.lockfile:
+        report = ic.check_lockfile(args.lockfile, metadata=args.full, on_alert=handlers)
+    elif args.install_command:
+        report = ic.check_command(" ".join(args.install_command), lockfile_metadata=args.full, on_alert=handlers)
+    else:
+        _out("give an install command (in quotes) or --lockfile FILE")
+        return 2
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2))
+    else:
+        if not report.packages and not report.notes:
+            _out("no package installs found in that command")
+        _out(f"{report.verdict.upper()}  {len(report.packages)} package(s) checked in {report.seconds:.1f}s")
+        for r in report.reasons(include_notes=args.verbose):
+            _out(f"  - {r}")
+        for n in report.notes:
+            if not n.startswith("warn:"):
+                _out(f"  ({n})")
+    return {"allow": 0, "warn": 1, "block": 2}[report.verdict]
+
+
+def cmd_hook(args) -> int:
+    """Claude Code PreToolUse hook. Reads the event JSON on stdin; prints a decision JSON for warn/block."""
+    from goggles_ai import install_check as ic
+
+    try:
+        payload = json.loads(sys.stdin.read() or "{}")
+        code, out, err = ic.claude_code_hook(payload, block_on_warn=args.block_on_warn,
+                                             on_alert=_handlers(args))
+    except Exception as e:  # never wedge the agent on a bug in the hook
+        print(f"goggles-ai hook error, install not checked: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    if out is not None:
+        print(json.dumps(out))
+    if err:
+        print(err, file=sys.stderr)
+    return code
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="goggles-ai", description="Find and strip hidden attacks on AI agents.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -223,6 +268,26 @@ def build_parser() -> argparse.ArgumentParser:
     fm = sub.add_parser("fetch-model", help="Download and verify the model for --visible-injection (~750 MB)")
     fm.add_argument("--dir", help="model directory (default: $GOGGLES_MODEL_DIR or ~/.cache/goggles-ai/models/...)")
     fm.set_defaults(func=cmd_fetch_model)
+
+    ci = sub.add_parser("check-install", help="Check packages before installing them (npm, pnpm, yarn, pip, uv, ...)")
+    ci.add_argument("install_command", nargs="*", help='the install command, e.g. "npm install left-pad"')
+    ci.add_argument("--lockfile", help="check every package in a lockfile (package-lock.json, yarn.lock, "
+                                       "pnpm-lock.yaml, requirements.txt, poetry.lock, uv.lock)")
+    ci.add_argument("--full", action="store_true", help="for lockfiles: also fetch registry metadata for every package (slow)")
+    ci.add_argument("--json", action="store_true")
+    ci.add_argument("-v", "--verbose", action="store_true", help="also show notes on allowed packages")
+    ci.add_argument("--log", help="append each alert as a JSON line to this file")
+    ci.add_argument("--webhook", help="POST each alert as JSON to this URL")
+    ci.add_argument("--slack", help="post each alert to this Slack incoming-webhook URL")
+    ci.set_defaults(func=cmd_check_install)
+
+    hk = sub.add_parser("hook", help="Agent hooks; 'hook claude-code' is a PreToolUse hook for Claude Code")
+    hk.add_argument("agent", choices=["claude-code"])
+    hk.add_argument("--block-on-warn", action="store_true", help="deny instead of asking when the verdict is warn")
+    hk.add_argument("--log", help="append each alert as a JSON line to this file")
+    hk.add_argument("--webhook", help="POST each alert as JSON to this URL")
+    hk.add_argument("--slack", help="post each alert to this Slack incoming-webhook URL")
+    hk.set_defaults(func=cmd_hook)
 
     d = sub.add_parser("demo", help="Scan the bundled sample attack pack")
     d.set_defaults(func=cmd_demo)

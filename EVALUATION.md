@@ -413,3 +413,56 @@ Timing with the layer on: median 1.9 s per file, p95 14.4 s, with 20,000 charact
 - non-English text
 
 **Verdict:** at its default threshold, protectai/deberta-v3-base-prompt-injection-v2 catches the loud benchmark templates but raises false alarms on about 1 email in 3 and 1 web PDF in 6. It's a triage signal, not something to block on. That's why it stays off by default and isn't in `block_on`. The threshold wasn't tuned, as the rules required.
+
+## Install check (`goggles_ai/install_check.py`, `eval/install_check/`)
+
+**What it checks:** packages named in npm/pnpm/yarn/bun/npx and pip/uv/uvx/pipx/poetry install commands, plus every package in a lockfile. It uses only public APIs: OSV, registry.npmjs.org, pypi.org, deps.dev, api.npmjs.org and pypistats.org. Nothing is installed, downloaded or run.
+
+**How the verdict is reached:** the thresholds were set before the live run and not changed after it.
+- **Block:**
+  - an OSV malware entry, including GitHub advisories that call the package malware
+  - an npm security placeholder (`-security` versions)
+  - no such package or version
+  - a name one typo from a top-1,000 name, or a separator or affix variant of a top-5,000 name, with fewer than 1,000 weekly downloads
+- **Warn:**
+  - known vulnerabilities in the version that would install
+  - deprecated or yanked
+  - first published under 14 days ago
+  - fewer than 50 downloads a week
+  - an install script that the previous versions didn't have
+  - a typosquat with more downloads
+  - an install from outside the registry (path, git or URL), or from a custom index
+  - a check that couldn't reach the registry or OSV
+- **Notes:** two or more notes make a warn. A note is any one of these:
+  - the package is under 90 days old
+  - the version is under 72 hours old
+  - fewer than 1,000 downloads a week
+  - an install script that was already there in earlier versions
+  - a PyPI package with no wheel, so its own build code runs at install
+  - no source repository
+
+**Live run, once, on 2026-12-12:**
+
+| Set | Blocked | Warned or blocked |
+| --- | --- | --- |
+| 100 names sampled from ossf/malicious-packages (50 npm, 50 PyPI) | **100/100** (CI 96.3–100%) | 100/100 |
+| — of these, blocked without needing OSV (gone from the registry, or a placeholder) | 83/100 | |
+| 50 typosquats from public incident reports (2017 npm hacktask, 2017 SK-CSIRT PyPI list, 2019 jeIlyfish) | **48/50** | 48/50 |
+| 91 one-typo misspellings of the top-50 names (generated) | 91/91 | 91/91 |
+| **Top 200 npm + top 200 PyPI, latest version (false alarms)** | **0/400** (CI 0–1.0%) | **3/400 = 0.8%** (CI 0.3–2.2%) |
+
+Time per package: median 1.7 s, 95th percentile 6.7 s. npm is slower because it makes four API calls.
+
+**Caveats:**
+- **The malicious sample proves the plumbing more than the detection.** It was drawn from OSV, so OSV's malware check catches it by construction. The checks that don't use OSV blocked 83 of the 100, mostly because the registry no longer has those packages.
+- **The two incident misses:**
+  - `mariadb` on npm now belongs to MariaDB and is legitimate.
+  - `ffmpegs` exists today and nothing flags it.
+- **The three false alarms:**
+  - pnpm: a release 53 hours old, plus an install script it has always had.
+  - protobuf: a release 62 hours old, and no repository link on PyPI.
+  - orjson: OSV lists 4 PYSEC advisories against its latest version. That may be a correct warning.
+- **The top-400 list is also the typosquat allow-list**, so the 0.8% measures the other signals only.
+- **Lockfile mode uses OSV and the typosquat list only.** Registry metadata for every dependency needs `--full`.
+- **pypistats rate-limits**, so download counts can be missing, which counts as "unknown".
+- **A brand-new malicious package** that isn't in OSV yet, isn't a typosquat, and has a normal-looking name only gets the new-package and few-downloads warnings. It isn't blocked.

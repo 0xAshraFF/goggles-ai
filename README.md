@@ -94,6 +94,56 @@ goggles-ai samples ./attack-pack               # copy the 10 sample pages out
 
 Exit codes: 0 nothing to report, 1 alert, 2 blocked, 3 error. That makes it easy to use in CI or a mail filter.
 
+## Install check: look at packages before the agent installs them
+
+When an agent runs `npm install`, `pnpm add`, `yarn add`, `npx`, `pip install`, `uv add`, `uvx` or `poetry add`, goggles-ai checks each package against public data first. It never installs, downloads or runs the packages.
+- **OSV:** known malware, plus known vulnerabilities in the version that would install.
+- **npm or PyPI, and deps.dev:**
+  - Does the package exist? Agents sometimes invent names.
+  - How old is the package, and the version?
+  - Is it deprecated or yanked?
+  - Did an install script just appear in this version?
+  - Does it name a source repository?
+- **Weekly downloads.**
+- **A typosquat check** against the 5,000 most-downloaded names (`expresss`, `crossenv`, `reqeusts`).
+
+The verdict is **allow**, **warn** or **block**, with reasons. Alerts go through the same handlers as scans.
+
+```bash
+goggles-ai check-install "npm install expresss"        # BLOCK: one typo from 'express', 851 downloads a week
+goggles-ai check-install "pip install requests==2.19.0" # WARN: 10 known vulnerabilities
+goggles-ai check-install --lockfile package-lock.json   # the whole tree: OSV + typosquats (add --full for registry data)
+```
+Exit codes: 0 allow, 1 warn, 2 block. Lockfiles supported: `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `requirements*.txt`, `poetry.lock` and `uv.lock`.
+
+**As a Claude Code hook.** Add this to `.claude/settings.json` in a project, or to `~/.claude/settings.json` for every project:
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [ { "type": "command", "command": "goggles-ai hook claude-code", "timeout": 60 } ] }
+    ]
+  }
+}
+```
+How the hook answers:
+- **block:** the command is denied, and the reasons go back to Claude so it can pick another package.
+- **warn:** you're asked to approve the command.
+- **allow:** the command runs without a prompt.
+- **Not an install command:** the hook exits silently.
+
+Options:
+- `--block-on-warn`: deny on warn instead of asking.
+- `--log alerts.jsonl`, `--webhook URL`, `--slack URL`: send alerts to a file, a webhook or Slack.
+- If a registry or OSV can't be reached, the verdict is warn, so you're asked rather than the command running unchecked.
+
+**Measured live** (`eval/install_check/`), with nothing tuned after the run:
+- It blocked **100/100** packages sampled from OSV's malicious-package list. 83 of those would be blocked even without OSV, because the package no longer exists or npm replaced it with a security placeholder.
+- It blocked **48/50** typosquats from public incident reports, and **91/91** generated one-typo misspellings of top-50 names.
+- **3 of the 400** most-downloaded npm and PyPI packages got a warn (0.8%), and none was blocked.
+- A check takes about 1–6 s a package.
+
 ## Optional: visible-injection layer (off by default)
 
 ```bash

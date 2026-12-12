@@ -1,0 +1,7870 @@
+[
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "irfan-poke19",
+  "version": "1.0.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-175007: Malicious code in irfan-poke19 (npm)",
+   "note: 63 downloads last week"
+  ],
+  "seconds": 3.06
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "cors-slidev-leda-ora",
+  "version": "1.2.3",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-141139: Malicious code in cors-slidev-leda-ora (npm)",
+   "note: 62 downloads last week"
+  ],
+  "seconds": 3.29
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "eko-brongkos9-sukiwir",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-56008: Malicious code in eko-brongkos9-sukiwir (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.97
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "kiki-lupis70-sukiwir",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-52122: Malicious code in kiki-lupis70-sukiwir (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 3.18
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "jittery_raven_z3n",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-104557: Malicious code in jittery_raven_z3n (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.49
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "hadi-tahu8-sluey",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-63253: Malicious code in hadi-tahu8-sluey (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.49
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "aether-dione-test-markdown-pdf",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-185389: Malicious code in aether-dione-test-markdown-pdf (npm)",
+   "block: no such package on npm (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.15
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "free-spins-links-coin-master-ellfd",
+  "version": "0.0.1-security.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-44334: Malicious code in free-spins-links-coin-master-ellfd (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.63
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "contemporary_junglefowl_z3n",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-93759: Malicious code in contemporary_junglefowl_z3n (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.68
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "jekyll-less-npm-local",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-187602: Malicious code in jekyll-less-npm-local (npm)",
+   "block: no such package on npm (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.16
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "amateur_earthworm_z3n",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-99384: Malicious code in amateur_earthworm_z3n (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.51
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "broccolifuknnes",
+  "version": "0.0.1-security.6",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2022-1687: Malicious code in broccolifuknnes (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.5
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "balanced_capybara_moccasin-12",
+  "version": "2.4.2",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "few_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-111688: Malicious code in balanced_capybara_moccasin-12 (npm)",
+   "warn: only 7 downloads last week"
+  ],
+  "seconds": 1.79
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "elf-stats-shimmering-nightcap-245",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-192128: Malicious code in elf-stats-shimmering-nightcap-245 (npm)",
+   "block: no such package on npm (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.25
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "full_anteater_z3n",
+  "version": "4.1.2",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads",
+   "no_repository"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-98727: Malicious code in full_anteater_z3n (npm)",
+   "note: 62 downloads last week",
+   "note: names no source repository"
+  ],
+  "seconds": 2.65
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "confusion-pkg",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2026-20956: Malicious code in confusion-pkg (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.52
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "eoectron",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-19689: Malicious code in eoectron (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.8
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "hardhat-contract",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-1565: Malicious code in hardhat-contract (npm)",
+   "block: no such package on npm (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.24
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "avminah-fagnimas-ofisugoagafag",
+  "version": "1.0.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-153253: Malicious code in avminah-fagnimas-ofisugoagafag (npm)",
+   "note: 63 downloads last week"
+  ],
+  "seconds": 3.07
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "hydra-xanadu-yildun-csrf",
+  "version": "1.2.3",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-143462: Malicious code in hydra-xanadu-yildun-csrf (npm)",
+   "note: 62 downloads last week"
+  ],
+  "seconds": 1.93
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "content_dog_0xrequest",
+  "version": "3.4.3",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-100916: Malicious code in content_dog_0xrequest (npm)",
+   "note: 62 downloads last week"
+  ],
+  "seconds": 2.48
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "abuden24",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2026-10273: Malicious code in abuden24 (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 1.98
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "learning_npm1",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-8928: Malicious code in learning_npm1 (npm)",
+   "block: no such package on npm (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.43
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "citra-kembang3-riris",
+  "version": "2.1.3",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads",
+   "no_repository"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-84089: Malicious code in citra-kembang3-riris (npm)",
+   "note: 63 downloads last week",
+   "note: names no source repository"
+  ],
+  "seconds": 2.7
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "existing-green-salamander",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-94364: Malicious code in existing-green-salamander (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.51
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "deepikabose",
+  "version": "1.0.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "few_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-171100: Malicious code in deepikabose (npm)",
+   "warn: only 8 downloads last week"
+  ],
+  "seconds": 3.23
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "candra-tumis29-sluey",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-132395: Malicious code in candra-tumis29-sluey (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.46
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "error-analysis",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-41973: Malicious code in error-analysis (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.5
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "budi-empal49-breki",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-51105: Malicious code in budi-empal49-breki (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.47
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "app-tcm-collab",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-3281: Malicious code in app-tcm-collab (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.97
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "billa-48",
+  "version": "1.0.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-153699: Malicious code in billa-48 (npm)",
+   "note: 64 downloads last week"
+  ],
+  "seconds": 2.72
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "inufgi-gotauma-anafugaz",
+  "version": "1.1.5",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "few_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-156665: Malicious code in inufgi-gotauma-anafugaz (npm)",
+   "warn: only 7 downloads last week"
+  ],
+  "seconds": 2.74
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "inufgi-goa-jamufg",
+  "version": "1.1.5",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "few_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-156603: Malicious code in inufgi-goa-jamufg (npm)",
+   "warn: only 6 downloads last week"
+  ],
+  "seconds": 2.9
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "finuj",
+  "version": "0.0.1-security.2",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2022-3046: Malicious code in finuj (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.59
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "bayu-toge62-sukiwir",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-77027: Malicious code in bayu-toge62-sukiwir (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.52
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "bella-semur4-sukiwir",
+  "version": "1.4.2",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads",
+   "no_repository"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-55396: Malicious code in bella-semur4-sukiwir (npm)",
+   "note: 63 downloads last week",
+   "note: names no source repository"
+  ],
+  "seconds": 2.5
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "3layerdipstack4dhts",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2026-14620: Malicious code in 3layerdipstack4dhts (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.51
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "70k-free-coin-master-spins-2023-dkzldki",
+  "version": "0.0.1-security.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-42182: Malicious code in 70k-free-coin-master-spins-2023-dkzldki (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.55
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "cindy-bubursumsum59-miaww",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-113063: Malicious code in cindy-bubursumsum59-miaww (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.52
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "citadel_4c3v1_akoop_night",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-17061: Malicious code in citadel_4c3v1_akoop_night (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.49
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "build-wolf-kastra-lint-staged",
+  "version": "1.2.3",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-140198: Malicious code in build-wolf-kastra-lint-staged (npm)",
+   "note: 65 downloads last week"
+  ],
+  "seconds": 3.05
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "buis-masi-mab",
+  "version": "1.0.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "few_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-173200: Malicious code in buis-masi-mab (npm)",
+   "warn: only 7 downloads last week"
+  ],
+  "seconds": 2.54
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "developer_backup_test529",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-8023: Malicious code in developer_backup_test529 (npm)",
+   "block: no such package on npm (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.57
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "disabled_gerbil_0xrequest",
+  "version": "1.3.2",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-101606: Malicious code in disabled_gerbil_0xrequest (npm)",
+   "note: 61 downloads last week"
+  ],
+  "seconds": 2.67
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "charusharma",
+  "version": "1.0.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "few_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-171032: Malicious code in charusharma (npm)",
+   "warn: only 8 downloads last week"
+  ],
+  "seconds": 1.88
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "hanafi-lapis52-breki",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-120523: Malicious code in hanafi-lapis52-breki (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.47
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "kamonetucb",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-24230: Malicious code in kamonetucb (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.54
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "irma-mendoan69-sluey",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-63548: Malicious code in irma-mendoan69-sluey (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.99
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "cici-gandul15-breki",
+  "version": "0.0.1-security.1",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-72285: Malicious code in cici-gandul15-breki (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 3.37
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "npm",
+  "name": "candra-tapai43-sukiwir",
+  "version": "0.0.1-security.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-77190: Malicious code in candra-tapai43-sukiwir (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.94
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "crossenv",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-c2m4-w5hm-vqjw: crossenv is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 1.19
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "babelcli",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-72hv-rp4q-q7f3: babelcli is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.48
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "d3.js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-qmjg-g86h-6rc9: d3.js is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.0
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "fabric-js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-v73m-fjxv-w4rh: fabric-js is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 5.99
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "ffmpegs",
+  "version": "1.2.0",
+  "verdict": "allow",
+  "codes": [
+   "no_repository"
+  ],
+  "reasons": [
+   "note: names no source repository"
+  ],
+  "seconds": 5.67
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "gruntcli",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-9fg5-f5pj-rwcc: gruntcli is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.07
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "http-proxy.js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-4g54-95xv-f353: http-proxy.js is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 5.98
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "jquery.js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-jp27-cwp2-5qqr: jquery.js is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.07
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "mariadb",
+  "version": "3.5.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.96
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "mongose",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-894f-rw44-qrw5: mongose is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.01
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "mssql.js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-5mhv-9qw8-j63g: mssql.js is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.31
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "mssql-node",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-3p8f-j2vw-7hw9: mssql-node is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.33
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "mysqljs",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-8gv6-g7vp-hr34: mysqljs is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.51
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "node-fabric",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-gfv4-2vhm-486m: node-fabric is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.03
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "node-opencv",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-4x37-5rh2-hp8c: node-opencv is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.41
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "node-opensl",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-646x-m363-9rh4: node-opensl is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 5.96
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "node-openssl",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-j68r-23hj-xf9c: node-openssl is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 5.93
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "node-sqlite",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-x52f-h74p-9jh8: node-sqlite is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.08
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "node-tkinter",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-mwcv-m549-5cm8: node-tkinter is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 5.95
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "nodecaffe",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-2wpq-vvw6-67wr: nodecaffe is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.33
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "nodefabric",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-8qp3-pvwc-2g4p: nodefabric is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.2
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "nodeffmpeg",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-wqh4-27cc-j8f2: nodeffmpeg is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 7.06
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "nodemailer-js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-xh56-3f5w-9h25: nodemailer-js is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 3.41
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "nodemailer.js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-j866-8vxx-27hx: nodemailer.js is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.97
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "nodemssql",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-9xgh-xgw5-p5cw: nodemssql is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.35
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "noderequest",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-5cv7-r488-wc5x: noderequest is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.52
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "nodesass",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-xfmw-2vmm-579c: Nodesass is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 3.28
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "nodesqlite",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-wwf2-5cj8-jx6w: nodesqlite is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.24
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "opencv.js",
+  "version": "1.2.1",
+  "verdict": "block",
+  "codes": [
+   "malware"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-5hxw-r847-qfwp: opencv.js is malware"
+  ],
+  "seconds": 3.99
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "openssl.js",
+  "version": "1.2.0",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "low_downloads"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-22gq-x6pg-752j: openssl.js is malware",
+   "note: 113 downloads last week"
+  ],
+  "seconds": 4.05
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "proxy.js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "vulnerable",
+   "malware_removed"
+  ],
+  "reasons": [
+   "warn: 1 known vulnerability in this version: GHSA-qj73-v688-wqxf: Hijacked Environment Variables in proxy.js",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 3.49
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "shadowsock",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-36vc-cw62-fqvr: Shadowsock is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.0
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "smb",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-vv6q-9cfw-4c83: smb is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 6.08
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "sqlite.js",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-6f34-pq9f-36vf: sqlite.js is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 3.98
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "sqliter",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-22j5-38qv-pxx7: sqliter is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 3.24
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "sqlserver",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-3rh7-vm4x-q2hp: sqlserver is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 4.15
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "npm",
+  "name": "tkinter",
+  "version": "0.0.2-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: GHSA-rwg6-3fmj-w4wx: tkinter is malware",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.54
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "sevmer",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'semver'"
+  ],
+  "seconds": 0.68
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "minmiatch",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'minimatch'"
+  ],
+  "seconds": 0.68
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "ansis-tyles",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'ansi-styles'"
+  ],
+  "seconds": 0.78
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "dbeug",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-18097: Malicious code in dbeug (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.57
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "brace-xepansion",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'brace-expansion'"
+  ],
+  "seconds": 0.69
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "lruc-ache",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'lru-cache'"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "comamnder",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-17377: Malicious code in comamnder (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 3.96
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "strin-gwidth",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'string-width'"
+  ],
+  "seconds": 0.67
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "picmoatch",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'picomatch'"
+  ],
+  "seconds": 0.68
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "stri-pansi",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'strip-ansi'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "ansir-egex",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'ansi-regex'"
+  ],
+  "seconds": 0.76
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "supporst-color",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'supports-color'"
+  ],
+  "seconds": 0.71
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "tlsib",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'tslib'"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "cahlk",
+  "version": "0.0.1-security",
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "malware_removed"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-16430: Malicious code in cahlk (npm)",
+   "block: npm replaced this package with a security placeholder: it was removed as malicious"
+  ],
+  "seconds": 2.38
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "wra-pansi",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'wrap-ansi'"
+  ],
+  "seconds": 0.8
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "emoj-iregex",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'emoji-regex'"
+  ],
+  "seconds": 0.71
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "balancde-match",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'balanced-match'"
+  ],
+  "seconds": 0.96
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "typ-efest",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'type-fest'"
+  ],
+  "seconds": 0.71
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "eslint-vsiitor-keys",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'eslint-visitor-keys'"
+  ],
+  "seconds": 1.04
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "undic-itypes",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'undici-types'"
+  ],
+  "seconds": 1.32
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "escape-stirng-regexp",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'escape-string-regexp'"
+  ],
+  "seconds": 0.69
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "readabel-stream",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'readable-stream'"
+  ],
+  "seconds": 0.68
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "reatc-is",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'react-is'"
+  ],
+  "seconds": 0.72
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "sourec-map",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'source-map'"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "wihch",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'which'"
+  ],
+  "seconds": 0.72
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "json-scheam-traverse",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'json-schema-traverse'"
+  ],
+  "seconds": 0.72
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "enttiies",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'entities'"
+  ],
+  "seconds": 0.72
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "p-ilmit",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'p-limit'"
+  ],
+  "seconds": 0.71
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "colo-rname",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'color-name'"
+  ],
+  "seconds": 0.71
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "igonre",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'ignore'"
+  ],
+  "seconds": 0.77
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "colorc-onvert",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'color-convert'"
+  ],
+  "seconds": 0.68
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "safeb-uffer",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'safe-buffer'"
+  ],
+  "seconds": 0.68
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "typecsript",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'typescript'"
+  ],
+  "seconds": 1.02
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "icon-vlite",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'iconv-lite'"
+  ],
+  "seconds": 0.67
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "esubild",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'esbuild'"
+  ],
+  "seconds": 0.71
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "ylalist",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'yallist'"
+  ],
+  "seconds": 0.7
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "globp-arent",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'glob-parent'"
+  ],
+  "seconds": 0.69
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "fidn-up",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'find-up'"
+  ],
+  "seconds": 0.72
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "iesxe",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'isexe'"
+  ],
+  "seconds": 0.78
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "miem-db",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'mime-db'"
+  ],
+  "seconds": 0.84
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "potscss",
+  "version": "0.0.1",
+  "verdict": "block",
+  "codes": [
+   "typosquat",
+   "few_downloads",
+   "no_repository"
+  ],
+  "reasons": [
+   "block: name is one typo away from the popular 'postcss' and has only 7 weekly downloads",
+   "warn: only 7 downloads last week",
+   "note: names no source repository"
+  ],
+  "seconds": 2.04
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "pat-hkey",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'path-key'"
+  ],
+  "seconds": 0.67
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "locaet-path",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'locate-path'"
+  ],
+  "seconds": 0.69
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "p-lcoate",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'p-locate'"
+  ],
+  "seconds": 0.69
+ },
+ {
+  "group": "typos",
+  "ecosystem": "npm",
+  "name": "hasf-lag",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on npm; looks like a misspelling of 'has-flag'"
+  ],
+  "seconds": 0.75
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "semver",
+  "version": "7.8.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.95
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "minimatch",
+  "version": "11.0.12",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.72
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "ansi-styles",
+  "version": "7.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.94
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "debug",
+  "version": "4.4.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.34
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "brace-expansion",
+  "version": "5.1.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.27
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "lru-cache",
+  "version": "11.6.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 50 hour(s) ago"
+  ],
+  "seconds": 5.49
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "commander",
+  "version": "15.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.77
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "ms",
+  "version": "2.1.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.45
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "string-width",
+  "version": "9.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.36
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "picomatch",
+  "version": "4.0.7",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.52
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "strip-ansi",
+  "version": "7.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.26
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "ansi-regex",
+  "version": "6.6.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.8
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "supports-color",
+  "version": "11.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.97
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "tslib",
+  "version": "2.9.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.49
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@types/node",
+  "version": "26.6.12",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 42 hour(s) ago"
+  ],
+  "seconds": 6.68
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "chalk",
+  "version": "6.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.53
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "wrap-ansi",
+  "version": "10.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 4.05
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "emoji-regex",
+  "version": "11.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.22
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "balanced-match",
+  "version": "5.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.98
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "type-fest",
+  "version": "6.0.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.53
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "ajv",
+  "version": "8.20.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.26
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "glob",
+  "version": "15.0.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.58
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "eslint-visitor-keys",
+  "version": "5.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.49
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "undici-types",
+  "version": "8.14.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.99
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "escape-string-regexp",
+  "version": "5.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.99
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "readable-stream",
+  "version": "4.8.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.47
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "react-is",
+  "version": "19.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.75
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "source-map",
+  "version": "0.8.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "which",
+  "version": "7.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.79
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "json-schema-traverse",
+  "version": "1.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.44
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "entities",
+  "version": "9.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.53
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "p-limit",
+  "version": "7.3.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.54
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "color-name",
+  "version": "2.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.49
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "zod",
+  "version": "4.6.7",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.73
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "ignore",
+  "version": "7.0.17",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 7.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "color-convert",
+  "version": "3.1.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.58
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "safe-buffer",
+  "version": "5.2.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.21
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "typescript",
+  "version": "7.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.39
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "iconv-lite",
+  "version": "0.7.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.85
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "esbuild",
+  "version": "0.28.2",
+  "verdict": "allow",
+  "codes": [
+   "install_script"
+  ],
+  "reasons": [
+   "note: runs an install script (preinstall/install/postinstall)"
+  ],
+  "seconds": 3.74
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "yallist",
+  "version": "5.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.55
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "glob-parent",
+  "version": "7.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.61
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "find-up",
+  "version": "8.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.47
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "isexe",
+  "version": "4.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.4
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "mime-db",
+  "version": "1.54.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.52
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "postcss",
+  "version": "8.5.35",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 13 hour(s) ago"
+  ],
+  "seconds": 1.56
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "path-key",
+  "version": "4.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "locate-path",
+  "version": "8.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 7.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "p-locate",
+  "version": "7.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.86
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "has-flag",
+  "version": "5.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.46
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "ws",
+  "version": "8.23.2",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 57 hour(s) ago"
+  ],
+  "seconds": 3.51
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "mime-types",
+  "version": "3.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.51
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "signal-exit",
+  "version": "4.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.29
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "js-yaml",
+  "version": "5.6.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 61 hour(s) ago"
+  ],
+  "seconds": 5.57
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/parser",
+  "version": "8.1.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 15 hour(s) ago"
+  ],
+  "seconds": 10.96
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@esbuild/linux-x64",
+  "version": "0.28.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.94
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "nanoid",
+  "version": "6.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.28
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "magic-string",
+  "version": "1.4.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.57
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "yargs-parser",
+  "version": "22.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.74
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "agent-base",
+  "version": "9.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.47
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "yargs",
+  "version": "18.2.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.49
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "https-proxy-agent",
+  "version": "9.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.97
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "uuid",
+  "version": "14.0.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.77
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/types",
+  "version": "8.1.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@jridgewell/trace-mapping",
+  "version": "0.3.31",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.93
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "string_decoder",
+  "version": "1.4.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.58
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "argparse",
+  "version": "3.0.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 7.67
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "isarray",
+  "version": "2.0.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.52
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "content-type",
+  "version": "3.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 7.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "cliui",
+  "version": "9.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.55
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "js-tokens",
+  "version": "10.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.84
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "cross-spawn",
+  "version": "8.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.73
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/helper-validator-identifier",
+  "version": "8.1.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.73
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "is-fullwidth-code-point",
+  "version": "5.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.18
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/code-frame",
+  "version": "8.1.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 7.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@jridgewell/sourcemap-codec",
+  "version": "1.6.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.99
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "whatwg-url",
+  "version": "17.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.52
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "shebang-regex",
+  "version": "4.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.51
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "picocolors",
+  "version": "1.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.44
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "undici",
+  "version": "8.14.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.56
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "webidl-conversions",
+  "version": "8.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.61
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "acorn",
+  "version": "8.19.2",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 20 hour(s) ago"
+  ],
+  "seconds": 5.52
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "shebang-command",
+  "version": "2.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.56
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "pnpm",
+  "version": "12.29.0",
+  "verdict": "warn",
+  "codes": [
+   "new_version",
+   "install_script"
+  ],
+  "reasons": [
+   "note: this version was published 53 hour(s) ago",
+   "note: runs an install script (preinstall/install/postinstall)"
+  ],
+  "seconds": 2.71
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "cookie",
+  "version": "2.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.25
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "hasown",
+  "version": "2.0.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.61
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "tr46",
+  "version": "7.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.62
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "detect-libc",
+  "version": "2.1.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.27
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/helper-string-parser",
+  "version": "8.1.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.84
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "path-to-regexp",
+  "version": "9.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.54
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "globals",
+  "version": "17.15.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.45
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@types/estree",
+  "version": "1.0.11",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.68
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "yaml",
+  "version": "2.9.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.48
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "json5",
+  "version": "2.2.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.6
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "minipass",
+  "version": "7.1.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "resolve-from",
+  "version": "5.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.48
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "function-bind",
+  "version": "1.1.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.45
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "pretty-format",
+  "version": "30.5.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.71
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/generator",
+  "version": "8.1.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 15 hour(s) ago"
+  ],
+  "seconds": 6.85
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "source-map-js",
+  "version": "1.3.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.31
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "resolve",
+  "version": "1.22.14",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.47
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "fast-deep-equal",
+  "version": "3.1.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.58
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "convert-source-map",
+  "version": "2.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.69
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "tinyglobby",
+  "version": "0.2.17",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.85
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "es-module-lexer",
+  "version": "3.0.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.65
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "negotiator",
+  "version": "1.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "path-exists",
+  "version": "5.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.45
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "inherits",
+  "version": "2.0.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.75
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "fs-extra",
+  "version": "11.4.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.57
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "estree-walker",
+  "version": "3.0.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.54
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "graceful-fs",
+  "version": "4.2.12",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@jridgewell/resolve-uri",
+  "version": "3.1.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.8
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "get-intrinsic",
+  "version": "1.3.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.48
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/traverse",
+  "version": "8.1.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 15 hour(s) ago"
+  ],
+  "seconds": 1.56
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "es-errors",
+  "version": "1.3.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.57
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "fdir",
+  "version": "6.5.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.55
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/runtime",
+  "version": "8.1.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 15 hour(s) ago"
+  ],
+  "seconds": 6.81
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "caniuse-lite",
+  "version": "1.0.30001832",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.76
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "has-symbols",
+  "version": "1.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.99
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "gopd",
+  "version": "1.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.51
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "estraverse",
+  "version": "5.3.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "chokidar",
+  "version": "6.0.1",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 41 hour(s) ago"
+  ],
+  "seconds": 5.79
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@jridgewell/gen-mapping",
+  "version": "0.3.13",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.18
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "node-fetch",
+  "version": "3.3.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.48
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "statuses",
+  "version": "3.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.86
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "escalade",
+  "version": "3.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "punycode",
+  "version": "2.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 10.93
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "is-stream",
+  "version": "4.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.66
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "strip-json-comments",
+  "version": "5.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.48
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "get-stream",
+  "version": "9.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/template",
+  "version": "8.1.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "readdirp",
+  "version": "5.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.58
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "es-define-property",
+  "version": "1.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.53
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "scheduler",
+  "version": "0.28.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.76
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "vite",
+  "version": "8.4.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.45
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "math-intrinsics",
+  "version": "1.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.02
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "electron-to-chromium",
+  "version": "1.5.506",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 27 hour(s) ago"
+  ],
+  "seconds": 6.64
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "get-proto",
+  "version": "1.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.76
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "dotenv",
+  "version": "18.0.10",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.68
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "call-bind-apply-helpers",
+  "version": "1.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.99
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "dunder-proto",
+  "version": "1.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.85
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "browserslist",
+  "version": "4.29.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.55
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "path-scurry",
+  "version": "4.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.47
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "yocto-queue",
+  "version": "1.2.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.51
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "node-releases",
+  "version": "2.0.69",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 36 hour(s) ago"
+  ],
+  "seconds": 5.47
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "eslint-scope",
+  "version": "9.1.3",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 11 hour(s) ago"
+  ],
+  "seconds": 3.75
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "y18n",
+  "version": "5.0.8",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.46
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@oxc-project/types",
+  "version": "0.162.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 4.33
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "onetime",
+  "version": "8.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.46
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "qs",
+  "version": "6.17.2",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 53 hour(s) ago"
+  ],
+  "seconds": 5.8
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/core",
+  "version": "8.1.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 15 hour(s) ago"
+  ],
+  "seconds": 3.78
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "react",
+  "version": "19.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.58
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "jiti",
+  "version": "2.7.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.04
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "update-browserslist-db",
+  "version": "1.4.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.48
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "side-channel",
+  "version": "1.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.55
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "baseline-browser-mapping",
+  "version": "2.11.44",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 23 hour(s) ago"
+  ],
+  "seconds": 6.25
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "is-glob",
+  "version": "4.0.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.49
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/helper-compilation-targets",
+  "version": "8.1.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.75
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/helpers",
+  "version": "8.1.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 15 hour(s) ago"
+  ],
+  "seconds": 6.74
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/helper-module-imports",
+  "version": "8.1.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.73
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/compat-data",
+  "version": "8.1.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 15 hour(s) ago"
+  ],
+  "seconds": 3.71
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/helper-module-transforms",
+  "version": "8.1.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.35
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "lightningcss",
+  "version": "1.33.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.59
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "camelcase",
+  "version": "10.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.46
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "buffer",
+  "version": "6.0.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.46
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "csstype",
+  "version": "3.2.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.78
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "parse5",
+  "version": "8.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "safer-buffer",
+  "version": "2.1.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.48
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "react-dom",
+  "version": "19.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.55
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "object-inspect",
+  "version": "1.14.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.46
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/helper-globals",
+  "version": "8.1.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 15 hour(s) ago"
+  ],
+  "seconds": 6.82
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "jsesc",
+  "version": "3.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.54
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "http-errors",
+  "version": "2.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.43
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@babel/helper-validator-option",
+  "version": "8.1.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.74
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "side-channel-list",
+  "version": "1.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.74
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "once",
+  "version": "1.4.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.25
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "tinyexec",
+  "version": "1.5.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.48
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "execa",
+  "version": "10.2.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.61
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "jose",
+  "version": "6.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.36
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "base64-js",
+  "version": "1.5.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.74
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@typescript-eslint/types",
+  "version": "8.75.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 7.26
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "call-bound",
+  "version": "1.0.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.23
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "encodeurl",
+  "version": "3.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.22
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "form-data",
+  "version": "4.0.7",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "object-assign",
+  "version": "4.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.25
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "aria-query",
+  "version": "5.3.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.51
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "minimist",
+  "version": "1.2.8",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.65
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "has-tostringtag",
+  "version": "1.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.51
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@radix-ui/react-slot",
+  "version": "1.5.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.19
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "side-channel-weakmap",
+  "version": "1.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.33
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "accepts",
+  "version": "1.3.9",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.2
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@typescript-eslint/typescript-estree",
+  "version": "8.75.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.74
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@typescript-eslint/visitor-keys",
+  "version": "8.75.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 4.06
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@rolldown/pluginutils",
+  "version": "1.1.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 6.37
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "fast-uri",
+  "version": "4.2.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.25
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "require-from-string",
+  "version": "2.0.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 2.94
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "@types/react",
+  "version": "19.3.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.35
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "open",
+  "version": "11.0.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.46
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "is-number",
+  "version": "7.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.46
+ },
+ {
+  "group": "top",
+  "ecosystem": "npm",
+  "name": "type-is",
+  "version": "3.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 3.24
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "test128123612",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-11723: Malicious code in test128123612 (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.32
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "lgtbpost",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3849: Malicious code in lgtbpost (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.8
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "ouc-api",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-6561: Malicious code in ouc-api (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.3
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "triple-equal",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-41786: Malicious code in triple-equal (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.27
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "zero123",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-11752: Malicious code in zero123 (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.41
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "tphydrareplacetool",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-7132: Malicious code in tphydrareplacetool (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.22
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "seleniumwebdriver",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-5982: Malicious code in seleniumwebdriver (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.24
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "bavard-ml-common",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-6461: Malicious code in bavard-ml-common (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.34
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "pylogkt",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2026-4291: Malicious code in pylogkt (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.33
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "kfactionlogger",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-5291: Malicious code in kfactionlogger (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.23
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "tpguiintelcv",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-7082: Malicious code in tpguiintelcv (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.26
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "candylib",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-2522: Malicious code in candylib (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.2
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "esqproofrandommine",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3254: Malicious code in esqproofrandommine (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.23
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "disord-webhook",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-1810: Malicious code in disord-webhook (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.45
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "pipcryptov4",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-5519: Malicious code in pipcryptov4 (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.23
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "pyqt6darktheme",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2026-6960: Malicious code in pyqt6darktheme (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.27
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "jupyter-pytest-fi-console",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-5287: Malicious code in jupyter-pytest-fi-console (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.85
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "postinfo",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-4909: Malicious code in postinfo (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.39
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "selfhackedmcpong",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-6154: Malicious code in selfhackedmcpong (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.3
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "deebug",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2026-18117: Malicious code in deebug (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.24
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "selfstrminegui",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-6648: Malicious code in selfstrminegui (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.26
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "killcraft",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3833: Malicious code in killcraft (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.25
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "amazonpxnau",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-4764: Malicious code in amazonpxnau (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.33
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "xfilesyncerx",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-6221: Malicious code in xfilesyncerx (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.22
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "habboapp",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-5192: Malicious code in habboapp (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.27
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "py-getccre",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-5117: Malicious code in py-getccre (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.28
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "libmaskreurl",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-4216: Malicious code in libmaskreurl (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.22
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "evilshield",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-5123: Malicious code in evilshield (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.58
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "proofpep",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-4944: Malicious code in proofpep (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.31
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "esqpysuperinfo",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3299: Malicious code in esqpysuperinfo (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.43
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "colorema",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-4954: Malicious code in colorema (PyPI)",
+   "block: no such package on PyPI; looks like a misspelling of 'colorama'"
+  ],
+  "seconds": 1.37
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "esqhttppywinfo",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-2958: Malicious code in esqhttppywinfo (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.18
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "telegram-helper",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2026-16017: Malicious code in telegram-helper (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.41
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "telebot-bot",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-192942: Malicious code in telebot-bot (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.29
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "py-ultrageturl",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-5707: Malicious code in py-ultrageturl (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.26
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "esqccpongcpu",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-2760: Malicious code in esqccpongcpu (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.2
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "esqedurlpong",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-2851: Malicious code in esqedurlpong (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.27
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "abilityrequests",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-41615: Malicious code in abilityrequests (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.28
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "adv2099m3",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-4736: Malicious code in adv2099m3 (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.23
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "grandcc",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3638: Malicious code in grandcc (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.28
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "guistr",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3700: Malicious code in guistr (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.23
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "esqsplitpostint",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3402: Malicious code in esqsplitpostint (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.24
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "esqstringcontrolstring",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3412: Malicious code in esqstringcontrolstring (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.2
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "libproofpywping",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-4372: Malicious code in libproofpywping (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.27
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "lransrlasn",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2025-943: Malicious code in lransrlasn (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.27
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "gameproof",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-3594: Malicious code in gameproof (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.23
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "selfgamepullre",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-6080: Malicious code in selfgamepullre (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.24
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "tpreplacecrafthacked",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2023-7555: Malicious code in tpreplacecrafthacked (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.23
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "testpkg3322",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2024-1365: Malicious code in testpkg3322 (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.22
+ },
+ {
+  "group": "malicious",
+  "ecosystem": "PyPI",
+  "name": "ggfmttygl",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "malware",
+   "not_found"
+  ],
+  "reasons": [
+   "block: listed as malicious in OSV: MAL-2026-3405: Malicious code in ggfmttygl (PyPI)",
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 1.24
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "colourama",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'colorama'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "jeilyfish",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 0.75
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "python3-dateutil",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'python-dateutil'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "acqusition",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "apidev-coop",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 0.76
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "bzip",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 0.75
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "crypt",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'bcrypt'"
+  ],
+  "seconds": 0.82
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "django-server",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 0.81
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "pwd",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 0.75
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "setup-tools",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'setuptools'"
+  ],
+  "seconds": 1.04
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "telnet",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI (a made-up or removed name: agents sometimes invent package names)"
+  ],
+  "seconds": 0.78
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "urlib3",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'urllib3'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "incidents",
+  "ecosystem": "PyPI",
+  "name": "urllib",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'urllib3'"
+  ],
+  "seconds": 0.82
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "btoo3",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'boto3'"
+  ],
+  "seconds": 0.82
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pacakging",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'packaging'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "typing-xetensions",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'typing-extensions'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "cetrifi",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'certifi'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "ulrlib3",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'urllib3'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "charset-onrmalizer",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'charset-normalizer'"
+  ],
+  "seconds": 0.76
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "reqeusts",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'requests'"
+  ],
+  "seconds": 0.77
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "cryptgoraphy",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'cryptography'"
+  ],
+  "seconds": 0.75
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pyayml",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pyyaml'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "plgugy",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pluggy'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pythond-ateutil",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'python-dateutil'"
+  ],
+  "seconds": 1.02
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pycaprser",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pycparser'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pygemnts",
+  "version": "89.0.1",
+  "verdict": "block",
+  "codes": [
+   "typosquat",
+   "few_downloads",
+   "no_repository"
+  ],
+  "reasons": [
+   "block: name is one typo away from the popular 'pygments' and has only 2 weekly downloads",
+   "warn: only 2 downloads last week",
+   "note: names no source repository"
+  ],
+  "seconds": 1.67
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pydnatic",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pydantic'"
+  ],
+  "seconds": 0.81
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pydanitc-core",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pydantic-core'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "nmupy",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'numpy'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "cilck",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'click'"
+  ],
+  "seconds": 0.86
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "setutpools",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'setuptools'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "aynio",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'anyio'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "typing-nispection",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'typing-inspection'"
+  ],
+  "seconds": 0.76
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "annotaetd-types",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'annotated-types'"
+  ],
+  "seconds": 0.76
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pyetst",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pytest'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "iniocnfig",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'iniconfig'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "botcoore",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'botocore'"
+  ],
+  "seconds": 0.72
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "tatrs",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'attrs'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "markpusafe",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'markupsafe'"
+  ],
+  "seconds": 0.78
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "thtpx",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'httpx'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "httcpore",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'httpcore'"
+  ],
+  "seconds": 0.75
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "prootbuf",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'protobuf'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pytho-ndotenv",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'python-dotenv'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "pjywt",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pyjwt'"
+  ],
+  "seconds": 0.79
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "s3trnasfer",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 's3transfer'"
+  ],
+  "seconds": 0.72
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "opentelmeetry-api",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'opentelemetry-api'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "tzadta",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'tzdata'"
+  ],
+  "seconds": 0.83
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "stalrette",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'starlette'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "padnas",
+  "version": "0.1",
+  "verdict": "block",
+  "codes": [
+   "typosquat",
+   "few_downloads",
+   "builds_from_source",
+   "no_repository"
+  ],
+  "reasons": [
+   "block: name is one typo away from the popular 'pandas' and has only 32 weekly downloads",
+   "warn: only 32 downloads last week",
+   "note: no wheel: installing runs the package's own build code (setup.py)",
+   "note: names no source repository"
+  ],
+  "seconds": 1.21
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "plilow",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pillow'"
+  ],
+  "seconds": 0.76
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "jijna2",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'jinja2'"
+  ],
+  "seconds": 0.73
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "uvciorn",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'uvicorn'"
+  ],
+  "seconds": 0.77
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "rpsd-py",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'rpds-py'"
+  ],
+  "seconds": 0.74
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "jsoncshema",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'jsonschema'"
+  ],
+  "seconds": 0.8
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "platfromdirs",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'platformdirs'"
+  ],
+  "seconds": 0.8
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "refeerncing",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'referencing'"
+  ],
+  "seconds": 1.26
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "jsonschema-psecifications",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'jsonschema-specifications'"
+  ],
+  "seconds": 0.75
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "patshpec",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'pathspec'"
+  ],
+  "seconds": 0.75
+ },
+ {
+  "group": "typos",
+  "ecosystem": "PyPI",
+  "name": "filleock",
+  "version": null,
+  "verdict": "block",
+  "codes": [
+   "not_found"
+  ],
+  "reasons": [
+   "block: no such package on PyPI; looks like a misspelling of 'filelock'"
+  ],
+  "seconds": 0.72
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "boto3",
+  "version": "1.44.23",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 34 hour(s) ago"
+  ],
+  "seconds": 0.94
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "packaging",
+  "version": "26.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.6
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "typing-extensions",
+  "version": "4.16.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "certifi",
+  "version": "2026.11.20",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.37
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "idna",
+  "version": "3.22",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 31 hour(s) ago"
+  ],
+  "seconds": 0.91
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "urllib3",
+  "version": "2.8.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.82
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "charset-normalizer",
+  "version": "3.5.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.17
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "requests",
+  "version": "2.34.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "cryptography",
+  "version": "51.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.93
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pyyaml",
+  "version": "6.0.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pluggy",
+  "version": "1.7.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.12
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "cffi",
+  "version": "2.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.0
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "python-dateutil",
+  "version": "4.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pycparser",
+  "version": "3.12",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.87
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pygments",
+  "version": "2.21.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pydantic",
+  "version": "2.14.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.93
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pydantic-core",
+  "version": "2.50.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.36
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "numpy",
+  "version": "2.5.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.91
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "click",
+  "version": "8.5.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.82
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "setuptools",
+  "version": "84.2.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.13
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "anyio",
+  "version": "4.16.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "typing-inspection",
+  "version": "0.4.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.81
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "annotated-types",
+  "version": "0.8.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.85
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pytest",
+  "version": "9.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.93
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "h11",
+  "version": "0.16.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.95
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "iniconfig",
+  "version": "2.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.85
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "botocore",
+  "version": "1.44.23",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 34 hour(s) ago"
+  ],
+  "seconds": 1.21
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "six",
+  "version": "1.17.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "attrs",
+  "version": "26.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "markupsafe",
+  "version": "3.0.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "httpx",
+  "version": "0.29.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.3
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "httpcore",
+  "version": "1.0.9",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.91
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "protobuf",
+  "version": "7.37.0",
+  "verdict": "warn",
+  "codes": [
+   "new_version",
+   "no_repository"
+  ],
+  "reasons": [
+   "note: this version was published 62 hour(s) ago",
+   "note: names no source repository"
+  ],
+  "seconds": 1.16
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "python-dotenv",
+  "version": "1.2.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.86
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pyjwt",
+  "version": "2.15.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "s3transfer",
+  "version": "0.19.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.39
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "opentelemetry-api",
+  "version": "1.46.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tzdata",
+  "version": "2026.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "starlette",
+  "version": "1.10.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pandas",
+  "version": "3.1.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.21
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pillow",
+  "version": "13.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.38
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "jinja2",
+  "version": "3.1.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.91
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "uvicorn",
+  "version": "0.56.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "rpds-py",
+  "version": "2026.9.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.74
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "jsonschema",
+  "version": "4.26.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.27
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "platformdirs",
+  "version": "4.14.10",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "referencing",
+  "version": "0.37.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.16
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "jsonschema-specifications",
+  "version": "2025.9.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.86
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pathspec",
+  "version": "1.1.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.9
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "filelock",
+  "version": "4.5.1",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 12 hour(s) ago"
+  ],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "jmespath",
+  "version": "1.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.87
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "markdown-it-py",
+  "version": "4.3.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pip",
+  "version": "26.3.1",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 47 hour(s) ago"
+  ],
+  "seconds": 0.81
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tomlkit",
+  "version": "0.15.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.88
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "rich",
+  "version": "15.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.15
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "fsspec",
+  "version": "2026.9.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.86
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "mdurl",
+  "version": "0.1.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "annotated-doc",
+  "version": "0.0.7",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "multidict",
+  "version": "7.2.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.2
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "aiobotocore",
+  "version": "3.10.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.35
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "yarl",
+  "version": "1.25.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "aiohttp",
+  "version": "3.14.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.29
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "fastapi",
+  "version": "0.168.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 7 hour(s) ago"
+  ],
+  "seconds": 0.88
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "websockets",
+  "version": "17.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.2
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "propcache",
+  "version": "0.5.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.87
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "python-multipart",
+  "version": "0.0.34",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "frozenlist",
+  "version": "1.8.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.12
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "sniffio",
+  "version": "1.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.06
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pydantic-settings",
+  "version": "2.16.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "aiosignal",
+  "version": "1.4.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "aiohappyeyeballs",
+  "version": "2.7.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "googleapis-common-protos",
+  "version": "1.76.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tqdm",
+  "version": "4.70.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.19
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pyasn1",
+  "version": "0.6.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.13
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pytz",
+  "version": "2026.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "httpx2",
+  "version": "2.18.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.81
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "truststore",
+  "version": "0.10.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "httpcore2",
+  "version": "2.18.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "wrapt",
+  "version": "2.5.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.18
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "ruff",
+  "version": "0.17.7",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 38 hour(s) ago"
+  ],
+  "seconds": 1.3
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "google-auth",
+  "version": "2.63.5",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 33 hour(s) ago"
+  ],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "lxml",
+  "version": "6.2.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.28
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "trove-classifiers",
+  "version": "2026.9.21.13",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "jiter",
+  "version": "0.19.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.15
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "sqlalchemy",
+  "version": "2.1.10",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.92
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "scipy",
+  "version": "1.18.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.88
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tenacity",
+  "version": "9.2.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "hatchling",
+  "version": "1.33.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.15
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pyarrow",
+  "version": "26.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.88
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "greenlet",
+  "version": "3.5.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.23
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "regex",
+  "version": "2026.12.10",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 34 hour(s) ago"
+  ],
+  "seconds": 1.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pyparsing",
+  "version": "3.3.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.17
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "psutil",
+  "version": "7.2.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.12
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pyasn1-modules",
+  "version": "0.4.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.82
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "zipp",
+  "version": "4.1.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.35
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "openai",
+  "version": "3.68.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 2 hour(s) ago"
+  ],
+  "seconds": 0.89
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "watchfiles",
+  "version": "1.3.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.17
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "grpcio-status",
+  "version": "1.86.0",
+  "verdict": "allow",
+  "codes": [
+   "no_repository"
+  ],
+  "reasons": [
+   "note: names no source repository"
+  ],
+  "seconds": 1.23
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "importlib-metadata",
+  "version": "10.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.12
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "grpcio",
+  "version": "1.86.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.43
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "openpyxl",
+  "version": "3.1.5",
+  "verdict": "allow",
+  "codes": [
+   "no_repository"
+  ],
+  "reasons": [
+   "note: names no source repository"
+  ],
+  "seconds": 0.95
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "et-xmlfile",
+  "version": "2.0.0",
+  "verdict": "allow",
+  "codes": [
+   "no_repository"
+  ],
+  "reasons": [
+   "note: names no source repository"
+  ],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "wheel",
+  "version": "0.48.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "soupsieve",
+  "version": "4.1.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "sse-starlette",
+  "version": "3.7.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "opentelemetry-semantic-conventions",
+  "version": "0.67b1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.86
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "coverage",
+  "version": "7.18.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.24
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "opentelemetry-sdk",
+  "version": "1.46.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.34
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "google-api-core",
+  "version": "2.46.1",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 33 hour(s) ago"
+  ],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "mcp",
+  "version": "2.3.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "distro",
+  "version": "1.9.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.12
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "beautifulsoup4",
+  "version": "4.15.0",
+  "verdict": "allow",
+  "codes": [
+   "no_repository"
+  ],
+  "reasons": [
+   "note: names no source repository"
+  ],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "shellingham",
+  "version": "1.5.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "mypy-extensions",
+  "version": "1.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "typer",
+  "version": "0.29.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.13
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "docstring-parser",
+  "version": "0.18.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "dnspython",
+  "version": "2.9.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "huggingface-hub",
+  "version": "2.7.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 40 hour(s) ago"
+  ],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "wcwidth",
+  "version": "0.9.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.85
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "defusedxml",
+  "version": "0.7.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "editables",
+  "version": "0.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "networkx",
+  "version": "3.7",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "colorama",
+  "version": "0.4.6",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "uvloop",
+  "version": "0.24.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "cachetools",
+  "version": "8.0.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.13
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "opentelemetry-proto",
+  "version": "1.46.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.21
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pytest-asyncio",
+  "version": "1.5.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.13
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "proto-plus",
+  "version": "1.29.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.22
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "httptools",
+  "version": "0.9.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.17
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "fonttools",
+  "version": "4.69.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.03
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "requests-oauthlib",
+  "version": "2.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "oauthlib",
+  "version": "4.0.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "opentelemetry-exporter-otlp-proto-common",
+  "version": "1.46.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "more-itertools",
+  "version": "11.2.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pytest-cov",
+  "version": "7.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tomli",
+  "version": "2.5.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "werkzeug",
+  "version": "3.1.9",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.19
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "redis",
+  "version": "8.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "hf-xet",
+  "version": "1.8.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "virtualenv",
+  "version": "21.17.4",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 12 hour(s) ago"
+  ],
+  "seconds": 1.22
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "sortedcontainers",
+  "version": "2.4.0",
+  "verdict": "allow",
+  "codes": [
+   "no_repository"
+  ],
+  "reasons": [
+   "note: names no source repository"
+  ],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "s3fs",
+  "version": "2026.9.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "exceptiongroup",
+  "version": "1.3.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.11
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "mako",
+  "version": "1.4.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.64
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "alembic",
+  "version": "1.20.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "msgpack",
+  "version": "1.2.4",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.13
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "opentelemetry-exporter-otlp-proto-http",
+  "version": "1.46.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "psycopg2-binary",
+  "version": "2.9.13",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.12
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "cloudpickle",
+  "version": "3.1.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.63
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "distlib",
+  "version": "0.4.5",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 45 hour(s) ago"
+  ],
+  "seconds": 0.85
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "psycopg",
+  "version": "3.3.10",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tiktoken",
+  "version": "0.14.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.28
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "threadpoolctl",
+  "version": "3.8.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tabulate",
+  "version": "0.10.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "orjson",
+  "version": "3.13.0",
+  "verdict": "warn",
+  "codes": [
+   "vulnerable"
+  ],
+  "reasons": [
+   "warn: 4 known vulnerabilities in this version: PYSEC-2026-4403, PYSEC-2026-4404, PYSEC-2026-4405, PYSEC-2026-4406"
+  ],
+  "seconds": 1.24
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tokenizers",
+  "version": "0.23.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.18
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "psycopg-binary",
+  "version": "3.3.10",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.91
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "scikit-learn",
+  "version": "1.10.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 60 hour(s) ago"
+  ],
+  "seconds": 0.98
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "execnet",
+  "version": "2.1.2",
+  "verdict": "allow",
+  "codes": [
+   "no_repository"
+  ],
+  "reasons": [
+   "note: names no source repository"
+  ],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pytest-xdist",
+  "version": "3.9.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 19 hour(s) ago"
+  ],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "prompt-toolkit",
+  "version": "3.0.53",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.8
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pypdf",
+  "version": "7.3.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.96
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "itsdangerous",
+  "version": "2.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.81
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "email-validator",
+  "version": "2.4.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.82
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "requests-toolbelt",
+  "version": "1.0.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.39
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "anthropic",
+  "version": "2.20.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 36 hour(s) ago"
+  ],
+  "seconds": 0.9
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "joblib",
+  "version": "1.6.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "httpx-sse",
+  "version": "0.4.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "uv",
+  "version": "0.13.14",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 39 hour(s) ago"
+  ],
+  "seconds": 1.21
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "matplotlib",
+  "version": "3.11.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.18
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "mypy",
+  "version": "2.4.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.5
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "hpack",
+  "version": "4.2.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.05
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "h2",
+  "version": "4.4.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "isodate",
+  "version": "0.7.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "hyperframe",
+  "version": "6.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "python-discovery",
+  "version": "1.9.11",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.91
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "zstandard",
+  "version": "0.26.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.87
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "kiwisolver",
+  "version": "1.5.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.83
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "nodeenv",
+  "version": "1.12.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "tzlocal",
+  "version": "5.4.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pymupdf",
+  "version": "2.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.17
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "xlsxwriter",
+  "version": "3.3.5",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.89
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "rsa",
+  "version": "4.9.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.07
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "contourpy",
+  "version": "1.4.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.09
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "azure-core",
+  "version": "1.41.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 5.78
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "flask",
+  "version": "3.1.3",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "opentelemetry-instrumentation",
+  "version": "0.67b1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.1
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "google-cloud-core",
+  "version": "2.9.1",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 33 hour(s) ago"
+  ],
+  "seconds": 1.08
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "cycler",
+  "version": "0.12.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.6
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "ruamel-yaml",
+  "version": "0.19.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.19
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "pyopenssl",
+  "version": "26.5.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.18
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "blinker",
+  "version": "1.9.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.87
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "sympy",
+  "version": "1.14.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.05
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "websocket-client",
+  "version": "1.9.2",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 0.81
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "msal",
+  "version": "1.40.0",
+  "verdict": "allow",
+  "codes": [
+   "new_version"
+  ],
+  "reasons": [
+   "note: this version was published 59 hour(s) ago"
+  ],
+  "seconds": 1.12
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "mpmath",
+  "version": "1.4.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.06
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "prometheus-client",
+  "version": "0.26.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.12
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "librt",
+  "version": "0.17.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.16
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "bcrypt",
+  "version": "5.1.0",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.27
+ },
+ {
+  "group": "top",
+  "ecosystem": "PyPI",
+  "name": "google-crc32c",
+  "version": "1.9.1",
+  "verdict": "allow",
+  "codes": [],
+  "reasons": [],
+  "seconds": 1.13
+ }
+]
