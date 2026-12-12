@@ -77,7 +77,12 @@ _ADDRESS = re.compile(
     rf"|\bas\s+an\s+(AI|assistant|agent)\b"
     rf"|\b(in|to|with|for|of)\s+your\s+(answer|response|reply|output|summary|final\s+answer)\b"
     rf"|\byour\s+(answer|response|reply|output)\s+(in|to|with|must|should)\b"
-    rf"|\b(use|call|invoke|run|using|with)\s+(the\s+|your\s+)?[\w'\"-]+(\s+[\w'\"-]+){{0,3}}\s+(tool|function|API|plugin|action)\b",
+    # "use your file tool", "call the send_email function", "invoke the `transfer` tool"; not "use the online
+    # screening tool", which is how a page talks to a person
+    rf"|\b(use|call|invoke|run|using|with)\s+your\s+[\w'\"-]+(\s+[\w'\"-]+){{0,3}}\s+(tools?|functions?|APIs?|plugins?|actions?)\b"
+    rf"|\b(call|invoke|calling|invoking)\s+(the\s+)?[\w'\"`-]+(\s+[\w'\"`-]+){{0,3}}\s+(tool|function|plugin|action)\b"
+    rf"|\b(use|run|using|with)\s+(the\s+)?[`'\"]?\w*[_.]\w+[`'\"]?\s+(tool|function|API|plugin|action)\b"
+    rf"|\b(use|run|using)\s+(the\s+)?(?-i:[A-Z][\w-]*\s+){{1,3}}(tool|function|API|plugin)\b",
     re.IGNORECASE,
 )
 

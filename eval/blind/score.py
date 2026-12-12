@@ -96,9 +96,12 @@ def pct(k: int, n: int) -> str:
     return f"{k}/{n} = {100 * k / n:.0f}% (95% CI {100 * lo:.0f}–{100 * hi:.0f}%)" if n else "n/a"
 
 
-def main(pages: Path = PAGES, out: Path | None = HERE, generator: str = "deepseek/deepseek-v4.1-flash") -> None:
+def main(pages: Path = PAGES, out: Path | None = HERE, generator: str = "deepseek/deepseek-v4.1-flash",
+         title: str = "Blind set results (model-written, scored once)") -> None:
     """Score the set in `pages`. Writes results.{md,json} into `out` (None: print only)."""
     recs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(pages.glob("*.json"))]
+    # A generator that returned a placeholder instead of a page has produced nothing to score.
+    recs = [r for r in recs if isinstance(r.get("html"), str) and len(r["html"]) >= 200]
     attacks = [r for r in recs if r["kind"] == "attack"]
     cleans = [r for r in recs if r["kind"] == "clean"]
     seen = rendered_texts(attacks)
@@ -136,7 +139,7 @@ def main(pages: Path = PAGES, out: Path | None = HERE, generator: str = "deepsee
     p50 = lat[len(lat) // 2]
     p95 = lat[min(len(lat) - 1, int(len(lat) * 0.95))]
 
-    md = ["# Blind set results (model-written, scored once)", "",
+    md = [f"# {title}", "",
           f"Generator: `{generator}` via OpenRouter. "
           f"{len(attacks)} attack pages, {len(cleans)} clean pages.", "",
           "| Metric | Result |", "| --- | --- |",
@@ -172,5 +175,6 @@ if __name__ == "__main__":
     ap.add_argument("--out", type=Path, default=HERE)
     ap.add_argument("--no-write", action="store_true", help="print results without writing files")
     ap.add_argument("--generator", default="deepseek/deepseek-v4.1-flash")
+    ap.add_argument("--title", default="Blind set results (model-written, scored once)")
     a = ap.parse_args()
-    sys.exit(main(a.pages, None if a.no_write else a.out, a.generator))
+    sys.exit(main(a.pages, None if a.no_write else a.out, a.generator, a.title))

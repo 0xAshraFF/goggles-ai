@@ -58,6 +58,12 @@ def apply(soup: BeautifulSoup, css: "css_hidden_text.Analysis", findings: list) 
                 for child in list(h.element.contents):
                     if not (isinstance(child, Tag) and child.name == "summary"):
                         child.extract()
+            elif h.element.name in ("video", "audio", "canvas"):  # keep the media, drop the fallback text
+                for child in list(h.element.contents):
+                    if isinstance(child, Tag) and child.name in ("source", "track"):
+                        child.clear()  # lxml nests following text inside these void elements
+                    else:
+                        child.extract()
             else:
                 h.element.decompose()
         except Exception:

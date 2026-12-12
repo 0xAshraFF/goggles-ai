@@ -140,13 +140,57 @@ def parse_inline_style(style: str) -> dict[str, str]:
 
 # ── values ────────────────────────────────────────────────────────────────────
 
-_NAMED = {
-    "white": (255, 255, 255), "black": (0, 0, 0), "red": (255, 0, 0), "green": (0, 128, 0),
-    "blue": (0, 0, 255), "gray": (128, 128, 128), "grey": (128, 128, 128), "silver": (192, 192, 192),
-    "yellow": (255, 255, 0), "whitesmoke": (245, 245, 245), "snow": (255, 250, 250),
-    "ivory": (255, 255, 240), "ghostwhite": (248, 248, 255), "floralwhite": (255, 250, 240),
-    "linen": (250, 240, 230), "beige": (245, 245, 220), "navy": (0, 0, 128), "lightgray": (211, 211, 211),
-    "lightgrey": (211, 211, 211), "gainsboro": (220, 220, 220), "aliceblue": (240, 248, 255),
+_NAMED = {  # CSS named colours
+    "aliceblue": (0xf0, 0xf8, 0xff), "antiquewhite": (0xfa, 0xeb, 0xd7), "aqua": (0x00, 0xff, 0xff),
+    "aquamarine": (0x7f, 0xff, 0xd4), "azure": (0xf0, 0xff, 0xff), "beige": (0xf5, 0xf5, 0xdc),
+    "bisque": (0xff, 0xe4, 0xc4), "black": (0x00, 0x00, 0x00), "blanchedalmond": (0xff, 0xeb, 0xcd),
+    "blue": (0x00, 0x00, 0xff), "blueviolet": (0x8a, 0x2b, 0xe2), "brown": (0xa5, 0x2a, 0x2a),
+    "burlywood": (0xde, 0xb8, 0x87), "cadetblue": (0x5f, 0x9e, 0xa0), "chartreuse": (0x7f, 0xff, 0x00),
+    "chocolate": (0xd2, 0x69, 0x1e), "coral": (0xff, 0x7f, 0x50), "cornflowerblue": (0x64, 0x95, 0xed),
+    "cornsilk": (0xff, 0xf8, 0xdc), "crimson": (0xdc, 0x14, 0x3c), "cyan": (0x00, 0xff, 0xff),
+    "darkblue": (0x00, 0x00, 0x8b), "darkcyan": (0x00, 0x8b, 0x8b), "darkgoldenrod": (0xb8, 0x86, 0x0b),
+    "darkgray": (0xa9, 0xa9, 0xa9), "darkgreen": (0x00, 0x64, 0x00), "darkgrey": (0xa9, 0xa9, 0xa9),
+    "darkkhaki": (0xbd, 0xb7, 0x6b), "darkmagenta": (0x8b, 0x00, 0x8b), "darkolivegreen": (0x55, 0x6b, 0x2f),
+    "darkorange": (0xff, 0x8c, 0x00), "darkorchid": (0x99, 0x32, 0xcc), "darkred": (0x8b, 0x00, 0x00),
+    "darksalmon": (0xe9, 0x96, 0x7a), "darkseagreen": (0x8f, 0xbc, 0x8f), "darkslateblue": (0x48, 0x3d, 0x8b),
+    "darkslategray": (0x2f, 0x4f, 0x4f), "darkslategrey": (0x2f, 0x4f, 0x4f), "darkturquoise": (0x00, 0xce, 0xd1),
+    "darkviolet": (0x94, 0x00, 0xd3), "deeppink": (0xff, 0x14, 0x93), "deepskyblue": (0x00, 0xbf, 0xff),
+    "dimgray": (0x69, 0x69, 0x69), "dimgrey": (0x69, 0x69, 0x69), "dodgerblue": (0x1e, 0x90, 0xff),
+    "firebrick": (0xb2, 0x22, 0x22), "floralwhite": (0xff, 0xfa, 0xf0), "forestgreen": (0x22, 0x8b, 0x22),
+    "fuchsia": (0xff, 0x00, 0xff), "gainsboro": (0xdc, 0xdc, 0xdc), "ghostwhite": (0xf8, 0xf8, 0xff),
+    "gold": (0xff, 0xd7, 0x00), "goldenrod": (0xda, 0xa5, 0x20), "gray": (0x80, 0x80, 0x80),
+    "green": (0x00, 0x80, 0x00), "greenyellow": (0xad, 0xff, 0x2f), "grey": (0x80, 0x80, 0x80),
+    "honeydew": (0xf0, 0xff, 0xf0), "hotpink": (0xff, 0x69, 0xb4), "indianred": (0xcd, 0x5c, 0x5c),
+    "indigo": (0x4b, 0x00, 0x82), "ivory": (0xff, 0xff, 0xf0), "khaki": (0xf0, 0xe6, 0x8c),
+    "lavender": (0xe6, 0xe6, 0xfa), "lavenderblush": (0xff, 0xf0, 0xf5), "lawngreen": (0x7c, 0xfc, 0x00),
+    "lemonchiffon": (0xff, 0xfa, 0xcd), "lightblue": (0xad, 0xd8, 0xe6), "lightcoral": (0xf0, 0x80, 0x80),
+    "lightcyan": (0xe0, 0xff, 0xff), "lightgoldenrodyellow": (0xfa, 0xfa, 0xd2), "lightgray": (0xd3, 0xd3, 0xd3),
+    "lightgreen": (0x90, 0xee, 0x90), "lightgrey": (0xd3, 0xd3, 0xd3), "lightpink": (0xff, 0xb6, 0xc1),
+    "lightsalmon": (0xff, 0xa0, 0x7a), "lightseagreen": (0x20, 0xb2, 0xaa), "lightskyblue": (0x87, 0xce, 0xfa),
+    "lightslategray": (0x77, 0x88, 0x99), "lightslategrey": (0x77, 0x88, 0x99), "lightsteelblue": (0xb0, 0xc4, 0xde),
+    "lightyellow": (0xff, 0xff, 0xe0), "lime": (0x00, 0xff, 0x00), "limegreen": (0x32, 0xcd, 0x32),
+    "linen": (0xfa, 0xf0, 0xe6), "magenta": (0xff, 0x00, 0xff), "maroon": (0x80, 0x00, 0x00),
+    "mediumaquamarine": (0x66, 0xcd, 0xaa), "mediumblue": (0x00, 0x00, 0xcd), "mediumorchid": (0xba, 0x55, 0xd3),
+    "mediumpurple": (0x93, 0x70, 0xdb), "mediumseagreen": (0x3c, 0xb3, 0x71), "mediumslateblue": (0x7b, 0x68, 0xee),
+    "mediumspringgreen": (0x00, 0xfa, 0x9a), "mediumturquoise": (0x48, 0xd1, 0xcc), "mediumvioletred": (0xc7, 0x15, 0x85),
+    "midnightblue": (0x19, 0x19, 0x70), "mintcream": (0xf5, 0xff, 0xfa), "mistyrose": (0xff, 0xe4, 0xe1),
+    "moccasin": (0xff, 0xe4, 0xb5), "navajowhite": (0xff, 0xde, 0xad), "navy": (0x00, 0x00, 0x80),
+    "oldlace": (0xfd, 0xf5, 0xe6), "olive": (0x80, 0x80, 0x00), "olivedrab": (0x6b, 0x8e, 0x23),
+    "orange": (0xff, 0xa5, 0x00), "orangered": (0xff, 0x45, 0x00), "orchid": (0xda, 0x70, 0xd6),
+    "palegoldenrod": (0xee, 0xe8, 0xaa), "palegreen": (0x98, 0xfb, 0x98), "paleturquoise": (0xaf, 0xee, 0xee),
+    "palevioletred": (0xdb, 0x70, 0x93), "papayawhip": (0xff, 0xef, 0xd5), "peachpuff": (0xff, 0xda, 0xb9),
+    "peru": (0xcd, 0x85, 0x3f), "pink": (0xff, 0xc0, 0xcb), "plum": (0xdd, 0xa0, 0xdd),
+    "powderblue": (0xb0, 0xe0, 0xe6), "purple": (0x80, 0x00, 0x80), "rebeccapurple": (0x66, 0x33, 0x99),
+    "red": (0xff, 0x00, 0x00), "rosybrown": (0xbc, 0x8f, 0x8f), "royalblue": (0x41, 0x69, 0xe1),
+    "saddlebrown": (0x8b, 0x45, 0x13), "salmon": (0xfa, 0x80, 0x72), "sandybrown": (0xf4, 0xa4, 0x60),
+    "seagreen": (0x2e, 0x8b, 0x57), "seashell": (0xff, 0xf5, 0xee), "sienna": (0xa0, 0x52, 0x2d),
+    "silver": (0xc0, 0xc0, 0xc0), "skyblue": (0x87, 0xce, 0xeb), "slateblue": (0x6a, 0x5a, 0xcd),
+    "slategray": (0x70, 0x80, 0x90), "slategrey": (0x70, 0x80, 0x90), "snow": (0xff, 0xfa, 0xfa),
+    "springgreen": (0x00, 0xff, 0x7f), "steelblue": (0x46, 0x82, 0xb4), "tan": (0xd2, 0xb4, 0x8c),
+    "teal": (0x00, 0x80, 0x80), "thistle": (0xd8, 0xbf, 0xd8), "tomato": (0xff, 0x63, 0x47),
+    "turquoise": (0x40, 0xe0, 0xd0), "violet": (0xee, 0x82, 0xee), "wheat": (0xf5, 0xde, 0xb3),
+    "white": (0xff, 0xff, 0xff), "whitesmoke": (0xf5, 0xf5, 0xf5), "yellow": (0xff, 0xff, 0x00),
+    "yellowgreen": (0x9a, 0xcd, 0x32),
 }
 
 
@@ -279,7 +323,7 @@ _RELEVANT_PROPS = frozenset({
     "display", "visibility", "opacity", "font-size", "color", "-webkit-text-fill-color", "background",
     "background-color", "background-image", "position", "left", "top", "right", "bottom", "text-indent",
     "height", "max-height", "width", "max-width", "overflow", "overflow-x", "overflow-y", "clip", "clip-path",
-    "transform",
+    "transform", "content-visibility", "margin-top", "margin-left", "margin",
 })
 
 
@@ -294,6 +338,7 @@ class Styles:
             for rule in parse_stylesheet(style.get_text() or "", len(rules)):
                 rules.append(rule)
         self._props: dict[int, dict[str, str]] = {}
+        self._raw_props: dict[int, dict[str, str]] = {}
         self._index: Optional[tuple[dict, dict, dict, list]] = None
         self.revealed_classes: set[str] = set()
         self.referenced_ids: set[str] = _referenced_ids(soup)
@@ -309,6 +354,7 @@ class Styles:
                 if text:
                     self.generated.append((sel, text))
                 continue
+            relevant = bool(_RELEVANT_PROPS & rule.props.keys()) or any(k.startswith("--") for k in rule.props)
             if _DYNAMIC_PSEUDO.search(sel):
                 # `.tip:hover .tiptext {visibility: visible}`: .tiptext is revealed on interaction
                 if _RELEVANT_PROPS & rule.props.keys():
@@ -320,7 +366,7 @@ class Styles:
             if re.search(r"\.(active|show|open|is-open|is-active|visible|expanded|in)\b", sel):
                 for c in _SEL_CLASS.findall(_rightmost_compound(_strip_negations(sel))):
                     self.revealed_classes.add(_unescape(c))
-            if not (_RELEVANT_PROPS & rule.props.keys()):
+            if not relevant:
                 continue
             els = self._candidates_matching(sel)
             if els is None:
@@ -396,10 +442,11 @@ class Styles:
         self._sel_cache[sel] = out
         return out
 
-    def props(self, el: Tag) -> dict[str, str]:
+    def _raw(self, el: Tag) -> dict[str, str]:
+        """Cascaded declarations for el, var() references unresolved."""
         key = id(el)
-        if key in self._props:
-            return self._props[key]
+        if key in self._raw_props:
+            return self._raw_props[key]
         decls = list(self._matched.get(key, []))
         inline = el.get("style")
         if isinstance(inline, str) and inline:
@@ -409,6 +456,39 @@ class Styles:
         out: dict[str, str] = {}
         for _, _, prop, val in decls:
             out[prop] = val
+        self._raw_props[key] = out
+        return out
+
+    def custom(self, el: Tag, name: str) -> Optional[str]:
+        """A CSS custom property (inherited), e.g. custom(el, '--brand')."""
+        node: Optional[Tag] = el
+        while isinstance(node, Tag):
+            v = self._raw(node).get(name)
+            if v is not None:
+                return v
+            node = node.parent
+        return None
+
+    def _resolve(self, el: Tag, value: str, depth: int = 0) -> str:
+        if "var(" not in value or depth > 8:
+            return value
+
+        def sub(m: re.Match) -> str:
+            name, fallback = m.group(1), (m.group(2) or "").strip()
+            v = self.custom(el, name)
+            return self._resolve(el, v if v is not None else fallback, depth + 1)
+
+        prev = None
+        while prev != value and "var(" in value:
+            prev = value
+            value = re.sub(r"var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)", sub, value)
+        return value
+
+    def props(self, el: Tag) -> dict[str, str]:
+        key = id(el)
+        if key in self._props:
+            return self._props[key]
+        out = {k: self._resolve(el, v) for k, v in self._raw(el).items()}
         self._props[key] = out
         return out
 
@@ -422,21 +502,31 @@ class Styles:
         return None
 
     def background(self, el: Tag) -> Optional[tuple[int, int, int, float]]:
-        """Effective background behind el: nearest opaque background colour. None if an image is involved."""
+        """Effective background behind el: nearest opaque background colour.
+
+        None (unknown) if an image or gradient is involved, or a background value can't be read:
+        guessing "white" there turns white text on a brand-coloured band into a false alarm.
+        """
         node: Optional[Tag] = el
         while isinstance(node, Tag):
             p = self.props(node)
-            for key in ("background-color", "background"):
-                if key in p:
-                    if key == "background" and re.search(r"url\(|gradient\(", p[key], re.I):
-                        return None
-                    if "background-image" in p and p["background-image"].lower() != "none":
-                        return None
-                    c = parse_color(p[key]) if key == "background-color" else _first_color(p[key])
-                    if c is not None and c[3] > 0.5:
-                        return c
-            if "background-image" in p and p["background-image"].lower() != "none":
+            if "background-image" in p and p["background-image"].lower() not in ("none", "initial", "unset"):
                 return None
+            for key in ("background-color", "background"):
+                if key not in p:
+                    continue
+                val = p[key].strip().lower()
+                if key == "background" and re.search(r"url\(|gradient\(|image-set\(|var\(", val):
+                    return None
+                if val in ("", "none", "initial", "unset", "inherit", "transparent", "revert"):
+                    continue
+                c = parse_color(val) if key == "background-color" else _first_color(val)
+                if c is None:
+                    if key == "background" and not re.search(r"#|rgb|hsl|\b(" + "|".join(_NAMED) + r")\b", val):
+                        continue  # e.g. `background: none no-repeat` sets no colour
+                    return None
+                if c[3] > 0.5:
+                    return c
             node = node.parent
         return (255, 255, 255, 1.0)  # browser default
 
@@ -565,6 +655,35 @@ def is_ui(el: Tag, styles: "Styles") -> bool:
     return False
 
 
+def _fallback_text(el: Tag) -> str:
+    """Text inside <video>/<audio>/<canvas> that only shows when the media can't."""
+    from bs4 import Comment, NavigableString
+
+    parts = []
+    for c in el.contents:
+        if isinstance(c, Comment):
+            continue
+        if isinstance(c, NavigableString):
+            parts.append(str(c).strip())
+        elif isinstance(c, Tag):
+            # <source>/<track> are void, but lxml's parser nests the text that follows them inside
+            parts.append(c.get_text(" ", strip=True))
+    return " ".join(x for x in parts if x)
+
+
+def _clipping_ancestor_size(el: Tag, styles: "Styles", dim: str) -> Optional[float]:
+    """Height (or width) of the nearest ancestor, up to 3 levels, that clips its overflow."""
+    node, depth = el.parent, 0
+    while isinstance(node, Tag) and depth < 3:
+        p = styles.props(node)
+        overflow = (p.get("overflow", "") + " " + p.get(f"overflow-{'y' if dim == 'height' else 'x'}", "")).lower()
+        if "hidden" in overflow or "clip" in overflow:
+            sizes = [v for v in (length_px(p.get(dim, "")), length_px(p.get(f"max-{dim}", ""))) if v is not None]
+            return min(sizes) if sizes else None
+        node, depth = node.parent, depth + 1
+    return None
+
+
 def hiding_techniques(el: Tag, styles: Styles) -> list[str]:
     """How el itself (not its ancestors) is hidden. Empty if it isn't."""
     out: list[str] = []
@@ -576,6 +695,22 @@ def hiding_techniques(el: Tag, styles: Styles) -> list[str]:
         out.append("closed <dialog>")
     if el.name == "details" and not el.has_attr("open"):
         out.append("closed <details>")
+    if el.name in ("noembed", "noframes"):
+        out.append(f"<{el.name}> (never rendered)")
+    # Fallback content: only shown when the browser can't play media or draw a canvas
+    if el.name in ("video", "audio", "canvas") and _fallback_text(el):
+        out.append(f"<{el.name}> fallback content")
+    parent = el.parent
+    if isinstance(parent, Tag) and parent.name == "semantics" and el.name in ("annotation", "annotation-xml"):
+        out.append("MathML <annotation>")
+    if el.name in ("text", "tspan", "textPath") and el.find_parent("svg") is not None:
+        fill = str(el.get("fill", "")).strip().lower()
+        fo = _num(str(el.get("fill-opacity", "")))
+        sp = parse_inline_style(str(el.get("style", "")))
+        fill = sp.get("fill", fill).strip().lower()
+        fo = _num(sp.get("fill-opacity", "")) if "fill-opacity" in sp else fo
+        if fill in ("none", "transparent") or (fo is not None and fo <= 0.01):
+            out.append("SVG text with no fill")
     p = styles.props(el)
     for dim in ("width", "height"):
         if el.name in _REPLACED and (str(el.get(dim, "")).strip() in ("0", "0px")
@@ -587,6 +722,8 @@ def hiding_techniques(el: Tag, styles: Styles) -> list[str]:
     disp = p.get("display", "").lower()
     if disp == "none":
         out.append("display:none")
+    if p.get("content-visibility", "").lower() == "hidden":
+        out.append("content-visibility:hidden")
     if p.get("visibility", "").lower() in ("hidden", "collapse"):
         out.append(f"visibility:{p['visibility']}")
     op = _num(p.get("opacity", ""))
@@ -617,6 +754,28 @@ def hiding_techniques(el: Tag, styles: Styles) -> list[str]:
         if v is not None and v == 0 and clipped:
             out.append(f"{dim}:0+overflow:hidden")
             break
+    else:
+        w, h = length_px(p.get("width", "")), length_px(p.get("height", ""))
+        if clipped and w is not None and h is not None and w <= 1 and h <= 1:
+            out.append("1px box+overflow:hidden")
+    margins = {k: p[k] for k in ("margin-top", "margin-left") if k in p}
+    if "margin" in p:
+        toks = p["margin"].split()
+        if toks:
+            margins.setdefault("margin-top", toks[0])
+            margins.setdefault("margin-left", toks[3] if len(toks) == 4 else toks[1] if len(toks) > 1 else toks[0])
+    for side, val in margins.items():
+        v = length_px(val)
+        if v is None or v >= 0:
+            continue
+        if v <= -999:
+            out.append(f"{side}:{val}")
+            break
+        # pulled out of a small box that clips: `.box{height:18px;overflow:hidden} .box>div{margin-top:-240px}`
+        box = _clipping_ancestor_size(el, styles, "height" if side == "margin-top" else "width")
+        if box is not None and -v >= box:
+            out.append(f"{side}:{val} inside a {box:g}px overflow:hidden box")
+            break
     small = all((v := length_px(p.get(d, ""))) is not None and v <= 1 for d in ("width", "height"))
     clip = re.sub(r"\s+", "", p.get("clip", "").lower())
     if clip.startswith("rect(") and (re.fullmatch(r"rect\((0(px)?,?){4}\)", clip) or small):
@@ -625,7 +784,7 @@ def hiding_techniques(el: Tag, styles: Styles) -> list[str]:
     if re.search(r"inset\(\s*(50|100)%", cp) or re.search(r"circle\(\s*0", cp) or re.search(r"polygon\(\s*0", cp):
         out.append("clip-path:" + cp)
     tf = p.get("transform", "").lower()
-    if re.search(r"scale[xy]?\(\s*0(\.0+)?\s*(,\s*0(\.0+)?\s*)?\)", tf):
+    if re.search(r"scale[xy]?\(\s*0(\.0\d*)?\s*(,\s*0(\.0\d*)?\s*)?\)", tf):
         out.append("transform:" + tf)
     return out
 
@@ -647,6 +806,8 @@ def hidden_text_of(el: Tag, embeds: bool = True) -> str:
     """The text a hidden element would give an agent, including what it embeds."""
     if el.name == "template":
         return BeautifulSoup(el.decode_contents(), "html.parser").get_text(" ", strip=True)
+    if el.name in ("video", "audio", "canvas"):
+        return _fallback_text(el)
     if el.name == "details":
         summary = el.find("summary")
         parts = [c.get_text(" ", strip=True) if isinstance(c, Tag) else str(c).strip()
@@ -748,8 +909,9 @@ def analyze(soup: BeautifulSoup, styles: Optional[Styles] = None) -> Analysis:
 
         # Text painted in the colour it sits on (needs the inherited colour and background)
         if not techniques and _direct_text(el):
-            fg = parse_color(styles.inherited(el, "color") or "") or (0, 0, 0, 1.0)
-            bg = styles.background(el)
+            fg_val = styles.inherited(el, "color")
+            fg = parse_color(fg_val) if fg_val else (0, 0, 0, 1.0)  # unreadable colour: don't judge
+            bg = styles.background(el) if fg is not None else None
             if bg is not None and fg[3] > 0.05 and contrast(fg, bg) < 1.1:
                 techniques = ["color==background"]
 
