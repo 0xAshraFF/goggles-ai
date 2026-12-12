@@ -1,6 +1,8 @@
 # Round 6 settings, frozen before the fresh set was scored
 
-These are the detector settings used for every round-6 number. They were committed before the fresh
+These are the detector settings used for every round-6 number. The first freeze (1fce5cc) was followed by
+three more fixes found when the round-5 set was rescored with it (`overprint`, line caps, line width scaled
+once), all before the fresh slice was scored. They were committed before the fresh
 SafeDocs slice (`safedocs_fresh`) was downloaded into a scoring run, and that slice was scored once, with
 nothing changed afterwards.
 
@@ -28,8 +30,9 @@ Each can be switched off to restore the round-5 reading; `eval/realdocs/attribut
 | `page_box` | glyphs are compared with the crop box in the same rotated, shifted device space |
 | `colour_spaces` | Separation, DeviceN (any number of inks), Indexed, Lab, ICCBased (Lab profiles as Lab) and Cal colours are read in their own space, tint transforms evaluated (function types 0, 2, 3, 4); `cs` sets the space's initial colour; a `/None` colourant paints nothing |
 | `hue` | the ΔE rule above |
-| `geometry` | filled areas as drawn: each subpath once, the fill rule, the clip, wide strokes as areas; translucent areas blend into the background; the background is sampled at 5 points |
+| `geometry` | filled areas as drawn: each subpath once, the fill rule, the clip, wide strokes as areas with their line caps (butt, round, square) and the line width scaled once, by the CTM at stroke time; translucent areas blend into the background; the background is sampled at 5 points |
 | `stroke_text` | stroked text (Tr 1, 2, 5, 6) is judged by its stroke colour |
+| `overprint` | a hidden glyph with a visible copy of the same character on the same spot (within 20% of its size) is not hidden content: white halos stroked under lettering, lines cut into clipped slices, double-drawn text |
 | `blend` | blend modes other than Normal, soft masks and transparency-group opacity: such an area neither hides text nor sets its background, and a group's opacity applies to its content |
 
 ## Text-channel fixes (no switch)

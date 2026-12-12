@@ -22,7 +22,7 @@ from pathlib import Path
 
 from eval.realdocs.score_clean import CT, DATA, HERE, _load
 
-FIX_NAMES = ["page_box", "colour_spaces", "hue", "geometry", "stroke_text", "blend"]
+FIX_NAMES = ["page_box", "colour_spaces", "hue", "geometry", "stroke_text", "blend", "overprint"]
 
 
 def _scan(entry, config: dict):

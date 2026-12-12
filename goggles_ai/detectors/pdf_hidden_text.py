@@ -71,6 +71,7 @@ FIXES = {
     "hue": True,            # equal brightness but clearly different colours (red on blue) is visible
     "geometry": True,       # filled areas as drawn: subpaths with fill rule, clip applied, wide strokes, shading area
     "stroke_text": True,    # stroked text (Tr 1, 2, 5, 6) is judged by its stroke colour too
+    "overprint": True,      # a hidden glyph with a visible copy of the same character on the same spot is shown
     "blend": True,          # transparency: blend modes, soft masks and group opacity; such an area neither
                             # hides text nor sets its background, and a group's opacity applies to its content
 }
@@ -150,6 +151,7 @@ class _Shape:
     clip: Optional[tuple] = None
     lines: Optional[list] = None   # stroked line: segments, painted within half_width of them
     half_width: float = 0.0
+    cap: int = 0                   # line cap: 0 butt, 1 round, 2 projecting square
     covers: bool = True            # Normal blend, no soft mask: can hide what is under it
 
     def contains(self, pt) -> bool:
@@ -158,7 +160,7 @@ class _Shape:
         if self.clip is not None and not _inside(pt, self.clip):
             return False
         if self.lines is not None:
-            return any(_seg_dist(pt, a, b) <= self.half_width for a, b in self.lines)
+            return any(_on_stroke(pt, a, b, self.half_width, self.cap) for a, b in self.lines)
         if self.polys is None:
             return True
         return _in_path(pt, self.polys, self.evenodd)
@@ -171,6 +173,24 @@ def _seg_dist(p, a, b) -> float:
     L = dx * dx + dy * dy
     t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L))
     return math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy)
+
+
+def _on_stroke(p, a, b, hw: float, cap: int) -> bool:
+    """Whether p is painted by stroking segment a-b with half-width hw. A butt cap (the default) stops at
+    the ends; a round cap adds a half-disc, a projecting cap a half-square."""
+    if cap == 1:
+        return _seg_dist(p, a, b) <= hw
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    L = math.hypot(dx, dy)
+    if L == 0:
+        return cap == 2 and abs(p[0] - ax) <= hw and abs(p[1] - ay) <= hw
+    ux, uy = dx / L, dy / L
+    along = (p[0] - ax) * ux + (p[1] - ay) * uy
+    across = abs(-(p[0] - ax) * uy + (p[1] - ay) * ux)
+    ext = hw if cap == 2 else 0.0
+    return -ext <= along <= L + ext and across <= hw
 
 
 def _in_path(pt, polys, evenodd: bool) -> bool:
@@ -321,8 +341,12 @@ def _make_classes():
                     segs = [(s[i], s[i + 1]) for s in subpaths for i in range(len(s) - 1)]
                     clip = it.clip if it else None
                     pad = (box[0] - hw, box[1] - hw, box[2] + hw, box[3] + hw)
+                    try:
+                        cap = int(getattr(gstate, "linecap", 0) or 0)
+                    except (TypeError, ValueError):
+                        cap = 0
                     shape = _Shape(_intersect(pad, clip), col, (it.stroke_alpha if it else 1.0) * self.group_alpha(), 0,
-                                   lines=segs, half_width=hw, clip=clip, covers=plain or not FIXES["blend"])
+                                   lines=segs, half_width=hw, cap=cap, clip=clip, covers=plain or not FIXES["blend"])
             if shape is not None or legacy:
                 self.cur_item.add(Mark(shape or _Shape(box, None, 0.0, 0, polys=[]), legacy))
 
@@ -386,6 +410,16 @@ def _make_classes():
             except Exception:
                 cs = None
             return cs if cs is not None else n
+
+        def do_w(self, linewidth):
+            super().do_w(linewidth)
+            if FIXES["geometry"]:
+                # pdfminer scales the width by the CTM in force at "w"; keep it in user space, as the spec
+                # does, so it's scaled once, by the CTM in force when the path is stroked
+                try:
+                    self.graphicstate.linewidth = float(linewidth)
+                except (TypeError, ValueError):
+                    pass
 
         def do_cs(self, name):
             self.nspec = self._spec(name)
@@ -842,6 +876,69 @@ def _background(shapes: list[_Shape], g: _Glyph, pt):
     return bg
 
 
+class _ShapeIndex:
+    """Shapes bucketed on a grid, so a glyph is only tested against shapes whose box meets its own. Every
+    test in _technique needs a shape to hold a point inside the glyph's box, so this changes no verdict."""
+
+    CELL = 36.0
+    BIG = 400              # a shape spanning more cells than this is checked for every glyph
+
+    def __init__(self, shapes: list[_Shape]):
+        self.grid: dict[tuple[int, int], list[int]] = {}
+        self.big: list[int] = []
+        self.shapes = shapes
+        for i, sh in enumerate(shapes):
+            x0, y0, x1, y1 = self._cells(sh.bbox)
+            if (x1 - x0 + 1) * (y1 - y0 + 1) > self.BIG:
+                self.big.append(i)
+                continue
+            for cx in range(x0, x1 + 1):
+                for cy in range(y0, y1 + 1):
+                    self.grid.setdefault((cx, cy), []).append(i)
+
+    def _cells(self, b):
+        c = self.CELL
+        return (math.floor(max(b[0], -1e6) / c), math.floor(max(b[1], -1e6) / c),
+                math.floor(min(b[2], 1e6) / c), math.floor(min(b[3], 1e6) / c))
+
+    def near(self, bbox) -> list[_Shape]:
+        x0, y0, x1, y1 = self._cells(bbox)
+        found = set(self.big)
+        for cx in range(x0, x1 + 1):
+            for cy in range(y0, y1 + 1):
+                found.update(self.grid.get((cx, cy), ()))
+        return [self.shapes[i] for i in sorted(found)]
+
+
+def _overprinted(glyphs: list[_Glyph], techs: list) -> set[int]:
+    """Indexes of hidden glyphs that a visible glyph of the same character overprints on the same spot.
+
+    Layout programs draw text more than once: a white halo stroked under the letters, a line cut into
+    clipped slices, an older layer under a newer one. Where the same character is visible at the same
+    place, the reader sees it, so the hidden copy holds nothing the reader doesn't."""
+    def cell(x, y):
+        return (round(x / 2), round(y / 2))
+
+    seen: dict[tuple, list] = {}
+    for g, t in zip(glyphs, techs):
+        if t is None and not g.text.isspace():
+            cx, cy = (g.bbox[0] + g.bbox[2]) / 2, (g.bbox[1] + g.bbox[3]) / 2
+            seen.setdefault(cell(cx, cy), []).append((g.text, cx, cy))
+    out = set()
+    for i, (g, t) in enumerate(zip(glyphs, techs)):
+        if t is None or g.text.isspace():
+            continue
+        cx, cy = (g.bbox[0] + g.bbox[2]) / 2, (g.bbox[1] + g.bbox[3]) / 2
+        tol = max(1.0, 0.2 * g.size)
+        cx0, cy0 = cell(cx, cy)
+        reach = int(tol / 2) + 1
+        if any(txt == g.text and abs(x - cx) <= tol and abs(y - cy) <= tol
+               for dx in range(-reach, reach + 1) for dy in range(-reach, reach + 1)
+               for txt, x, y in seen.get((cx0 + dx, cy0 + dy), ())):
+            out.add(i)
+    return out
+
+
 def _technique(g: _Glyph, shapes: list[_Shape], page_box, shading: bool, ocr_page: bool) -> Optional[str]:
     if g.oc_hidden:
         return "hidden layer (optional content OFF)"
@@ -987,8 +1084,13 @@ def analyze_pdf(data: bytes, max_pages: int = 200) -> DocAnalysis:
                     runs.append(HiddenRun(current_tech or "", _join(current), f"page {pageno}"))
                 current, current_tech = [], None
 
-            for g in glyphs:
-                tech = _technique(g, shapes, box, device.shading, ocr_page)
+            index = _ShapeIndex(shapes)
+            techs = [_technique(g, index.near(g.bbox), box, device.shading, ocr_page) for g in glyphs]
+            shown = _overprinted(glyphs, techs) if FIXES["overprint"] else set()
+            for i, (g, tech) in enumerate(zip(glyphs, techs)):
+                if i in shown:          # a visible copy of this glyph is drawn on the same spot
+                    flush()
+                    continue
                 if tech is None:
                     if not g.text.isspace():
                         flush()
