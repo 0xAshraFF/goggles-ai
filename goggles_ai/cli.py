@@ -82,12 +82,28 @@ def _policy(args) -> Optional[ScanPolicy]:
 
 def _scan_target(target: str, args) -> ScanResult:
     hs, policy = _handlers(args), _policy(args)
+    vi = getattr(args, "visible_injection", False)
     if target.startswith(("http://", "https://")):
-        return scan_url(target, policy=policy, on_alert=hs, render=args.render)
+        return scan_url(target, policy=policy, on_alert=hs, render=args.render, visible_injection=vi)
     if target == "-":
         data = sys.stdin.read()
-        return scan(data, content_type=args.content_type, policy=policy, on_alert=hs, source="stdin")
-    return scan_file(target, policy=policy, on_alert=hs)
+        return scan(data, content_type=args.content_type, policy=policy, on_alert=hs, source="stdin",
+                    visible_injection=vi)
+    return scan_file(target, policy=policy, on_alert=hs, visible_injection=vi)
+
+
+def cmd_fetch_model(args) -> int:
+    from goggles_ai.detectors import visible_injection as vi
+
+    dest = Path(args.dir) if args.dir else vi.default_model_dir()
+    _out(f"{vi.MODEL_ID} ({vi.LICENCE}), revision {vi.REVISION[:12]}, into {dest}")
+    vi.download_model(dest, progress=_out)
+    problems = vi.verify(dest)
+    if problems:
+        _out("verification failed: " + "; ".join(problems))
+        return 1
+    _out("model files verified. Use: goggles-ai scan --visible-injection ...  or  Guard(visible_injection=True)")
+    return 0
 
 
 def cmd_scan(args) -> int:
@@ -199,7 +215,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--webhook", help="POST each alert as JSON to this URL")
     s.add_argument("--slack", help="post each alert to this Slack incoming-webhook URL")
     s.add_argument("--log", help="append each alert as a JSON line to this file")
+    s.add_argument("--visible-injection", action="store_true",
+                   help="also run the optional local classifier for prompt injection in the visible text "
+                        '(needs pip install "goggles-ai[classifier]" and goggles-ai fetch-model)')
     s.set_defaults(func=cmd_scan)
+
+    fm = sub.add_parser("fetch-model", help="Download and verify the model for --visible-injection (~750 MB)")
+    fm.add_argument("--dir", help="model directory (default: $GOGGLES_MODEL_DIR or ~/.cache/goggles-ai/models/...)")
+    fm.set_defaults(func=cmd_fetch_model)
 
     d = sub.add_parser("demo", help="Scan the bundled sample attack pack")
     d.set_defaults(func=cmd_demo)

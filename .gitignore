@@ -41,3 +41,6 @@ openapi.env
 key.txt
 eval/live/spend.json
 eval/live/screening_docs_files/
+
+# round 5 downloaded test data (third-party documents, never committed)
+eval/realdocs/data/

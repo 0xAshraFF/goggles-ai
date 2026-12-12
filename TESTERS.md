@@ -37,6 +37,7 @@ goggles-ai scan ./saved-pages/ --log alerts.jsonl      # a folder of .html, .eml
 goggles-ai scan ./resumes/                             # PDF and Word resumes: white, tiny, covered, off-page or Hidden-font text
 goggles-ai scan https://example.com --text             # the clean text your agent would get
 goggles-ai scan https://example.com --render           # JS-heavy page (needs the [render] extra)
+goggles-ai scan ./inbox/ --visible-injection           # optional classifier for visible injection: see README, many false alarms
 ```
 
 The verdicts mean:

@@ -65,21 +65,36 @@ class Guard:
     """Scan untrusted content before an agent reads it, and alert a person when it's an attack."""
 
     def __init__(self, policy: Optional[ScanPolicy] = None, on_alert: _alerts.Handlers = None,
-                 render: bool = False):
-        """render=True loads URLs in headless Chromium first (needs the [render] extra)."""
+                 render: bool = False, visible_injection=False):
+        """render=True loads URLs in headless Chromium first (needs the [render] extra).
+
+        visible_injection=True adds the optional second layer: a local classifier for prompt
+        injection written in plain sight (needs the [classifier] extra and `goggles-ai fetch-model`).
+        Its findings are ordinary alerts; to refuse such content, add "visible_prompt_injection" to
+        the policy's block_on. Pass a VisibleInjectionClassifier to choose the model directory,
+        threshold or how much text is classified.
+        """
         self.policy = policy
         self.on_alert = on_alert
         self.render = render
+        self.visible_injection = visible_injection
+        if visible_injection is True:  # load now, so a missing model fails here, not mid-pipeline
+            from goggles_ai.detectors.visible_injection import get_default
+
+            self.visible_injection = get_default()
 
     # ── full results ──────────────────────────────────────────────────────
     def scan(self, content: Union[str, bytes], content_type: str = "text/html", source: str = "") -> ScanResult:
-        return scan(content, content_type=content_type, policy=self.policy, on_alert=self.on_alert, source=source)
+        return scan(content, content_type=content_type, policy=self.policy, on_alert=self.on_alert, source=source,
+                    visible_injection=self.visible_injection)
 
     def scan_url(self, url: str) -> ScanResult:
-        return scan_url(url, policy=self.policy, on_alert=self.on_alert, render=self.render)
+        return scan_url(url, policy=self.policy, on_alert=self.on_alert, render=self.render,
+                        visible_injection=self.visible_injection)
 
     def scan_file(self, path: str) -> ScanResult:
-        return scan_file(path, policy=self.policy, on_alert=self.on_alert)
+        return scan_file(path, policy=self.policy, on_alert=self.on_alert,
+                         visible_injection=self.visible_injection)
 
     # ── one call: safe text for the model ─────────────────────────────────
     def read(self, content: Union[str, bytes], content_type: str = "text/html", source: str = "",

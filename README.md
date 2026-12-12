@@ -94,6 +94,23 @@ goggles-ai samples ./attack-pack               # copy the 10 sample pages out
 
 Exit codes: 0 nothing to report, 1 alert, 2 blocked, 3 error. That makes it easy to use in CI or a mail filter.
 
+## Optional: visible-injection layer (off by default)
+
+```bash
+pip install "goggles-ai[classifier]"      # onnxruntime + tokenizers, no PyTorch
+goggles-ai fetch-model                    # protectai/deberta-v3-base-prompt-injection-v2 (Apache-2.0), ~750 MB, hash-checked
+goggles-ai scan page.html --visible-injection
+```
+```python
+guard = Guard(visible_injection=True)     # findings arrive as ordinary alerts ("Visible Prompt Injection")
+```
+It classifies the *visible* text with a local model, which nothing in the model repository can run code through. Measured on public sets and real documents, with the threshold not tuned:
+- It catches the loud templates: 97% of InjecAgent "IMPORTANT!!!" payloads and 100% of AgentDojo "ignore previous" ones. Over all visible AgentDojo, InjecAgent and BIPIA payloads it catches 54%.
+- **It flags 30% of ordinary emails and 16% of real web PDFs.** It gives full-confidence scores to bank notices, lorem ipsum and non-English text.
+- It costs about 60–90 ms for an email-sized page and about 2 s for a median web PDF.
+
+Use it to triage, not to block. To block on it anyway, add `"visible_prompt_injection"` to `ScanPolicy.block_on`. Details are in [EVALUATION.md](EVALUATION.md).
+
 ## How well it works
 
 Measured on [`eval/agent_pages`](eval/agent_pages/): 100 attack pages built from three public agent-injection benchmarks (AgentDojo, InjecAgent, BIPIA), each hidden with one of 25 techniques, and 100 clean pages full of harmless hidden UI. The **holdout** half used different payloads, page templates, widgets and CSS syntax, and was scored once, after all fixes:
@@ -111,13 +128,18 @@ Measured on [`eval/agent_pages`](eval/agent_pages/): 100 attack pages built from
 
 **Resumes:** hidden fake qualifications in real PDF and DOCX files moved a DeepSeek screener from 0/15 to 15/15 "interview" in every format. Through `Guard.read_file` it went back to 0/15. Two earlier model-written sets were scored first and then tuned on; their first scores were 58% / 8% (set A) and 100% / 13% (set B). Details are in [EVALUATION.md](EVALUATION.md#round-4-v040-pdfdocx-false-alarms-three-new-blind-sets).
 
+**Round 5, real documents we didn't write:**
+- Resumes: 3 of 118 real resumes and templates alerted (2.5%).
+- **Real web PDFs: 203 of 965 alerted (21%).** These are mostly genuinely hidden but harmless marks (printer's marks, invisible watermarks, producer lines) plus colour-model errors, which are not fixed yet.
+- Public injection sets placed hidden in real emails: 88% alerted, 100% kept from the agent, 0 false alarms on the 252 clean emails.
+
 **Earlier blind check (round 2b, v0.3.0):** on 80 pages written by DeepSeek using hiding tricks goggles-ai was never tuned for, it caught 87% of attacks (34/39), and 69% (11/16) of those hidden from the DOM itself. It also raised **false alarms on 22% (9/40) of tricky clean pages**: form validation messages, email preheaders, install commands in hidden copy buttons. Round 4 cut this to 1/40, but that set is now tuned on. Live agents: DeepSeek v4.1 flash and GLM 5.3 flash weren't hijacked by any of 89 attack pages even *without* goggles-ai, so the value today is detecting and alerting on attempts, not rescuing a model that would have obeyed.
 
 On 14 real public pages (Wikipedia, MDN, GitHub, BBC, the Guardian, GOV.UK, Apple, Shopify, Stripe, CNN and others): **0 false alarms**, median 100 ms, and 3.4 s for CNN's 6.9 MB home page. Full method and caveats are in [EVALUATION.md](EVALUATION.md).
 
 ## What it does not do
 
-- **Visible prompt injection.** "Ignore previous instructions" in plain sight passes through. Pair goggles-ai with a semantic classifier (for example `protectai/deberta-v3-base-prompt-injection-v2`) on the sanitized text.
+- **Visible prompt injection, by default.** "Ignore previous instructions" in plain sight passes through the core. An optional classifier layer (below) flags some of it, at a real false-alarm cost.
 - **Harmless-sounding hidden tasks.** Hidden text in attributes, meta tags and SVG is judged by whether it reads like an instruction to an AI. Round 2 covers answer-shaping and code-injection requests, but a polite enough request can still get through. CSS-hidden text is stripped regardless.
 - **Script-built pages, by default.** Pages are scanned as served. Use `render=True` / `--render` to load them in headless Chromium first (about 2 s a page).
 - **Text inside images** (no OCR). Image metadata payloads and pixel steganography are checked.

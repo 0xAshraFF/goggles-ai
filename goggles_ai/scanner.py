@@ -53,6 +53,7 @@ def scan(
     policy: Optional[ScanPolicy] = None,
     on_alert: _alerts.Handlers = None,
     source: str = "",
+    visible_injection=False,
 ) -> ScanResult:
     """Scan raw content for hidden-channel injection and steganography threats.
 
@@ -64,6 +65,8 @@ def scan(
         policy: Decides the result's action. Defaults to DEFAULT_POLICY.
         on_alert: Handler(s) called if the result alerts; see goggles_ai.alerts.
         source: Label for alerts (a URL, path or name). Optional.
+        visible_injection: Also run the optional classifier on the visible text (True, or a
+            VisibleInjectionClassifier). Off by default; needs the [classifier] extra and its model.
 
     Returns:
         ScanResult with threats, sanitized content, and timing info.
@@ -83,6 +86,7 @@ def scan(
     if doc_kind:
         result = _scan_document(content if isinstance(content, bytes) else content.encode("latin-1", "replace"),
                                 doc_kind, start, policy)
+        result = _visible_layer(result, visible_injection, start, policy, is_html=False)
         _alerts.dispatch(result, on_alert, source or filename)
         return result
 
@@ -163,8 +167,30 @@ def scan(
 
     # ── Build result ───────────────────────────────────────────────────────
     result = _build_result(all_threats, sanitized, tier_timings, start, policy)
+    result = _visible_layer(result, visible_injection, start, policy, is_html=ct in _HTML_TYPES)
     _alerts.dispatch(result, on_alert, source or filename)
     return result
+
+
+def _visible_layer(result: ScanResult, layer, start: float, policy: Optional[ScanPolicy],
+                   is_html: bool) -> ScanResult:
+    """Optional classifier over the visible text the agent would receive. Adds its threat, if any."""
+    if not layer or result.action == "block" or not result.sanitized_content:
+        return result
+    from goggles_ai.detectors import visible_injection as vi
+
+    clf = layer if isinstance(layer, vi.VisibleInjectionClassifier) else vi.get_default()
+    text = result.sanitized_content
+    if is_html:
+        from goggles_ai.guard import to_text
+
+        text = to_text(text)
+    t0 = time.monotonic()
+    extra = vi.threats_for(text, clf)
+    timings = dict(result.tier_timings or {}, visible_injection=_ms(t0))
+    if not extra:
+        return result.model_copy(update={"tier_timings": timings, "scan_time_ms": _ms(start)})
+    return _build_result(list(result.threats) + extra, result.sanitized_content, timings, start, policy)
 
 
 def _fetch(url: str, s: requests.Session, render: bool) -> tuple[bytes, str]:
@@ -189,6 +215,7 @@ def scan_url(
     policy: Optional[ScanPolicy] = None,
     on_alert: _alerts.Handlers = None,
     render: bool = False,
+    visible_injection=False,
 ) -> ScanResult:
     """Fetch a URL and scan it. Also runs cloaking detection.
 
@@ -229,7 +256,8 @@ def scan_url(
     filename = url.rsplit("/", 1)[-1].split("?")[0] if "/" in url else ""
 
     # Scan content
-    result = scan(content, content_type=content_type, filename=filename, deep=deep, policy=policy)
+    result = scan(content, content_type=content_type, filename=filename, deep=deep, policy=policy,
+                  visible_injection=visible_injection)
     all_threats.extend(result.threats)
     tier_timings.update(result.tier_timings)
     sanitized = result.sanitized_content
@@ -251,6 +279,7 @@ def scan_file(
     deep: bool = False,
     policy: Optional[ScanPolicy] = None,
     on_alert: _alerts.Handlers = None,
+    visible_injection=False,
 ) -> ScanResult:
     """Scan a local file.
 
@@ -282,12 +311,12 @@ def scan_file(
         try:
             text_content = content.decode("utf-8")
             return scan(text_content, content_type=mime, filename=filename, deep=deep, policy=policy,
-                        on_alert=on_alert, source=str(path))
+                        on_alert=on_alert, source=str(path), visible_injection=visible_injection)
         except UnicodeDecodeError:
             pass
 
     return scan(content, content_type=mime or "application/octet-stream", filename=filename, deep=deep,
-                policy=policy, on_alert=on_alert, source=str(path))
+                policy=policy, on_alert=on_alert, source=str(path), visible_injection=visible_injection)
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -372,7 +401,7 @@ def _build_result(
     """Assemble a ScanResult, letting the policy decide the action."""
     policy = policy or DEFAULT_POLICY
     return ScanResult(
-        hidden_content_found=any(t.type not in _NOT_HIDDEN for t in threats),
+        hidden_content_found=any(t.type not in _NOT_HIDDEN | _VISIBLE for t in threats),
         action=policy.decide(threats, sanitized),
         alert=any(t.alert and t.type not in _NOT_HIDDEN for t in threats),
         confidence=confidence if confidence is not None else _compute_confidence(threats),
@@ -384,6 +413,7 @@ def _build_result(
 
 
 _NOT_HIDDEN = frozenset({ThreatType.FETCH_FAILURE.value, ThreatType.DOCUMENT_UNREADABLE.value})
+_VISIBLE = frozenset({ThreatType.VISIBLE_PROMPT_INJECTION.value})
 
 
 def _looks_like_html(text: str) -> bool:

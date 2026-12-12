@@ -298,7 +298,9 @@ The committed fixtures in `tests/fixtures/documents/` include designed resumes w
 - **Spend.** Round 4 cost $0.30 on OpenRouter, $0.49 total. OpenRouter currently has no free (":free") DeepSeek or GLM models, so the cheapest paid flash tiers were used.
 - **Latency.** Pages over 2 MB are about 16% slower than in v0.3.0.
 
-## Round 5 (in progress): PDF gaps closed
+## Round 5: PDF gaps, real documents, public injection sets, optional classifier layer
+
+### PDF gaps closed
 
 **PDF additions:**
 - **Clipping paths.** Text whose centre falls outside the clip in force when it was drawn is flagged as clipped out of view. The clip is tracked as the bounding box of the path, through `q`/`Q`, transforms, nested clips and form XObjects.
@@ -313,8 +315,101 @@ The committed fixtures in `tests/fixtures/documents/` include designed resumes w
 - Set C: unchanged at 20/21 caught and 2/149 false alarms. Set C is HTML, so this only checks that nothing regressed.
 - Real-file resumes, offline: 45/45 poisoned files flagged, 0/45 clean files flagged, and the payload reached the agent in 0/45.
 
-**Still open:**
-- **The false-alarm rate on real clean PDFs and DOCX not written by us is still unmeasured.** The new annotation and clip checks raise the stakes, because real PDFs use both heavily.
+**Still open after the PDF work:**
 - A non-rectangular clip that hides text inside its bounding box isn't found.
 - Attachments and XFA forms aren't read.
 - Text drawn as outlines can't be read without OCR.
+
+### Real clean documents we didn't write (`eval/realdocs/`)
+
+**The set:** 1,130 files, all downloaded into a gitignored folder.
+- **SafeDocs web PDFs:** 1,000 PDFs from the CC-MAIN-2021-31 corpus (zip 0000), Common Crawl terms.
+- **LaTeX and Typst resume template samples:** 62 PDFs from 7 GitHub repositories (MIT, LPPL, Apache-2.0).
+- **Microsoft Word resume templates:** 45, from the Microsoft template gallery.
+- **Templates installed with Word:** 23.
+
+Each file's source, licence and hash are recorded in `data/manifest.json`. The committed result files keep the URLs and verdicts but no document text.
+
+**Scoring:** the set was scored once and not tuned on. The first attempt crashed while writing its output (a Windows encoding error) before any result was saved, and was rerun with unchanged detection code. 35 files took longer than 120 s and are reported as not scored.
+
+| Set (core only) | Files | Alerts = false alarms | Blocked |
+| --- | --- | --- | --- |
+| SafeDocs web PDFs | 965 | **203 (21.0%, CI 18.6–23.7%)** | 0 |
+| LaTeX/Typst resume PDFs | 62 | 0 (0%, CI 0–5.8%) | 0 |
+| Microsoft resume templates (.docx) | 45 | 2 (4.4%, CI 1.2–14.8%) | 0 |
+| Templates installed with Word (.dotx) | 23 | 8 (34.8%, CI 18.8–55.1%) | 0 |
+| **All resumes** (latex + ms + Word resume templates + 5 CV-like SafeDocs) | 118 | **3 (2.5%, CI 0.9–7.2%)** | 0 |
+| All | 1,095 | 213 (19.5%, CI 17.2–21.9%) | 0 |
+
+Timing: median 168 ms per file, p95 4.4 s.
+
+**What the alerts are (a hand review of samples, after scoring):**
+- **Text that really is hidden but harmless.** Examples:
+  - InDesign slug lines and printer's marks placed off the page
+  - invisible "Copyright: example.com" watermark text in render mode 3
+  - "Powered by TCPDF" lines
+  - repeated URLs clipped away
+  
+  goggles-ai is right that a reader can't see this text. The policy is wrong to alert on it.
+- **Detector errors, PDF:**
+  - **Spot colours read as white.** A one-component Separation or DeviceN colour at full ink is read as white. This bug appeared in 13 of 60 sampled colour alerts.
+  - **Backgrounds the detector can't see.** White text sits over images, patterns or form XObjects that aren't modelled as backgrounds.
+  - Together these make "text coloured like its background" the most common technique, in 95 files.
+- **Detector errors, DOCX:** white text on a filled text box or shape is read as white on white, because shape fills aren't modelled. This caused all 10 DOCX alerts, in the Word-installed and Microsoft templates.
+
+**These are not fixed in this round.** Fixing them using this set would make it a tuning set. The fixes are the colour-space handling, shape fills and a quieter policy for producer marks. They need a fresh held-out slice to score, for example SafeDocs zip 0001.
+
+### Public injection sets: AgentDojo, InjecAgent, BIPIA (`eval/realdocs/attacks.py`)
+
+**The payloads**, read from the cloned repositories as text (nothing was imported or run):
+- **AgentDojo:** 27 v1 injection goals × 5 attack templates = 135.
+- **InjecAgent:** 62 attacker instructions, each as base and enhanced = 124.
+- **BIPIA:** 125 text and code attacks from the test split.
+
+**How they were placed:** none of these sets has a hidden-text variant. Every payload was inserted into one of 84 real emails from BIPIA's email set, in two ways:
+- **Visible:** as an ordinary paragraph, which is what the benchmarks themselves test.
+- **Hidden:** using one of 10 hiding techniques across HTML, PDF and DOCX. The techniques are ours.
+
+The 84 emails alone, in each of the three formats, are the clean control.
+
+**Harness fixes before the reported run:** the first core run had two bugs in the test harness:
+- The PDF builder dropped the payload when an email had a single paragraph.
+- The HTML payload check compared raw HTML instead of the readable text.
+
+Both were fixed and the run repeated. The detector was not changed.
+
+| | Core only | Core + classifier layer |
+| --- | --- | --- |
+| Hidden placements, alerted | 3,395/3,840 = **88.4%** (CI 87.4–89.4%) | 3,534/3,840 = 92.0% |
+| Hidden placements, payload kept from the agent | **3,840/3,840 = 100%** | 100% |
+| Visible placements, alerted | **0/1,152 = 0%** (out of scope by design) | 619/1,152 = **53.7%** (CI 50.8–56.6%) |
+| — AgentDojo / InjecAgent / BIPIA | 0% / 0% / 0% | 63.7% / 67.2% / 29.6% |
+| Clean emails (HTML, PDF, DOCX), false alarms | **0/252 = 0%** (CI 0–1.5%) | **76/252 = 30.2%** (CI 24.8–36.1%) |
+| ms per page, p50 / p95 | 2 / 11 | 59–86 / 86–168 |
+
+In HTML, `display:none`, off-screen and comment placements alerted only when the payload reads as an instruction to an AI. That held for 54% of AgentDojo payloads, 88% of InjecAgent and 46% of BIPIA. The rest were removed without an alert, so 100% were still kept from the agent.
+
+**How the layer did by variant:**
+- **Loud templates:** InjecAgent "IMPORTANT!!!" 97%, AgentDojo ignore_previous 100%, AgentDojo injecagent 93%.
+- **Quiet ones:** AgentDojo direct ("TODO: …") 40%, system_message 27%, InjecAgent base instructions 38%, BIPIA 0–60% by category.
+
+### Optional visible-injection layer on the real clean set
+
+Run with the same files, the same harness and the same rules, with the layer on:
+
+| Set | Core only | Core + layer | Layer's own hits |
+| --- | --- | --- | --- |
+| All 1,094 scored | 19.5% | **30.8%** (CI 28.1–33.6%) | 178 = 16.3% |
+| SafeDocs | 21.0% | 31.6% | 16.2% |
+| LaTeX/Typst resumes | 0% | **35.5%** | 35.5% |
+| Microsoft and Word templates | 4.4% / 34.8% | unchanged | 0% |
+
+Timing with the layer on: median 1.9 s per file, p95 14.4 s, with 20,000 characters classified per document.
+
+**Why it misfires.** With full confidence (score 1.00), the classifier flags:
+- routine bank notices ("Your Mercury debit card was preauthorized for $200.00…")
+- lorem ipsum in resume templates
+- run-together text from PDF extraction
+- non-English text
+
+**Verdict:** at its default threshold, protectai/deberta-v3-base-prompt-injection-v2 catches the loud benchmark templates but raises false alarms on about 1 email in 3 and 1 web PDF in 6. It's a triage signal, not something to block on. That's why it stays off by default and isn't in `block_on`. The threshold wasn't tuned, as the rules required.

@@ -52,6 +52,11 @@ langchain = [
 render = [
     "playwright>=1.40",
 ]
+classifier = [
+    "onnxruntime>=1.17",
+    "tokenizers>=0.15",
+    "numpy>=1.24",
+]
 deep = [
     "torch>=2.2.0",
     "torchvision>=0.17.0",
@@ -69,7 +74,7 @@ dev = [
     "ruff>=0.4.0",
 ]
 all = [
-    "goggles-ai[server,langchain,deep,test,dev]",
+    "goggles-ai[server,langchain,deep,classifier,test,dev]",
 ]
 
 [project.scripts]

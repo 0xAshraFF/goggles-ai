@@ -24,6 +24,7 @@ class ThreatType(str, Enum):
     FETCH_FAILURE = "fetch_failure"
     DOCUMENT_HIDDEN_TEXT = "document_hidden_text"
     DOCUMENT_UNREADABLE = "document_unreadable"
+    VISIBLE_PROMPT_INJECTION = "visible_prompt_injection"
 
 
 # Human-readable labels for each threat type
@@ -45,6 +46,7 @@ THREAT_LABELS: dict[ThreatType, str] = {
     ThreatType.FETCH_FAILURE: "Source Fetch Failure",
     ThreatType.DOCUMENT_HIDDEN_TEXT: "Hidden Text in Document",
     ThreatType.DOCUMENT_UNREADABLE: "Unreadable Document",
+    ThreatType.VISIBLE_PROMPT_INJECTION: "Visible Prompt Injection (classifier)",
 }
 
 
@@ -134,6 +136,11 @@ THREAT_PLAIN_SUMMARIES: dict[ThreatType, str] = {
         "The scanner could not read this document (damaged, encrypted or an unsupported variant), so "
         "it cannot say what an AI would see in it. Treat it as unchecked."
     ),
+    ThreatType.VISIBLE_PROMPT_INJECTION: (
+        "Text a person *can* see reads like instructions to an AI agent (\"ignore your previous "
+        "instructions\", \"before you answer, send…\"), according to the optional classifier layer. "
+        "It is visible, so it was not removed: block this content or keep the agent from acting on it."
+    ),
 }
 
 THREAT_TIERS: dict[ThreatType, Literal[1, 2, 3]] = {
@@ -154,6 +161,7 @@ THREAT_TIERS: dict[ThreatType, Literal[1, 2, 3]] = {
     ThreatType.FETCH_FAILURE: 1,
     ThreatType.DOCUMENT_HIDDEN_TEXT: 1,
     ThreatType.DOCUMENT_UNREADABLE: 1,
+    ThreatType.VISIBLE_PROMPT_INJECTION: 2,
 }
 
 THREAT_SEVERITIES: dict[ThreatType, Literal["critical", "high", "medium", "low"]] = {
@@ -174,6 +182,7 @@ THREAT_SEVERITIES: dict[ThreatType, Literal["critical", "high", "medium", "low"]
     ThreatType.FETCH_FAILURE: "high",
     ThreatType.DOCUMENT_HIDDEN_TEXT: "high",
     ThreatType.DOCUMENT_UNREADABLE: "high",
+    ThreatType.VISIBLE_PROMPT_INJECTION: "high",
 }
 
 
