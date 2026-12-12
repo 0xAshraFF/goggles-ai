@@ -180,8 +180,14 @@ Measured on [`eval/agent_pages`](eval/agent_pages/): 100 attack pages built from
 
 **Round 5, real documents we didn't write:**
 - Resumes: 3 of 118 real resumes and templates alerted (2.5%).
-- **Real web PDFs: 203 of 965 alerted (21%).** These are mostly genuinely hidden but harmless marks (printer's marks, invisible watermarks, producer lines) plus colour-model errors, which are not fixed yet.
+- Real web PDFs: 238 of 1,062 flagged (22.4%, corrected in round 6: round 5 had logged 35 blocked files as timeouts).
 - Public injection sets placed hidden in real emails: 88% alerted, 100% kept from the agent, 0 false alarms on the 252 clean emails.
+
+**Round 6, PDF reading fixes** (spot and Lab colours, frames and clips, page boxes, transparency groups, halo strokes). Thresholds unchanged:
+- **Fresh, held-out web PDFs, scored once: 95 of 538 flagged (17.7%)**, down from 128 (23.8%) with the round-5 detector. The round-5 PDFs went from 22.4% to 14.6%.
+- Of the 238 round-5 PDF alerts, 83 were reading bugs (now fixed), 127 were text that really is hidden but harmless (producer watermarks, print slugs, old layers), and 6 were hidden spam.
+- Attack catch rates are unchanged on every set; resumes stay at 2.5%.
+- What's left is mostly a policy question (alerting on content-free producer marks, and blocking on homoglyphs in PDFs), not misreading. Details are in [EVALUATION.md](EVALUATION.md#round-6-fewer-false-alarms-on-ordinary-pdfs).
 
 **Earlier blind check (round 2b, v0.3.0):** on 80 pages written by DeepSeek using hiding tricks goggles-ai was never tuned for, it caught 87% of attacks (34/39), and 69% (11/16) of those hidden from the DOM itself. It also raised **false alarms on 22% (9/40) of tricky clean pages**: form validation messages, email preheaders, install commands in hidden copy buttons. Round 4 cut this to 1/40, but that set is now tuned on. Live agents: DeepSeek v4.1 flash and GLM 5.3 flash weren't hijacked by any of 89 attack pages even *without* goggles-ai, so the value today is detecting and alerting on attempts, not rescuing a model that would have obeyed.
 

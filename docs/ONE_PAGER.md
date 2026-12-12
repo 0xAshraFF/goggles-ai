@@ -37,10 +37,10 @@ We hid fake qualifications (white text, Word's Hidden font, 1 pt fonts) in 15 mi
 | Set C, held out (194 model-written pages, scored once) | **95%** (20/21) of DOM-hidden attacks caught; **1.3%** (2/149) false alarms; 0 false blocks |
 | Real-file resumes (45 poisoned, 45 clean) | **45/45** flagged, **0/45** false alarms |
 | AgentDojo, InjecAgent, BIPIA payloads hidden in real emails | 88% alerted, **100%** removed; 0/252 clean flagged |
-| Real web PDFs (965) / real resumes (118) | **21%** / 2.5% alert (harmless hidden marks, colour-model errors) |
+| Real web PDFs, held out (538) / real resumes (118) | **17.7%** / 2.5% flagged (mostly harmless hidden marks: producer watermarks, print slugs, old layers) |
 
 **Known gaps:**
-- Real web PDFs alert too often (21%). PDF outlines-as-text, attachments and XFA forms aren't checked.
+- Real web PDFs still flag too often (17.7% held out). Most of these are text that really is hidden but harmless, so the next step is a quieter policy for producer marks. PDF outlines-as-text, attachments and XFA forms aren't checked.
 - Set C misses CSS-class `rgba(…,0)`/`translate` text; samples are small; the same author built detector and tests.
 
 ## Install

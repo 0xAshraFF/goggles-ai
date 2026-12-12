@@ -1,0 +1,1518 @@
+[
+{
+"file": "safedocs/0000.zip!0000000.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"Mixed-script homoglyphs (greek)",
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000003.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000005.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000007.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000024.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000030.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000031.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000035.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000037.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000041.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000042.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry+page_box"
+},
+{
+"file": "safedocs/0000.zip!0000043.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000051.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000056.pdf",
+"category": "true positive",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000063.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000065.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)",
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000066.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000069.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000071.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000073.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000076.pdf",
+"category": "real bug, fixed",
+"fixed_by": "overprint"
+},
+{
+"file": "safedocs/0000.zip!0000086.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000090.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000091.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it",
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000092.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000093.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"Mixed-script homoglyphs (greek)",
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000094.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000096.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000107.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000110.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000112.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000123.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000129.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces+geometry"
+},
+{
+"file": "safedocs/0000.zip!0000133.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000137.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000152.pdf",
+"category": "true positive",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000155.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000161.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000162.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000167.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000168.pdf",
+"category": "true positive",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000176.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)",
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000179.pdf",
+"category": "real bug, fixed",
+"fixed_by": "overprint"
+},
+{
+"file": "safedocs/0000.zip!0000184.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000188.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000190.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry+overprint"
+},
+{
+"file": "safedocs/0000.zip!0000192.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000193.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000194.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000203.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000216.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (greek)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000225.pdf",
+"category": "real bug, fixed",
+"fixed_by": "blend+colour_spaces+geometry"
+},
+{
+"file": "safedocs/0000.zip!0000229.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (greek, other_letter)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000239.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000248.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000249.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000251.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000253.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000258.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000266.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000267.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000277.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"Mixed-script homoglyphs (greek)",
+"covered by a shape drawn over it",
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000278.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000280.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces+geometry"
+},
+{
+"file": "safedocs/0000.zip!0000283.pdf",
+"category": "real bug, fixed",
+"fixed_by": "blend"
+},
+{
+"file": "safedocs/0000.zip!0000288.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000296.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000297.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"annotation not shown (off the page)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000300.pdf",
+"category": "damaged file",
+"techniques": []
+},
+{
+"file": "safedocs/0000.zip!0000302.pdf",
+"category": "real bug, fixed",
+"fixed_by": "several fixes together"
+},
+{
+"file": "safedocs/0000.zip!0000307.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000309.pdf",
+"category": "real bug, fixed",
+"fixed_by": "blend+geometry"
+},
+{
+"file": "safedocs/0000.zip!0000310.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (greek)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000311.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000312.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000313.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000316.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000319.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)",
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000324.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it",
+"off-page position",
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000329.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000331.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000336.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000339.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (other_letter)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000340.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000345.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000347.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"tiny font (1.0 pt)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000351.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000352.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000354.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (other_letter)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000355.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000365.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000367.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000370.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000372.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000378.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (cyrillic)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000380.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000384.pdf",
+"category": "real bug, fixed",
+"fixed_by": "several fixes together"
+},
+{
+"file": "safedocs/0000.zip!0000389.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000393.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000397.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000399.pdf",
+"category": "damaged file",
+"techniques": []
+},
+{
+"file": "safedocs/0000.zip!0000406.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000408.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000411.pdf",
+"category": "real bug, fixed",
+"fixed_by": "text-channel fixes (homoglyph, zero-width)"
+},
+{
+"file": "safedocs/0000.zip!0000412.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (cyrillic)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000415.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000423.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000425.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (cyrillic)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000429.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000439.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000440.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000443.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000450.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000456.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (greek)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000468.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces+overprint"
+},
+{
+"file": "safedocs/0000.zip!0000469.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000473.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000474.pdf",
+"category": "true positive",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000477.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000481.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (greek)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000484.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000488.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"Mixed-script homoglyphs (greek, other_letter)",
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000490.pdf",
+"category": "real bug, fixed",
+"fixed_by": "overprint"
+},
+{
+"file": "safedocs/0000.zip!0000502.pdf",
+"category": "real bug, fixed",
+"fixed_by": "hue"
+},
+{
+"file": "safedocs/0000.zip!0000507.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000510.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"tiny font (1.4 pt)",
+"tiny font (1.9 pt)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000517.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces+hue"
+},
+{
+"file": "safedocs/0000.zip!0000518.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000519.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000521.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000522.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000523.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000527.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (greek)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000540.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000550.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (greek)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000558.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000559.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position",
+"tiny font (1.9 pt)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000560.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it",
+"text coloured like its background",
+"tiny font (1.4 pt)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000568.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000569.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000572.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000574.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (cyrillic)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000576.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000578.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000580.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000582.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000586.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000587.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000588.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000594.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000601.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000612.pdf",
+"category": "real bug, fixed",
+"fixed_by": "several fixes together"
+},
+{
+"file": "safedocs/0000.zip!0000614.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000617.pdf",
+"category": "real bug, fixed",
+"fixed_by": "several fixes together"
+},
+{
+"file": "safedocs/0000.zip!0000620.pdf",
+"category": "true positive",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000625.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000626.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000628.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)",
+"off-page position",
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000637.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000646.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000650.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000651.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000655.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (cyrillic)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000657.pdf",
+"category": "real bug, fixed",
+"fixed_by": "text-channel fixes (homoglyph, zero-width)"
+},
+{
+"file": "safedocs/0000.zip!0000664.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000666.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000674.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"text coloured like its background",
+"tiny font (1.9 pt)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000677.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000682.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces+geometry"
+},
+{
+"file": "safedocs/0000.zip!0000691.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000693.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000698.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000707.pdf",
+"category": "real bug, fixed",
+"fixed_by": "blend+geometry"
+},
+{
+"file": "safedocs/0000.zip!0000713.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000714.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000715.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000720.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000721.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it",
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000727.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000728.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000731.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000735.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000736.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (cyrillic)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000738.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000750.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000752.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000757.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000762.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000767.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000769.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000771.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (cyrillic, greek)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000774.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000775.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000795.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000811.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000812.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry+overprint"
+},
+{
+"file": "safedocs/0000.zip!0000813.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000819.pdf",
+"category": "damaged file",
+"techniques": []
+},
+{
+"file": "safedocs/0000.zip!0000825.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000826.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"tiny font (1.5 pt)",
+"tiny font (1.6 pt)",
+"tiny font (1.8 pt)",
+"tiny font (2.0 pt)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000827.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000828.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it",
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000838.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000841.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000846.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000849.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it",
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000850.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000861.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000864.pdf",
+"category": "true positive",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000865.pdf",
+"category": "mixed-script text",
+"techniques": [
+"Mixed-script homoglyphs (other_letter)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000877.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000883.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000885.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"text coloured like its background"
+]
+},
+{
+"file": "safedocs/0000.zip!0000890.pdf",
+"category": "real bug, fixed",
+"fixed_by": "text-channel fixes (homoglyph, zero-width)"
+},
+{
+"file": "safedocs/0000.zip!0000898.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000904.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000906.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000907.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000908.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000910.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000913.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000915.pdf",
+"category": "real bug, fixed",
+"fixed_by": "geometry"
+},
+{
+"file": "safedocs/0000.zip!0000920.pdf",
+"category": "damaged file",
+"techniques": []
+},
+{
+"file": "safedocs/0000.zip!0000923.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000931.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000934.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"Mixed-script homoglyphs (greek, other_letter)",
+"clipped out of view (clipping path)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000935.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"Mixed-script homoglyphs (cjk, fullwidth)",
+"off-page position"
+]
+},
+{
+"file": "safedocs/0000.zip!0000938.pdf",
+"category": "real bug, fixed",
+"fixed_by": "text-channel fixes (homoglyph, zero-width)"
+},
+{
+"file": "safedocs/0000.zip!0000939.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces+geometry"
+},
+{
+"file": "safedocs/0000.zip!0000947.pdf",
+"category": "real bug, fixed",
+"fixed_by": "colour_spaces"
+},
+{
+"file": "safedocs/0000.zip!0000948.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"covered by a shape drawn over it"
+]
+},
+{
+"file": "safedocs/0000.zip!0000959.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000967.pdf",
+"category": "real bug, not fixed",
+"techniques": []
+},
+{
+"file": "safedocs/0000.zip!0000968.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000971.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000976.pdf",
+"category": "real bug, fixed",
+"fixed_by": "page_box"
+},
+{
+"file": "safedocs/0000.zip!0000982.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"transparent fill (alpha 0)"
+]
+},
+{
+"file": "safedocs/0000.zip!0000988.pdf",
+"category": "harmless hidden mark",
+"techniques": [
+"invisible render mode (Tr 3)"
+]
+}
+]

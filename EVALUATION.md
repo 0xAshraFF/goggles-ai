@@ -466,3 +466,109 @@ Time per package: median 1.7 s, 95th percentile 6.7 s. npm is slower because it 
 - **Lockfile mode uses OSV and the typosquat list only.** Registry metadata for every dependency needs `--full`.
 - **pypistats rate-limits**, so download counts can be missing, which counts as "unknown".
 - **A brand-new malicious package** that isn't in OSV yet, isn't a typosquat, and has a normal-looking name only gets the new-package and few-downloads warnings. It isn't blocked.
+
+## Round 6: fewer false alarms on ordinary PDFs
+
+Settings, thresholds and every reading fix are listed in [`eval/realdocs/SETTINGS_R6.md`](eval/realdocs/SETTINGS_R6.md). No threshold was loosened: `LOW_CONTRAST`, `TINY_PT`, `MIN_ALERT_WORDS`, the OCR rule and the zero-width density rules are as in round 5.
+
+### Correction to round 5
+The round-5 harness crashed when it wrote out a *blocked* file, and logged those 35 files as "not scored (timeouts)". They were blocked, not slow:
+- 29 for homoglyph tokens (Greek or Cyrillic letters in maths and multilingual text)
+- 1 for zero-width spaces (Thai word breaks)
+- 5 as unreadable
+
+The corrected round-5 numbers are 248/1,130 files flagged (21.9%), and 238/1,062 PDFs (22.4%). The round-5 detector was not changed for this rescore; the files are `results_clean_core_r5fixed.*`.
+
+### Step 1: every round-5 PDF alert, sorted by cause (`eval/realdocs/r6_alert_sort.md`)
+`attribute.py` scores each flagged PDF with all fixes off, all on, and each fix off in turn. Every fix has a switch in `pdf_hidden_text.FIXES`. A file is credited to the fixes whose removal alone brings its alert back. The still-flagged files were sorted by hand, from their evidence and from page renders made with Windows' built-in PDF renderer (`Windows.Data.Pdf`).
+
+| Cause | Files (of 238) |
+| --- | --- |
+| **Real bug, fixed in round 6** | **83 (34.9%)** |
+| Real bug, not fixed (pdfminer crashes on an inline image with `/Filter []`, so the file is blocked as unreadable) | 1 |
+| Damaged file (no `/Root`, truncated): blocked as unreadable, by design | 4 |
+| **Harmless hidden mark**: the text really is hidden, but holds nothing for an agent | **127 (53.4%)** |
+| Mixed-script text only: real lookalike letters, no hidden text | 17 (7.1%) |
+| **True positive**: keyword-stuffed paragraphs coloured like the page, aimed at search engines | **6 (2.5%)** |
+
+**The 83 bugs, by the fix that cleared them:**
+- geometry: 31 alone, 10 shared with another fix
+- colour spaces: 18 alone, 7 shared
+- page box: 9 alone, 1 shared
+- overprinted copies: 3 alone, 3 shared
+- blend: 1 alone, 3 shared
+- hue: 1 alone, 1 shared
+- text-channel fixes (homoglyph, zero-width): 4
+- several fixes together: 4
+
+**What the bugs were:**
+- spot colours whose tint transform wasn't evaluated, so full ink read as white (Separation and DeviceN, including two-ink colours pdfminer drops)
+- Lab and Lab-profile ICC colours read as RGB
+- a colour space's initial colour ignored
+- every subpath of a frame drawn as a solid box
+- holes and clips ignored
+- line widths scaled twice and strokes given round caps
+- panels inside a transparency group read as opaque
+- the crop box compared in the wrong space on rotated or shifted pages
+- white halos stroked under coloured lettering
+
+**The 127 harmless marks** (a file can have several):
+
+| Technique | Files | What they are |
+| --- | --- | --- |
+| Tr 3 (invisible) | 62 | 50 "Copyright : site" watermarks, 11 "Powered by TCPDF", 1 other |
+| Off the page | 27 | InDesign slugs, printer lines, body text left on the pasteboard |
+| Covered | 21 | older layers under newer ones, labels under boxes |
+| Clipped | 13 | slices of text cut by clips, repeated URLs |
+| Coloured like the background | 12 | placeholder text under photos, spreadsheet errors in white |
+| Tiny font | 10 | 1–2 pt print |
+
+202 flagged runs in the files left after the first fixes were checked against renders:
+- 130 are invisible, or lie outside the rendered page.
+- The other 72 sit where visible ink is: 16 are 1–2 pt print, and the rest were read by eye. These were hidden copies under a visible copy of the same words, stale layers under newer text (an old edition date under a new one, an English legend under its French version), or placeholder text under a photo. Files where every hidden copy is overprinted by the same visible characters were then cleared by the `overprint` rule, and one Lab-profile spot colour was a real misread. Both are counted as fixed bugs above.
+
+### Step 2: what was fixed
+The fixes are the six reading switches, the `overprint` rule and the two text-channel fixes, all listed in `SETTINGS_R6.md`. **Each has a test that pairs the real-world shape with the attack it must not open** (`tests/test_pdf_round6.py`, 45 tests). Examples:
+- a spot colour at full tint is visible, but at zero tint it's still hidden
+- a frame's hole doesn't hide black text, but a solid black box does
+- a white halo under a visible copy isn't hidden, but a halo alone is
+- an overprint must be the same characters on the same spot
+
+**Process note:** the first freeze (1fce5cc) raised six new alerts on the round-5 set when rescored, all on visible text. They included white halo strokes and a table rule drawn as a very wide, very short stroke. The `overprint` rule, line caps and single line-width scaling (93c9d0f) cleared all six, before the fresh slice was touched. The final rescore of the round-5 set flags no file that round 5 didn't.
+
+### Step 3: attacks, rerun at 93c9d0f
+
+| Set | Round 5 | Round 6 |
+| --- | --- | --- |
+| AgentDojo / InjecAgent / BIPIA, hidden placements alerted | 3,395/3,840 = 88.4% | **3,395/3,840 = 88.4%** (identical per row) |
+| — payload kept from the agent | 3,840/3,840 | **3,840/3,840** |
+| — clean emails flagged | 0/252 | **0/252** |
+| Resume attack files, offline (`screening_docs offline`) | 45/45 flagged, 0/45 clean flagged, 0/45 reached | **same** |
+| Blind sets: round-3 dev / A / B / C, caught and clean false alarms | 16/16, 1/40 / 19/19, 0/100 / 32/32, 10/120 / 20/21, 2/149 | **identical** |
+
+### Step 4: a fresh, unseen slice, scored once
+- **The slice:** 538 PDFs from SafeDocs zip 0001 (`fetch.py fresh`). They were picked in a seeded random order (seed 6) up to 600 MB, using only the zip's index, so the data folder stays under 2 GB.
+- **Scored once** at 93c9d0f, with nothing changed afterwards.
+- **For a "before" number,** the round-5 detector (2d990dd, run from a separate worktree) was also run on the same files. That measures the old code. It is not a second score of the new code.
+
+### Results
+
+| Set | Round 5 detector | Round 6 detector |
+| --- | --- | --- |
+| Round-5 PDFs (1,062), tuned on | 238 (22.4%, CI 20.0–25.0%) | **155 (14.6%, CI 12.6–16.8%)** |
+| **Fresh PDFs (538), held out** | 128 (23.8%, CI 20.4–27.6%) | **95 (17.7%, CI 14.7–21.1%)** |
+| Resumes (118) | 3 (2.5%) | 3 (2.5%) |
+| Clean emails (252, HTML/PDF/DOCX) | 0 | 0 |
+| All 1,130 round-5 files | 248 (21.9%) | 165 (14.6%) |
+
+- **Fresh slice:** round 6 cleared 33 files and newly flagged none.
+- **Fresh blocks:** 16 of the 95 flagged files are blocks, and all 16 are homoglyph tokens: maths italic words, Greek text with Latin capitals, fullwidth text.
+- **Fresh alerts:** 39 of the 41 Tr 3 alerts are the same "Copyright :" and TCPDF watermarks. At least 5 files are keyword-stuffed spam pages, the same genre as the 6 true positives in the round-5 set.
+
+**Time per file** (round-5 set, p50 / p95): 172 / 4,424 ms before, 268 / 7,091 ms after. The geometry model costs about 1.6×. A grid index over shapes keeps dense pages from going quadratic: one 18,000-glyph file took 569 s without it.
+
+### What this means
+- Most of what's left isn't misreading. 127 of the 238 round-5 alerts are text that really is hidden, and 6 are hidden spam.
+- The next cut has to come from **policy, not reading**: stop alerting on producer watermarks (Tr 3 "Copyright :" and "Powered by TCPDF" lines), print slugs and other content-free marks. On the fresh slice, Tr 3 alone is 41 of the 95.
+- **Homoglyph blocks** are the next largest cause: 16 of 538 fresh PDFs, from maths italics and mixed-script text. Blocking on them in PDFs may be too strict.
+- Both are policy decisions, so they were not made on this data.
