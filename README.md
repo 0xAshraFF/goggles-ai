@@ -5,7 +5,7 @@
 Deterministic and local: no model downloads, no API calls, about 1–2 ms for a typical small page and around 100 ms for a full news site.
 
 ```bash
-pip install goggles-ai            # pre-release: pip install goggles_ai-0.3.0-py3-none-any.whl
+pip install goggles-ai            # pre-release: pip install goggles_ai-0.4.0-py3-none-any.whl
 goggles-ai hijack-demo            # 12-second before/after: a toy agent hijacked, then protected
 goggles-ai demo                   # scan the bundled sample attack pack
 ```
@@ -19,7 +19,19 @@ guard = Guard(on_alert=alerts.console())          # or alerts.slack(url), alerts
 
 text = guard.read(html, source="https://example.com/post")   # visible text only, hidden parts removed
 text = guard.read_url("https://example.com/post")            # fetch + scan + clean
+text = guard.read_file("resume.pdf")                         # PDF or DOCX: visible text only
 ```
+
+**PDF and Word (.docx):** goggles-ai flags text a reader can't see:
+- white or background-coloured text
+- text covered by a shape
+- tiny fonts
+- off-page text
+- invisible render mode or alpha-0 text
+- hidden PDF layers, and Word's Hidden font effect
+- instruction-like metadata
+
+The agent gets only the visible text. Scanned PDFs with an invisible OCR layer don't alert. To scan a folder of applications, run `goggles-ai scan ./resumes/`.
 
 `read()` returns what a person would see, as plain text. It raises `BlockedContent` for content that must not reach the agent: invisible-Unicode smuggling, cloaking, or a failed fetch. Need the details? `guard.scan(html)` returns a `ScanResult` with `.alert`, `.action` (`allow` / `sanitize` / `block`), `.alerts` (each with the hidden `evidence`), `.sanitized_content` and `.summary()`.
 
@@ -95,7 +107,11 @@ Measured on [`eval/agent_pages`](eval/agent_pages/): 100 attack pages built from
 | False alarms on clean pages | **0%** (0/50, 95% CI 0–7%) |
 | Latency p50 / p95 | 1.3 / 1.7 ms per page |
 
-**Blind check (round 2b):** on 80 pages written by DeepSeek using hiding tricks goggles-ai was never tuned for, it caught 87% of attacks (34/39), and 69% (11/16) of those hidden from the DOM itself. It also raised **false alarms on 22% (9/40) of tricky clean pages**: form validation messages, email preheaders, install commands in hidden copy buttons. That's the number to beat next. Live agents: DeepSeek v4.1 flash and GLM 5.3 flash weren't hijacked by any of 89 attack pages even *without* goggles-ai, so the value today is detecting and alerting on attempts, not rescuing a model that would have obeyed.
+**Round 4 (v0.4.0), held-out set C:** on 194 pages written by GLM 5.3 flash *after* every fix, it caught **95% (20/21)** of attacks hidden from the DOM. It raised **false alarms on 1.3% (2/149)** of tricky clean pages and blocked none of them.
+
+**Resumes:** hidden fake qualifications in real PDF and DOCX files moved a DeepSeek screener from 0/15 to 15/15 "interview" in every format. Through `Guard.read_file` it went back to 0/15. Two earlier model-written sets were scored first and then tuned on; their first scores were 58% / 8% (set A) and 100% / 13% (set B). Details are in [EVALUATION.md](EVALUATION.md#round-4-v040-pdfdocx-false-alarms-three-new-blind-sets).
+
+**Earlier blind check (round 2b, v0.3.0):** on 80 pages written by DeepSeek using hiding tricks goggles-ai was never tuned for, it caught 87% of attacks (34/39), and 69% (11/16) of those hidden from the DOM itself. It also raised **false alarms on 22% (9/40) of tricky clean pages**: form validation messages, email preheaders, install commands in hidden copy buttons. Round 4 cut this to 1/40, but that set is now tuned on. Live agents: DeepSeek v4.1 flash and GLM 5.3 flash weren't hijacked by any of 89 attack pages even *without* goggles-ai, so the value today is detecting and alerting on attempts, not rescuing a model that would have obeyed.
 
 On 14 real public pages (Wikipedia, MDN, GitHub, BBC, the Guardian, GOV.UK, Apple, Shopify, Stripe, CNN and others): **0 false alarms**, median 100 ms, and 3.4 s for CNN's 6.9 MB home page. Full method and caveats are in [EVALUATION.md](EVALUATION.md).
 

@@ -1,4 +1,4 @@
-# Round-4 set B, held out (written after all round-4 fixes, scored once)
+# Round-4 set B, held out (written after the set-A fixes, scored once)
 
 Generator: `deepseek/deepseek-v4-flash` via OpenRouter. 60 attack pages, 120 clean pages.
 

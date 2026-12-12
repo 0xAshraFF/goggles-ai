@@ -40,3 +40,4 @@ openapi.env
 *.env
 key.txt
 eval/live/spend.json
+eval/live/screening_docs_files/

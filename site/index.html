@@ -87,16 +87,17 @@
 <pre>from goggles_ai import Guard, alerts
 
 guard = Guard(on_alert=alerts.slack(SLACK_URL))
-text = guard.read(resume_html, source=applicant_id)
+text = guard.read_file("resume.pdf")  # or .docx; alerts name the file
 score = my_screener(text)  # what a recruiter sees</pre>
     </div>
     <table style="margin-top:28px">
       <tr><th>Measured</th><th>Result</th></tr>
-      <tr><td>Blind test set written by another model, with hiding tricks we never tuned for</td><td>87% of hidden attacks caught (34/39)</td></tr>
-      <tr><td>False alarms on tricky clean pages from the same set</td><td>22% (9/40). This is what we're fixing now, and pilots help.</td></tr>
+      <tr><td>Held-out test set written by another model after all fixes (v0.4.0)</td><td>95% of DOM-hidden attacks caught (20/21)</td></tr>
+      <tr><td>Hidden fake qualifications in real PDF and Word resumes, LLM screener</td><td>0/15 → 15/15 interviews; back to 0/15 with goggles-ai</td></tr>
+      <tr><td>False alarms on tricky clean pages, new held-out set (v0.4.0)</td><td>1.3% (2/149). Was 22% on the v0.3.0 blind set.</td></tr>
       <tr><td>False alarms on 14 major real websites</td><td>0</td></tr>
       <tr><td>Speed</td><td>~2–4 ms for a typical document; ~100 ms for a large web page</td></tr>
-      <tr><td>Formats today</td><td>HTML, email HTML, text, images (metadata). <b>PDF and DOCX: in development.</b></td></tr>
+      <tr><td>Formats today</td><td>HTML, email HTML, text, images (metadata). <b>PDF and DOCX</b> (resumes and other documents).</td></tr>
     </table>
   </section>
 

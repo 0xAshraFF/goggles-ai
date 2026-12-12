@@ -2,22 +2,22 @@
 
 Thanks for trying this. goggles-ai strips text that people can't see from web pages, emails and documents before your AI agent reads them, and alerts you when that hidden text was an attack. It runs locally: no account and no API key. Nothing you scan is sent anywhere.
 
-You need Python 3.10+ and the wheel file you were sent: `goggles_ai-0.3.0-py3-none-any.whl`.
+You need Python 3.10+ and the wheel file you were sent: `goggles_ai-0.4.0-py3-none-any.whl`.
 
 ## 1. Install (2 minutes)
 
 ```bash
 python -m venv goggles-trial
 # Windows: goggles-trial\Scripts\activate     macOS/Linux: source goggles-trial/bin/activate
-pip install ./goggles_ai-0.3.0-py3-none-any.whl
+pip install ./goggles_ai-0.4.0-py3-none-any.whl
 goggles-ai --help
 ```
 
 Optional extras, also installed from the wheel:
 
 ```bash
-pip install "./goggles_ai-0.3.0-py3-none-any.whl[langchain]"   # protect_tool for LangChain agents
-pip install "./goggles_ai-0.3.0-py3-none-any.whl[render]"      # JS-render mode, then: playwright install chromium
+pip install "./goggles_ai-0.4.0-py3-none-any.whl[langchain]"   # protect_tool for LangChain agents
+pip install "./goggles_ai-0.4.0-py3-none-any.whl[render]"      # JS-render mode, then: playwright install chromium
 ```
 
 ## 2. See it work (3 minutes)
@@ -33,7 +33,8 @@ Scan pages your agent actually reads:
 
 ```bash
 goggles-ai scan https://a-page-your-agent-reads.com
-goggles-ai scan ./saved-pages/ --log alerts.jsonl      # a folder of .html, .eml, .txt or images
+goggles-ai scan ./saved-pages/ --log alerts.jsonl      # a folder of .html, .eml, .txt, images, .pdf or .docx
+goggles-ai scan ./resumes/                             # PDF and Word resumes: white, tiny, covered, off-page or Hidden-font text
 goggles-ai scan https://example.com --text             # the clean text your agent would get
 goggles-ai scan https://example.com --render           # JS-heavy page (needs the [render] extra)
 ```
@@ -57,6 +58,7 @@ from goggles_ai import Guard, alerts
 
 guard = Guard(on_alert=alerts.console())      # or alerts.slack(url), alerts.webhook(url), alerts.jsonl(path)
 safe_text = guard.read(html, source=url)       # give this to the model instead of the raw page
+safe_text = guard.read_file("resume.pdf")      # PDF or DOCX: the visible text only
 ```
 
 **LangChain:** wrap the tools that bring in outside content:

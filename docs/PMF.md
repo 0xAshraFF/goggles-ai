@@ -8,8 +8,8 @@ Run Tier A (HR tech) and Tier B (ingestion and agents) as two separate cohorts, 
 
 | Item | Why |
 | --- | --- |
-| PDF and DOCX hidden-text detection shipped, at least white text, tiny fonts, `w:vanish` and off-page text | Tier A can't activate without it |
-| False alarms on the *next* blind set under 5% | Testers stop using a noisy tool in days. Today it's 22% |
+| ~~PDF and DOCX hidden-text detection shipped, at least white text, tiny fonts, `w:vanish` and off-page text~~ **Done in v0.4.0** | Tier A can't activate without it |
+| ~~False alarms on the *next* blind set under 5%~~ **Met: 1.3% (2/149) on held-out set C**. Not yet measured on real clean resumes | Testers stop using a noisy tool in days |
 | Landing page form wired to a real list (needs approval), wheel and TESTERS.md current | So interest isn't lost |
 
 ## Funnel (weekly)

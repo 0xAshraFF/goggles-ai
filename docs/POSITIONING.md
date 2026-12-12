@@ -8,7 +8,7 @@
 | Hidden *content* still works completely: fake qualifications in white 2px text took a middling resume from **0/15 → 15/15** "recommend for interview" (mean score 1.7 → 7.9). After `Guard.read()`: **0/15** (1.6). goggles-ai alerted on 15/15 | `eval/live/screening_facts_*.md` |
 | People are doing this in the wild, at scale: hidden instructions in **≥1% of resumes** on one hiring platform (Duke study); white-text prompts in **17–18 arXiv papers** aimed at AI peer reviewers | [Duke Pratt](https://pratt.duke.edu/news/thwarting-prompt-injection/), [Nikkei/The Register](https://www.theregister.com/2025/07/07/scholars_try_to_fool_llm_reviewers/), [arXiv:2507.06185](https://arxiv.org/abs/2507.06185v1) |
 | Product incidents with hidden text: Gemini email summaries (white, zero-size text made Gemini show a fake "your password was compromised, call…" alert); Perplexity Comet (instructions hidden behind a Reddit spoiler leaked a one-time password); GitHub MCP (a public issue made an agent leak private repos) | [BleepingComputer](https://www.bleepingcomputer.com/news/security/google-gemini-flaw-hijacks-email-summaries-for-phishing/), [Brave](https://brave.com/blog/comet-prompt-injection/), [Invariant Labs](https://invariantlabs.ai/blog/mcp-github-vulnerability) |
-| Our detector on a blind, model-written set: 87% of attacks caught, but **22% false alarms** on tricky clean pages | `eval/blind/results.md` |
+| Our detector on a held-out, model-written set (round 4, written after every fix): **95%** of DOM-hidden attacks caught, **1.3% false alarms** (2/149) on tricky clean pages. The round-2b set had 22% false alarms before fixes | `eval/blind_r4/set_c/results.md`, `eval/blind/results.md` |
 
 **The takeaway.** The scary "your agent gets hijacked" story is mostly being fixed inside the models. The durable problem is **AI that judges documents reading things the human never saw**. Hidden text doesn't need to give orders: it adds claims, keywords or "facts" that the model can't tell apart from the visible document. No model can be trained out of that, because the model never knows which text was hidden. Only something that looks at the *rendering* can tell. That's exactly what goggles-ai does.
 
@@ -31,9 +31,10 @@ Why them first:
 
 **Next in line** (same problem, different documents): conference and peer-review platforms; grant, admissions and procurement scoring; then AI email assistants, browser-agent and MCP builders, and RAG ingestion pipelines.
 
-**Blocking gap: resumes are PDF and DOCX, and goggles-ai reads HTML, text and images today.** Hidden-text detection for PDF and DOCX is the first build item before any HR-tech pilot:
-- **PDF:** white or near-background text, tiny fonts, off-page text, render mode 3 (invisible text).
-- **DOCX:** the `w:vanish` hidden flag, white text, tiny sizes.
+**Done in v0.4.0: PDF and DOCX hidden-text detection.** Real-file test: 0/15 to 15/15 interviews with hidden content, and back to 0/15 through goggles-ai, in all three formats (EVALUATION.md, round 4). The remaining gap is a false-alarm rate on real clean resumes from the wild. Built:
+- **PDF:** white or near-background text, text covered by shapes, tiny fonts, off-page text, invisible render mode and alpha 0, hidden layers, metadata.
+- **DOCX:** the `w:vanish` hidden flag, text matching its shading, tiny sizes, off-page text boxes, headers, footers and footnotes.
+- **Not yet:** PDF clipping paths, annotations and form fields; a false-alarm rate on ≥100 real clean resumes.
 
 ## The pain, in their words (public reports)
 
@@ -49,7 +50,7 @@ I didn't find first-person Reddit or GitHub reports of a production agent being 
 
 | | Cloud guardrails (Azure Prompt Shields, Google Model Armor, AWS Bedrock Guardrails, Lakera, etc.) | goggles-ai |
 | --- | --- | --- |
-| Input | Text, after extraction | The document *as rendered* (HTML/CSS today; PDF/DOCX next) |
+| Input | Text, after extraction | The document *as rendered* (HTML/CSS, PDF and DOCX) |
 | Question asked | "Does this text look like an attack?" | "Could a human see this text?" |
 | Catches hidden fake qualifications / keyword stuffing | No: it's ordinary text | Yes: 15/15 in our test |
 | Catches visible prompt injection | Yes | No (by design) |

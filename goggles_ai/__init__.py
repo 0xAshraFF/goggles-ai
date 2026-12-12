@@ -16,7 +16,7 @@ from goggles_ai.guard import BlockedContent, Guard, to_text
 from goggles_ai.models import DEFAULT_POLICY, ScanPolicy, ScanResult, Threat, ThreatType
 from goggles_ai.scanner import scan, scan_file, scan_url
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "scan",

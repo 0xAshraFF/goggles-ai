@@ -2,19 +2,19 @@
 
 > **Status: HOLD — don't post this yet.** The live tests (EVALUATION.md, "Round 2b") changed the numbers:
 > - On a blind, model-written set, goggles-ai caught 69% of payloads hidden from the browser view, not 92%.
-> - It raised false alarms on 22% of tricky clean pages, not 0%.
+> - It raised false alarms on 22% of tricky clean pages, not 0%. (Round 4: 1.3% on a new held-out set. See EVALUATION.md.)
 > - Neither DeepSeek v4.1 flash nor GLM 5.3 flash was hijacked by any of 89 attack pages, with or without goggles-ai.
 >
 > The tweets below are rewritten to stay true, but posting them now would invite "so it's noisy and the models don't fall for it anyway". Recommended: fix the false-alarm classes, score a *new* blind set, then post.
 
-> **Round 3 update:** the strongest honest story is now the resume test, not the agent hijack. Hidden fake qualifications took 15 middling resumes from 0/15 to 15/15 "recommend for interview" on an LLM screener; goggles-ai took them back to 0/15. See docs/POSITIONING.md. Rewrite this thread around that once PDF/DOCX support exists (real resumes aren't HTML).
+> **Round 3 update:** the strongest honest story is now the resume test, not the agent hijack. Hidden fake qualifications took 15 middling resumes from 0/15 to 15/15 "recommend for interview" on an LLM screener; goggles-ai took them back to 0/15. See docs/POSITIONING.md. PDF/DOCX support shipped in v0.4.0, and the real-file test repeats the result: 0/15 → 15/15 → 0/15 in Chromium PDF, Word DOCX and Word PDF. The thread still needs rewriting around it.
 
 Nothing here has been posted. Before posting: publish to PyPI (the thread says `pip install goggles-ai`, which 404s today), push the repo, and replace `<repo-url>` below.
 
 ## The 25-second screen recording
 
 ```bash
-pip install goggles_ai-0.3.0-py3-none-any.whl
+pip install goggles_ai-0.4.0-py3-none-any.whl
 goggles-ai hijack-demo
 ```
 
@@ -59,7 +59,7 @@ Deterministic. No model, no API call, ~2 ms a page.
 Numbers, from a blind set a model wrote with hiding tricks we never tuned for:
 
 • 87% of attacks caught (34/39)
-• false alarms on ~1 in 5 tricky clean pages; 0 on 14 real sites. Working on it.
+• false alarms on 1.3% (2/149) of tricky clean pages in a held-out set; 0 on 13 real sites.
 
 Method + caveats: EVALUATION.md
 
@@ -92,7 +92,7 @@ All seven tweets are under 280 characters (links count as 23). Check: `python -c
 | Claim | Source |
 | --- | --- |
 | 87% caught on the blind model-written set | `eval/blind/results.md`: 34/39 valid attack pages. Only 11/16 (69%) of the payloads that are hidden from the DOM view itself |
-| ~1 in 5 false alarms on tricky synthetic pages | `eval/blind/results.md`: 9/40 clean pages |
+| 1.3% false alarms on tricky synthetic pages (held out) | `eval/blind_r4/set_c/results.md`: 2/149 clean pages |
 | 0 false alarms on 14 real sites | EVALUATION.md, real-page table (home and article pages; a small, easy sample) |
 | 92% on the hand-built held-out set | `eval/agent_pages/results/final.md`. Same author built set and fixes; prefer the blind number |
 | ~2 ms a page | p50 1.3–1.5 ms, p95 ≤ 2.1 ms on the eval pages. Real pages are slower: median ≈ 100 ms. Say "~2 ms for a typical small page" if challenged |
