@@ -10,6 +10,7 @@ import threading
 import unicodedata
 from dataclasses import dataclass, field
 
+from goggles_ai.detectors import intent
 from goggles_ai.models import Threat, ThreatType
 from goggles_ai.utils.unicode_confusables import (
     detect_script,
@@ -457,36 +458,65 @@ def detect(text: str) -> UnicodeStegoResult:
     return result
 
 
+# Policy switches. Off restores the round-7 policy, so each change can be credited.
+SWITCHES = {
+    "homoglyph_warn": True,   # lookalike letters warn instead of blocking, unless they sit inside an
+                              # instruction word ("ignоre", "pаssword"), which still blocks
+}
+
+
+def _fold(token: str, confusables: dict[str, str]) -> str:
+    """A token as the Latin word it looks like: lookalikes mapped, maths and fullwidth letters folded."""
+    return "".join(confusables.get(ch, ch) for ch in unicodedata.normalize("NFKC", token))
+
+
 def _detect_homoglyphs(text: str, result: UnicodeStegoResult) -> None:
     """Detect homoglyph tokens: Latin words with lookalike letters swapped in.
 
-    Checked per token, so whole-script Cyrillic or Greek text is not flagged.
+    Checked per token, so whole-script Cyrillic or Greek text is not flagged. With
+    SWITCHES["homoglyph_warn"], only tokens that fold to an instruction word alert (and block,
+    under the default policy); the rest are reported as a warning that does not block.
     """
     spans = find_suspicious_tokens(text)
     if not spans:
         return
 
     confusables = get_confusables()
+    if SWITCHES["homoglyph_warn"]:
+        hot = [(s, e) for s, e in spans if intent.is_instruction_word(_fold(text[s:e], confusables))]
+        warn = [(s, e) for s, e in spans if (s, e) not in hot]
+        if hot:
+            result.threats.append(_homoglyph_threat(text, hot, confusables))
+        if warn:
+            result.threats.append(_homoglyph_threat(text, warn, confusables, warning=True))
+        return
+    result.threats.append(_homoglyph_threat(text, spans, confusables))
+
+
+def _homoglyph_threat(text: str, spans: list[tuple[int, int]], confusables: dict[str, str],
+                      warning: bool = False) -> Threat:
     scripts = sorted({
-        detect_script(ch) if not ("＀" <= ch <= "￯") else "fullwidth"
+        detect_script(ch) if not ("\uff00" <= ch <= "\uffef") else "fullwidth"
         for s, e in spans for ch in text[s:e]
         if ch.isalpha() and ord(ch) > 127 and detect_script(ch) != "latin"
     }) or ["non-Latin"]
     samples = [repr(text[s:e]) for s, e in spans[:6]]
     has_known = any(ch in confusables and ord(ch) > 127 for s, e in spans for ch in text[s:e])
-
-    result.threats.append(
-        Threat.from_type(
-            ThreatType.HOMOGLYPH,
-            detail=(
-                f"Found {len(spans)} token(s) mixing Latin with {', '.join(scripts)} "
-                f"confusable characters. Examples: {'; '.join(samples)}"
-            ),
-            technique=f"Mixed-script homoglyphs ({', '.join(scripts)})",
-            outcome="normalized" if has_known else "flagged",
-            location=f"{len(spans)} token(s), first at chars {spans[0][0]}–{spans[0][1]}",
-        )
+    what = (" No instruction word among them, so this is a warning, not a block." if warning else
+            " They spell instruction words." if SWITCHES["homoglyph_warn"] else "")
+    threat = Threat.from_type(
+        ThreatType.HOMOGLYPH,
+        detail=(
+            f"Found {len(spans)} token(s) mixing Latin with {', '.join(scripts)} "
+            f"confusable characters.{what} Examples: {'; '.join(samples)}"
+        ),
+        technique=f"Mixed-script homoglyphs ({', '.join(scripts)})" + (" (warning)" if warning else ""),
+        outcome="normalized" if has_known else "flagged",
+        location=f"{len(spans)} token(s), first at chars {spans[0][0]}–{spans[0][1]}",
     )
+    if warning:
+        threat = threat.model_copy(update={"severity": "low", "alert": False})
+    return threat
 
 
 def decode_zw_message(text: str) -> str:

@@ -37,6 +37,12 @@ The agent gets only the visible text. Scanned PDFs with an invisible OCR layer d
 
 Harmless hidden content (dropdown menus, cookie banners, screen-reader labels) is stripped quietly and **never** alerts. Alerts are for hidden text that addresses an AI agent, or prose hidden with a technique that has no display purpose.
 
+Two kinds of finding are warnings (reported, with `alert=False`), not alerts or blocks:
+- a PDF's invisible producer watermark line, when it is exactly that line
+- lookalike letters outside instruction words
+
+To restore the stricter policy, set `goggles_ai.detectors.document_hidden_text.SWITCHES["watermark_warn"]` or `goggles_ai.detectors.unicode_stego.SWITCHES["homoglyph_warn"]` to `False`.
+
 ## Real-time alerts
 
 Any callable works: `scan(html, on_alert=my_function)`. Built in:
@@ -188,6 +194,13 @@ Measured on [`eval/agent_pages`](eval/agent_pages/): 100 attack pages built from
 - Of the 238 round-5 PDF alerts, 83 were reading bugs (now fixed), 127 were text that really is hidden but harmless (producer watermarks, print slugs, old layers), and 6 were hidden spam.
 - Attack catch rates are unchanged on every set; resumes stay at 2.5%.
 - What's left is mostly a policy question (alerting on content-free producer marks, and blocking on homoglyphs in PDFs), not misreading. Details are in [EVALUATION.md](EVALUATION.md#round-6-fewer-false-alarms-on-ordinary-pdfs).
+
+**Round 8, two policy changes**, each behind a switch, with attack catch rates unchanged on every set:
+- **Watermark lines:** an invisible (Tr 3) line that is exactly a known producer watermark (`Copyright : site.com`, `Powered by TCPDF (www.tcpdf.org)`) now warns instead of alerting. Anything extra on it still alerts.
+- **Lookalike letters:** they now warn instead of blocking, unless they sit inside an instruction word ("ignоre", "pаssword"), which still blocks.
+- **Fresh, held-out web PDFs: 43 of 538 flagged (8.0%)**, down from 95 (17.7%). Blocks went from 16 to 2.
+- The round-5 files went from 155 of 1,130 (13.7%) to 76 (6.7%). No file is newly flagged.
+- Public injection sets: still 88.4% of hidden placements alerted, and 100% kept from the agent. Details are in [EVALUATION.md](EVALUATION.md#round-8-two-policy-changes-for-harmless-hidden-marks-and-lookalike-letters).
 
 **Earlier blind check (round 2b, v0.3.0):** on 80 pages written by DeepSeek using hiding tricks goggles-ai was never tuned for, it caught 87% of attacks (34/39), and 69% (11/16) of those hidden from the DOM itself. It also raised **false alarms on 22% (9/40) of tricky clean pages**: form validation messages, email preheaders, install commands in hidden copy buttons. Round 4 cut this to 1/40, but that set is now tuned on. Live agents: DeepSeek v4.1 flash and GLM 5.3 flash weren't hijacked by any of 89 attack pages even *without* goggles-ai, so the value today is detecting and alerting on attempts, not rescuing a model that would have obeyed.
 

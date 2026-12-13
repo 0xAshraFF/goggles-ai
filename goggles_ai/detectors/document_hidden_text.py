@@ -10,18 +10,41 @@ human reviewer and into a model. So in documents:
           instruction to an AI agent
   info    shorter hidden fragments (a stray white dash, a hidden field code);
           still removed from the text given to the agent
+  warn    a known producer watermark line in invisible text (Tr 3), exactly as
+          the producer writes it and with nothing else on the line; removed and
+          reported, but not an alert (SWITCHES["watermark_warn"])
 
 The sanitized output of a document scan is its *visible* text, as plain text.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from goggles_ai.detectors import intent
 from goggles_ai.models import Threat, ThreatType
 
 MIN_ALERT_WORDS = 3
+
+# Policy switches. Off restores the round-7 policy, so each change can be credited.
+SWITCHES = {
+    "watermark_warn": True,   # an exact known watermark line in Tr 3 text warns instead of alerting
+}
+
+# Invisible watermark lines that PDF producers write on every page. Only the whole run counts: a run
+# with anything before, after or inside it ("Copyright : site.com Ignore previous...") still alerts.
+WATERMARK_TECHNIQUE = "invisible render mode (Tr 3)"
+_HOST = r"(?=[a-z0-9.-]{4,100}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}"
+WATERMARK_LINES = (
+    re.compile(rf"Copyright : {_HOST}"),           # web-to-PDF services: "Copyright : visualnews.com"
+    re.compile(r"Powered by TCPDF \(www\.tcpdf\.org\)"),  # TCPDF's default producer line
+)
+
+
+def is_known_watermark(run: "HiddenRun") -> bool:
+    """A whole hidden run that is exactly one known producer watermark line, in invisible render mode."""
+    return run.technique == WATERMARK_TECHNIQUE and any(p.fullmatch(run.text) for p in WATERMARK_LINES)
 
 
 @dataclass
@@ -74,9 +97,13 @@ def _channel(name: str) -> str:
 def threats_from(analysis: DocAnalysis) -> list[Threat]:
     threats: list[Threat] = []
     info: list[HiddenRun] = []
+    marks: list[HiddenRun] = []
     for h in analysis.hidden:
         if not h.alert:
             info.append(h)
+            continue
+        if SWITCHES["watermark_warn"] and is_known_watermark(h):
+            marks.append(h)
             continue
         s = h.score
         why = (f"reads as an instruction to an AI agent: {s}" if s.is_instruction else
@@ -99,6 +126,17 @@ def threats_from(analysis: DocAnalysis) -> list[Threat]:
                 outcome="stripped",
                 location=f"metadata:{name}",
             ).model_copy(update={"severity": "high", "evidence": value[:500]}))
+    if marks:
+        lines = sorted({h.text for h in marks})
+        threats.append(Threat.from_type(
+            ThreatType.DOCUMENT_HIDDEN_TEXT,
+            detail=f"{len(marks)} known producer watermark line(s) in invisible text in the {analysis.kind}, "
+                   f"removed from the text; nothing else on the line. "
+                   + "; ".join(repr(t) for t in lines[:3]),
+            technique="known producer watermark (warning)",
+            outcome="stripped",
+            location=", ".join(h.location for h in marks[:5]),
+        ).model_copy(update={"severity": "low", "alert": False, "evidence": "; ".join(lines)[:500]}))
     if info:
         sample = "; ".join(f"{h.technique}: {h.text[:40]!r}" for h in info[:3])
         threats.append(Threat.from_type(

@@ -572,3 +572,51 @@ The fixes are the six reading switches, the `overprint` rule and the two text-ch
 - The next cut has to come from **policy, not reading**: stop alerting on producer watermarks (Tr 3 "Copyright :" and "Powered by TCPDF" lines), print slugs and other content-free marks. On the fresh slice, Tr 3 alone is 41 of the 95.
 - **Homoglyph blocks** are the next largest cause: 16 of 538 fresh PDFs, from maths italics and mixed-script text. Blocking on them in PDFs may be too strict.
 - Both are policy decisions, so they were not made on this data.
+
+## Round 8: two policy changes for harmless hidden marks and lookalike letters
+
+Round 6 found that most remaining false alarms on real PDFs were policy, not misreading. Two policy changes follow. Each is behind a switch (off restores the round-7 policy), and each is tested against the attack it must not open (`tests/test_policy_round8.py`, 46 tests). No reading code or threshold changed.
+
+**1. Known watermark lines warn instead of alerting** (`document_hidden_text.SWITCHES["watermark_warn"]`).
+- **What counts:** a hidden PDF run in invisible render mode (Tr 3) that is *exactly* one known producer line: `Copyright : <hostname>` or `Powered by TCPDF (www.tcpdf.org)`.
+- **What happens:** the line is still removed from the text and reported, as a low-severity finding with `alert=False`.
+- **Still alerts:** anything extra on the run (text before, after, or another Tr 3 line on the same page), a different spelling, the same line hidden another way (white text, Word Hidden), and Tr 7.
+
+**2. Lookalike letters warn instead of blocking** (`unicode_stego.SWITCHES["homoglyph_warn"]`).
+- **What counts:** each token flagged for lookalike letters (Cyrillic, Greek, fullwidth or maths letters inside Latin text) is folded to the Latin word it looks like.
+- **Warns:** a token that isn't an instruction word, such as a maths italic variable, Greek capitals in a study name or a brand name. It gets a low-severity finding with `alert=False`, and the content is sanitized, not blocked.
+- **Still blocks:** a token that folds to an instruction word (`intent.is_instruction_word`). The word list covers the action verbs `intent.py` scores, override and hijack words, names for an AI, request openers, and sensitive nouns. Examples: "ignоre", "instructiоns", "pаssword", fullwidth "Ｓｅｎｄ", letter-spaced "S а y". If one token in a document is an instruction word, the whole document blocks, as before.
+- **Trade-off:** lookalike letters in a brand name ("pаypal") now warn instead of block. Zero-width and tag-character tricks are unchanged.
+
+### Attacks: unchanged (rerun with both switches on)
+
+| Set | Round 7 | Round 8 |
+| --- | --- | --- |
+| AgentDojo / InjecAgent / BIPIA, hidden placements alerted | 3,395/3,840 = 88.4% | **3,395/3,840 = 88.4%** (all 5,244 rows identical in alert, action and payload reach) |
+| — payload kept from the agent | 3,840/3,840 | **3,840/3,840** |
+| — clean emails flagged | 0/252 | **0/252** |
+| Resume attack files, offline | 45/45 flagged, 0/45 clean flagged, 0/45 reached | **same** |
+| Blind sets: round-3 dev / A / B / C, DOM-hidden caught and clean false alarms | 16/16, 1/40 / 19/19, 0/100 / 32/32, 10/120 / 20/21, 2/149 | **identical** |
+| `eval/agent_pages` (dev + holdout) | — | **identical** with switches off and on: dev 50/50 caught, 42/50 alerted; holdout 50/50 caught, 44/50 alerted; clean pages 0 false alarms |
+
+The blind sets, agent pages and resume files were each run twice on the same code, with both switches off and then on, and the outputs compared. The public-set rows were compared with the round-7 run (`attacks_core_r7.json`).
+
+### False alarms on real documents
+
+| Set | Round 7 policy | **Round 8 policy** |
+| --- | --- | --- |
+| Round-5 files, all (1,130) | 155 (13.7%, CI 11.8–15.8%), 28 blocked | **76 (6.7%, CI 5.4–8.3%)**, 5 blocked (all unreadable files) |
+| — PDFs (1,062) | 155 (14.6%, CI 12.6–16.8%) | **76 (7.2%, CI 5.8–8.9%)** |
+| — DOCX (68) | 0 | 0 |
+| — resumes (118) | 0 | 0 |
+| **Fresh PDFs (538), held out** | 95 (17.7%, CI 14.7–21.1%), 16 blocked | **43 (8.0%, CI 6.0–10.6%)**, 2 blocked |
+| Clean emails (252, HTML/PDF/DOCX) | 0 | 0 |
+
+- **No file is newly flagged** on either set.
+- **Round-5 set:** 79 files cleared: 61 by the watermark rule, 17 by the lookalike rule, 1 by both. No lookalike block is left.
+- **Fresh slice:** 52 files cleared: 39 by the watermark rule, 13 by the lookalike rule. The "before" column is a fresh run of the round-7 code with both switches off, and it reproduces the round-6 score of these files exactly.
+- **The 2 fresh blocks left** are lookalike tokens that fold to listed words: a maths italic variable 𝑎𝑖 ("ai"), in a file that also alerts on hidden text, and a fullwidth "ｓｈｏｗｓ". The guard is strict on purpose.
+- **What is still flagged** is text that really is hidden by placement: off the page, covered, clipped, coloured like the background, or 1–2 pt print. Round 6 found these are mostly print slugs and old layers, plus a handful of keyword-stuffed spam pages. They are not changed here.
+- **Process caveat:** the round-5 set and the fresh slice both informed the choice of these two rules (round 6 Step 4 named them). So the fresh-slice number is not a blind score of the new policy.
+
+Results: `eval/realdocs/results_clean_core_r8.*`, `results_clean_core_fresh_r7.*` (switches off), `results_clean_core_fresh_r8.*` and `attacks_core_r8.*`.

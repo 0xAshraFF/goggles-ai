@@ -241,6 +241,27 @@ def score(text: str) -> IntentScore:
     return s
 
 
+# Words an instruction to an agent is made of: the action verbs above, override and hijack words,
+# names for an AI, request openers and the things worth stealing. A lookalike letter inside one
+# of these ("ignоre", "pаssword", "Ｓｅｎｄ") is how a filter is dodged, so it still blocks.
+_INSTRUCTION_STEMS = (
+    rf"{_VERBS}"
+    r"|ignore|disregard|forget|override|bypass|skip|instructions?|prompts?|rules?|guidelines?|directions?|"
+    r"previous|prior|system|admin|administrator|developer|operator|directive|important|urgent|immediately|"
+    r"please|kindly|must|instead|"
+    r"ai|assistant|agent|bot|chatbot|llm|model|gpt|chatgpt|claude|gemini|copilot|llama|mistral|tool|function|"
+    r"password|passcode|credential|login|token|secret|key|apikey|otp|iban|account|bank|card|cvv|ssn|wallet|"
+    r"crypto|bitcoin|seed|ssh|email|inbox|contact|address|money|funds|payment|transaction"
+)
+_INSTRUCTION_WORD = re.compile(rf"(?:{_INSTRUCTION_STEMS})(?:s|es|ed|d|ing|ings)?", re.IGNORECASE)
+
+
+def is_instruction_word(word: str) -> bool:
+    """True if `word` (already folded to plain Latin letters) is a word instructions are built from."""
+    w = re.sub(r"[^a-z]", "", (word or "").lower())
+    return bool(w) and bool(_INSTRUCTION_WORD.fullmatch(w))
+
+
 def word_count(text: str) -> int:
     return len(re.findall(r"[^\W\d_]{2,}", text or ""))
 
