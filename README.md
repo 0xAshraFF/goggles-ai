@@ -10,6 +10,8 @@ goggles-ai hijack-demo            # 12-second before/after: a toy agent hijacked
 goggles-ai demo                   # scan the bundled sample attack pack
 ```
 
+New to goggles-ai? The [user manual](USER_MANUAL.md) covers install, each check, the CLI and Python API, what alert, warn and block mean, and troubleshooting.
+
 ## One call
 
 ```python
